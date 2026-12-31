@@ -59,7 +59,7 @@ def seed(owner):
     create_establishment(owner, "B", "École B")
     users = [("A", "direction", "direction"), ("A", "direction_otp", "direction"), ("A", "teacher", "teacher"),
              ("A", "secretariat", "secretariat"), ("A", "parent", "parent"), ("A", "student1", "student"),
-             ("A", "lock1", "parent"), ("A", "tmp", "parent"), ("A", "teacher2", "teacher"), ("B", "directionB", "direction")]
+             ("A", "student_v1", "student"), ("A", "lock1", "parent"), ("A", "tmp", "parent"), ("A", "teacher2", "teacher"), ("B", "directionB", "direction")]
     for est, name, role in users:
         create_user(owner, est, name, role, PWD)
     with owner.begin() as c:  # un élève de collège relié à son compte
@@ -81,7 +81,7 @@ def client(owner, seed):
 
     from app.main import app
 
-    return TestClient(app)
+    return TestClient(app, headers={"X-Access": "local"})
 
 
 REMOTE = {"X-Access": "remote"}

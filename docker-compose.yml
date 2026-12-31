@@ -1,16 +1,15 @@
-# Non testé ici (pas de Docker dans l'environnement de rédaction) : à essayer sur une machine de développement.
 services:
   db:
     image: postgres:16
     restart: unless-stopped
     environment:
       POSTGRES_USER: ns_owner
-      POSTGRES_PASSWORD: ${NS_OWNER_PASSWORD}
-      POSTGRES_DB: ${NS_DB_NAME}
+      POSTGRES_PASSWORD: ${NS_OWNER_PASSWORD:?required}
+      POSTGRES_DB: ${NS_DB_NAME:?required}
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ns_owner -d ${NS_DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U ns_owner -d ${NS_DB_NAME:?required}"]
       interval: 5s
       retries: 10
     networks: [internal]          # aucun port publié : la base n'est jamais exposée
@@ -19,8 +18,8 @@ services:
     build: ./backend
     command: ["alembic", "upgrade", "head"]
     environment:
-      NS_OWNER_DATABASE_URL: postgresql+psycopg://ns_owner:${NS_OWNER_PASSWORD}@db:5432/${NS_DB_NAME}
-      NS_API_PASSWORD: ${NS_API_PASSWORD}
+      NS_OWNER_DATABASE_URL: postgresql+psycopg://ns_owner:${NS_OWNER_PASSWORD:?required}@db:5432/${NS_DB_NAME:?required}
+      NS_API_PASSWORD: ${NS_API_PASSWORD:?required}
     depends_on:
       db: {condition: service_healthy}
     networks: [internal]
@@ -30,23 +29,23 @@ services:
     build: ./backend
     restart: unless-stopped
     environment:
-      NS_DATABASE_URL: postgresql+psycopg://ns_api:${NS_API_PASSWORD}@db:5432/${NS_DB_NAME}
-      NS_JWT_SECRET: ${NS_JWT_SECRET}
-      NS_MFA_KEY: ${NS_MFA_KEY}
+      NS_DATABASE_URL: postgresql+psycopg://ns_api:${NS_API_PASSWORD:?required}@db:5432/${NS_DB_NAME:?required}
+      NS_JWT_SECRET: ${NS_JWT_SECRET:?required}
+      NS_MFA_KEY: ${NS_MFA_KEY:?required}
     depends_on:
       migrate: {condition: service_completed_successfully}
     networks: [internal]          # joignable seulement par Nginx
 
   nginx:
-    image: nginx:1.27
+    image: nginx:stable-alpine
     restart: unless-stopped
     ports:
-      - "443:443"                              # réseau local
-      - "${NS_TUNNEL_BIND}:8443"               # accès distant, uniquement par le tunnel
+      - "${NS_LAN_BIND:-127.0.0.1:443}:443"                              # réseau local
+      - "${NS_TUNNEL_BIND:?required}:8443"               # accès distant, uniquement par le tunnel
     volumes:
       - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./infrastructure/nginx/certs:/etc/nginx/certs:ro
-      - ./web/dist:/srv/web:ro
+      - ${NS_CERT_DIR:-./infrastructure/nginx/certs}:/etc/nginx/certs:ro
+      - ${NS_WEB_DIR:-./web/dist}:/srv/web:ro
     depends_on: [api]
     networks: [internal]
 

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     lockout_minutes: int = 15
     otp_issuer: str = "NIGER SCHOOL"
     docs_enabled: bool = False
+    student_access_v2: bool = False
 
 
 @lru_cache

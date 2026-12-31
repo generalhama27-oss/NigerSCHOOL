@@ -45,11 +45,16 @@ def test_mfa_enrollment_and_remote_login(client):
     assert client.post("/api/v1/auth/mfa/setup", headers={**h, **REMOTE}).status_code in (401, 403)  # pas à distance
     secret = client.post("/api/v1/auth/mfa/setup", headers=h).json()["secret"]
     assert client.post("/api/v1/auth/mfa/enable", headers=h, json={"code": "000000"}).status_code == 422
-    codes = client.post("/api/v1/auth/mfa/enable", headers=h, json={"code": pyotp.TOTP(secret).now()}).json()["recovery_codes"]
+    activation = pyotp.TOTP(secret).now()
+    codes = client.post("/api/v1/auth/mfa/enable", headers=h, json={"code": activation}).json()["recovery_codes"]
     assert len(codes) == 10
     assert login(client, "direction_otp", remote=True).json()["detail"] == "otp_required"
     assert login(client, "direction_otp", remote=True, otp="123456").json()["detail"] == "invalid_otp"
-    ok = login(client, "direction_otp", remote=True, otp=pyotp.TOTP(secret).now())
+    assert login(client, "direction_otp", remote=True, otp=activation).status_code == 401
+    import time
+    fresh = pyotp.TOTP(secret).at(int(time.time()) + 30)
+    ok = login(client, "direction_otp", remote=True, otp=fresh)
+    assert login(client, "direction_otp", remote=True, otp=fresh).status_code == 401
     assert ok.status_code == 200 and ok.json()["access_mode"] == "remote"
     assert client.get("/api/v1/me", headers=bearer(ok, remote=True)).status_code == 200
     first = login(client, "direction_otp", remote=True, otp=codes[0])
@@ -96,7 +101,9 @@ def test_inactive_user_loses_access_immediately(client, owner):
         c.execute(text("UPDATE users SET is_active=true WHERE username='tmp'"))
 
 
-def test_password_reset_by_secretariat_for_student(client, owner):
+def test_password_reset_by_secretariat_for_student(client, owner, monkeypatch):
+    from app.core.config import get_settings
+    monkeypatch.setattr(get_settings(), "student_access_v2", True)
     sec = bearer(login(client, "secretariat"))
     student_id = owner.connect().execute(text("SELECT id FROM users WHERE username='student1'")).scalar_one()
     r = client.post(f"/api/v1/users/{student_id}/reset-password", headers=sec)
@@ -126,3 +133,17 @@ def test_other_establishment_is_invisible(client, owner):
     target = owner.connect().execute(text("SELECT id FROM users WHERE username='parent'")).scalar_one()
     r = client.post(f"/api/v1/users/{target}/reset-password", headers=bearer(login(client, "directionB")))
     assert r.status_code == 404
+
+
+def test_untrusted_access_defaults_to_remote():
+    from starlette.requests import Request
+    from app.core.context import access_mode
+    for values in [[], [b"unknown"], [b"local", b"remote"], [b"local", b"local"]]:
+        request = Request({"type": "http", "headers": [(b"x-access", v) for v in values]})
+        assert access_mode(request) == "remote"
+
+
+def test_student_disabled_in_v1(client, monkeypatch):
+    from app.core.config import get_settings
+    monkeypatch.setattr(get_settings(), "student_access_v2", False)
+    assert login(client, "student_v1").status_code == 403

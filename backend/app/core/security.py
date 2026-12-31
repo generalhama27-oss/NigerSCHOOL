@@ -89,8 +89,15 @@ def totp_uri(secret: str, username: str) -> str:
     return pyotp.TOTP(secret).provisioning_uri(name=username, issuer_name=get_settings().otp_issuer)
 
 
-def verify_totp(secret: str, code: str) -> bool:
-    return code.isdigit() and len(code) == 6 and pyotp.TOTP(secret).verify(code, valid_window=1)
+def totp_step(secret: str, code: str) -> int | None:
+    if not (code.isascii() and code.isdigit() and len(code) == 6):
+        return None
+    otp = pyotp.TOTP(secret)
+    current = otp.timecode(datetime.now(timezone.utc))
+    for step in (current + 1, current, current - 1):
+        if secrets.compare_digest(otp.generate_otp(step), code):
+            return step
+    return None
 
 
 def new_recovery_codes(n: int = 10) -> tuple[list[str], list[str]]:

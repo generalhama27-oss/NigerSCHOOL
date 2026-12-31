@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.context import access_mode
 from app.core.security import STAFF_EXCLUDED_ROLES, decode_access_token
 from app.db.models import Role, User, UserRole
@@ -50,6 +51,8 @@ def ctx_any(request: Request, creds: HTTPAuthorizationCredentials | None = Depen
         if user is None or not user.is_active or user.establishment_id != est:
             raise unauthorized("invalid_token")
         ctx = Ctx(session, user, load_roles(session, user_id), claims.get("acc", "local"))
+        if "student" in ctx.roles and not get_settings().student_access_v2:
+            raise HTTPException(403, "student_access_disabled")
         # À distance, le personnel doit avoir franchi l'étape du code à usage unique.
         if access_mode(request) == "remote" and ctx.is_staff and ctx.token_mode != "remote":
             raise unauthorized("remote_login_required")

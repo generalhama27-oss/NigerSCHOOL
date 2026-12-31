@@ -24,7 +24,9 @@ def test_demo(owner):
             assert s.scalar(text("SELECT bool_and(starts_with(matricule,:p)) FROM students"), {"p": prefix})
 
 
-def test_demo_accounts(owner, client):
+def test_demo_accounts(owner, client, monkeypatch):
+    from app.core.config import get_settings
+    monkeypatch.setattr(get_settings(), "student_access_v2", True)
     from app.demo_accounts import seed_accounts
     from tests.conftest import login, bearer
 
@@ -53,3 +55,9 @@ def test_demo_accounts(owner, client):
             assert s.scalar(text("SELECT count(user_id) FROM students")) == 1
             assert s.execute(text("""SELECT count(*),count(DISTINCT student_id),count(DISTINCT parent_id)
                 FROM student_parents WHERE is_primary_contact AND is_legal_guardian""")).one() == (total,total,families)
+
+
+def test_v21_schema(owner):
+    with owner.connect() as db:
+        assert db.scalar(text("SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename IN ('assignments','assignment_completions') AND policyname='p_tenant'")) == 2
+        assert not db.scalar(text("SELECT bool_or(infirmary_enabled) FROM establishment_settings"))

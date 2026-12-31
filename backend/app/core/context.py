@@ -3,7 +3,7 @@ from fastapi import Request
 
 def access_mode(request: Request) -> str:
     """« remote » si la requête arrive par le tunnel. Nginx fixe toujours cet en-tête ; l'API n'est pas joignable sans lui."""
-    return "remote" if request.headers.get("x-access") == "remote" else "local"
+    return "local" if request.headers.getlist("x-access") == ["local"] else "remote"
 
 
 def client_ip(request: Request) -> str | None:

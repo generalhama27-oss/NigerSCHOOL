@@ -47,6 +47,7 @@ class RefreshToken(Base):
 
 
 class UserMfa(Base):
+    last_totp_step: Mapped[int | None]
     __tablename__ = "user_mfa"
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
     secret_encrypted: Mapped[str] = mapped_column(Text)

@@ -10,7 +10,7 @@ from app.core.context import access_mode, client_ip
 from app.core.security import (STAFF_EXCLUDED_ROLES, create_access_token, decrypt_secret, encrypt_secret,
                                establishment_of_refresh_token, hash_password, hash_token, new_recovery_codes,
                                new_refresh_token, new_totp_secret, password_is_strong, totp_uri, verify_password,
-                               verify_totp)
+                               totp_step)
 from app.db.models import LoginEvent, RefreshToken, User, UserMfa
 from app.db.session import get_engine, tenant_session
 from app.deps import Ctx, ctx_any, ctx_ready, load_roles, unauthorized
@@ -37,7 +37,11 @@ def issue_tokens(s: Session, user: User, roles: set[str], mode: str) -> TokenOut
 
 def check_otp(mfa: UserMfa, code: str) -> bool:
     code = code.strip()
-    if verify_totp(decrypt_secret(mfa.secret_encrypted), code):
+    step = totp_step(decrypt_secret(mfa.secret_encrypted), code)
+    if step is not None:
+        if mfa.last_totp_step is not None and step <= mfa.last_totp_step:
+            return False
+        mfa.last_totp_step = step
         return True
     hashed = hash_token(code.lower())
     if hashed in (mfa.recovery_codes_hash or []):  # code de secours : valable une seule fois
@@ -61,8 +65,10 @@ def _attempt(row, body: LoginIn, mode: str, ip: str | None) -> TokenOut | HTTPEx
             return HTTPException(401, INVALID)
         user = s.get(User, row.id)
         roles = load_roles(s, row.id)
+        if "student" in roles and not get_settings().student_access_v2:
+            return HTTPException(403, "student_access_disabled")
         if mode == "remote" and roles - STAFF_EXCLUDED_ROLES:
-            mfa = s.get(UserMfa, row.id)
+            mfa = s.get(UserMfa, row.id, with_for_update=True)
             if mfa is None or mfa.enabled_at is None:
                 return HTTPException(403, "mfa_enrollment_required")  # l'inscription se fait sur place
             if not body.otp:
@@ -103,7 +109,7 @@ def refresh(body: RefreshIn, request: Request) -> TokenOut:
 
 def _rotate(est: uuid.UUID, raw: str, request_mode: str) -> TokenOut | HTTPException:
     with tenant_session(est) as s:
-        rt = s.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw)))
+        rt = s.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw)).with_for_update())
         if rt is None:
             return unauthorized("invalid_token")
         if rt.revoked_at is not None:  # jeton déjà utilisé : on suppose un vol et on ferme toutes les sessions
@@ -113,6 +119,8 @@ def _rotate(est: uuid.UUID, raw: str, request_mode: str) -> TokenOut | HTTPExcep
         if rt.expires_at < _now() or user is None or not user.is_active:
             return unauthorized("invalid_token")
         roles = load_roles(s, user.id)
+        if "student" in roles and not get_settings().student_access_v2:
+            return HTTPException(403, "student_access_disabled")
         if request_mode == "remote" and roles - STAFF_EXCLUDED_ROLES and rt.access_mode != "remote":
             return unauthorized("remote_login_required")
         rt.revoked_at = _now()
@@ -149,7 +157,7 @@ def mfa_setup(request: Request, ctx: Ctx = Depends(ctx_ready)) -> MfaSetupOut:
         raise HTTPException(403, "mfa_setup_requires_local_network")
     if not ctx.is_staff:
         raise HTTPException(403, "forbidden")
-    existing = ctx.session.get(UserMfa, ctx.user.id)
+    existing = ctx.session.get(UserMfa, ctx.user.id, with_for_update=True)
     if existing and existing.enabled_at:
         raise HTTPException(409, "mfa_already_enabled")
     secret = new_totp_secret()
@@ -164,10 +172,10 @@ def mfa_setup(request: Request, ctx: Ctx = Depends(ctx_ready)) -> MfaSetupOut:
 def mfa_enable(body: MfaEnableIn, request: Request, ctx: Ctx = Depends(ctx_ready)) -> RecoveryCodesOut:
     if access_mode(request) != "local":
         raise HTTPException(403, "mfa_setup_requires_local_network")
-    mfa = ctx.session.get(UserMfa, ctx.user.id)
+    mfa = ctx.session.get(UserMfa, ctx.user.id, with_for_update=True)
     if mfa is None or mfa.enabled_at is not None:
         raise HTTPException(409, "mfa_setup_required")
-    if not verify_totp(decrypt_secret(mfa.secret_encrypted), body.code.strip()):
+    if not check_otp(mfa, body.code):
         raise HTTPException(422, "invalid_code")
     codes, hashes = new_recovery_codes()
     mfa.recovery_codes_hash = hashes
