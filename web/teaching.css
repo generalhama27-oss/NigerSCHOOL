@@ -1,0 +1,41 @@
+.teaching > fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.teaching section {
+  margin-top: 18px;
+}
+.teachform {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.teachform label,
+.teachrow > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.teachrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #e0eee8;
+  padding: 14px 0;
+}
+.teachrow strong,
+.teachrow span {
+  flex: 1 1 160px;
+}
+.teachrow select,
+.teachrow input {
+  width: 145px;
+  max-width: 100%;
+}
+.teaching h3 {
+  margin: 24px 0 12px;
+  color: #126653;
+}

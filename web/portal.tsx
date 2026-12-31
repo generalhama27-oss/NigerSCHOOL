@@ -1,3 +1,4 @@
+import { Teaching } from "./teaching";
 import { FamilyView } from "./family";
 import { SchoolDesk } from "./school";
 import { translate } from "./i18n";
@@ -127,6 +128,15 @@ function Portal() {
       icon: GraduationCap,
     },
     {
+      id: "teaching",
+      title: t(
+        "Cours et présences",
+        "Classes and attendance",
+        "Darussa da halarta",
+      ),
+      icon: GraduationCap,
+    },
+    {
       id: "directory",
       title: t("Utilisateurs", "Users", "Masu amfani"),
       icon: Users,
@@ -171,6 +181,26 @@ function Portal() {
     const data = await r.json();
     if (!r.ok) {
       const extra: Record<string, string> = {
+        overlap: t(
+          "Conflit de classe, de salle ou d’enseignant.",
+          "Class, room or teacher conflict.",
+          "Lokaci ya yi karo.",
+        ),
+        record_conflict: t(
+          "Doublon ou dossier déjà utilisé.",
+          "Duplicate or record already in use.",
+          "An riga an yi amfani da bayanin.",
+        ),
+        invalid_day: t(
+          "Choisissez une date passée ou actuelle de l’année scolaire.",
+          "Choose a school date up to today.",
+          "Zaɓi ranar makaranta har zuwa yau.",
+        ),
+        invalid_mark: t(
+          "Vérifiez le motif et les minutes de retard.",
+          "Check the reason and minutes late.",
+          "Duba dalili da mintuna.",
+        ),
         invalid_link: t(
           "Code invalide ou expiré, ou dossier incompatible.",
           "Invalid or expired code, or mismatched record.",
@@ -687,6 +717,9 @@ function Portal() {
                 </section>
               </div>
             </>
+          )}
+          {page === "teaching" && (
+            <Teaching request={request} t={t} roles={profile.roles} />
           )}
           {page === "school" && (
             <SchoolDesk

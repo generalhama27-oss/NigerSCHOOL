@@ -108,11 +108,22 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 [Mode opératoire et limites](web/README.md#scolarité) · [Scénario de validation](backend/tests/test_z_completion.py)
 
 
+## Phase 4 — Cours et présences en cours
+
+- [x] Créer et corriger les fiches du personnel, les relier aux comptes existants et gérer les matières.
+- [x] Affecter les enseignants par classe et matière pour l’année courante. Définir le coefficient et les heures hebdomadaires.
+- [x] Planifier les séances, filtrer par classe et jour, bloquer les conflits de salle, d’enseignant et de classe.
+- [x] Saisir les appels par journée ou séance, les retards en minutes et les justificatifs textuels. Consulter le bilan par élève.
+- [ ] Compléter le dossier professionnel avec les pièces jointes et la gestion du statut.
+- [ ] Ajouter les justificatifs en fichier et l’information des responsables avec les modules de communication.
+- [ ] Préparer les horaires des années futures et consulter les bilans des anciennes années depuis le portail.
+
+[Guide de prise en main](web/README.md#cours-et-présences) · [Tests sur les deux établissements](backend/tests/test_teaching.py)
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 4 | Personnel, matières, horaires et présences | Détecter les conflits et restreindre les enseignants à leurs classes. |
 | 5 | Évaluations et bulletins PDF | Tester les compétences, les deux barèmes, la validation, la publication et les corrections tracées. |
 | 6 | Frais, factures et reçus en XOF | Tester paiements partiels, refus du trop-perçu et contre-passations motivées. |
 | 7 | Devoirs, annonces, messagerie et documents | Publier les devoirs, suivre leur réalisation et contrôler les destinataires. |

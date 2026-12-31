@@ -64,3 +64,16 @@ Les routes sous /api/v1 sont GET /students, GET et PUT /students/{id}, GET /pare
 - GET /api/v1/configuration/modules/{module} vérifie la disponibilité pour un utilisateur authentifié. Un module désactivé renvoie 403. Chaque futur service doit également vérifier cette préférence et les droits du profil.
 
 Le format des matricules comprend un préfixe, {YY} ou {YYYY} et un compteur de quatre à neuf N entre accolades. Les matricules existants restent inchangés. Pour préserver l’historique, l’assistant ne supprime ni cycle ni niveau existant et ne change pas les dates de l’année courante. Le passage à l’année suivante relève de l’administration scolaire.
+
+## Cours et présences
+
+Après une sauvegarde, appliquer la migration 0010 avec `alembic upgrade head`. Les écrans portent sur l’année courante de chaque établissement.
+
+1. **Direction → Personnel**. Créer ou modifier la fiche, la fonction ou spécialité et la date d’embauche. Le compte est facultatif. Pour donner accès aux séances, saisir l’identifiant d’un compte enseignant de l’école créé dans **Utilisateurs**. Retirer cet identifiant dissocie le compte. Dans chaque école de démonstration, ENS-1 possède déjà un compte enseignant.
+2. **Matières → Affectations**. Créer une matière, puis choisir la classe, l’enseignant et la matière. Le coefficient et le volume hebdomadaire sont communs au couple classe et matière. Enregistrer à nouveau cette combinaison permet de les modifier. Le volume sert de référence.
+3. **Emploi du temps**. Planifier une séance hebdomadaire avec jour, heures et salle. Les horaires sont locaux. Le serveur refuse les chevauchements et autorise les cours consécutifs. Pour modifier une séance, retirer le créneau puis créer le nouveau. Les appels antérieurs restent au bilan. Retirer les créneaux avant une affectation.
+4. **Appel**. Choisir la classe, une date de l’année et une séance du jour. La surveillance et la direction peuvent aussi sélectionner la journée entière. Les enseignants n’accèdent qu’à leurs séances. Indiquer les exceptions, préciser les minutes de retard, puis utiliser **Marquer les autres présents** et enregistrer. Une ligne vierge reste sans pointage. Recharger la date pour consulter ou corriger les données.
+5. **Justification**. Un enseignant peut proposer un motif. La surveillance ou la direction décide de son acceptation. Le statut excusé exige un motif. Un enseignant ne peut pas modifier une décision prise.
+6. **Bilan**. La direction et la surveillance sélectionnent une classe puis ouvrent le détail individuel. Les totaux des journées et des séances sont séparés. Une même absence peut être saisie aux deux niveaux.
+
+Les essais utilisent des copies isolées des écoles. Aucun horaire de test ni aucune absence fictive ne sont injectés dans les données initiales.

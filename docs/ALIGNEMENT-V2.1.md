@@ -23,7 +23,7 @@ Le [cahier des charges v2.1](NIGER_SCHOOL_Cahier_des_charges_v2.1.docx) fait foi
 | EF-01 | 1 | Phases 0 à 2. Authentification et isolation testées, permissions métier à compléter par module. |
 | EF-02 | 1 | Phases 1 et 2. Configurer deux écoles sans modifier le code. |
 | EF-03 à EF-05 | 1 | Phase 3. Matricule, responsables légaux, inscription atomique et contrôle de capacité. |
-| EF-06 et EF-07 | 1 | Phase 4. Affectations, présence et justification des retards. |
+| EF-06 et EF-07 | 1 | Phase 4 en cours. Affectations annuelles, horaires, contrôle des conflits, appel et bilan par classe disponibles. Les justificatifs sont textuels. Pièces jointes et information des responsables à suivre. |
 | EF-08 à EF-11 | 1 | Phase 5. Notes, compétences, approbations et bulletins PDF versionnés. |
 | EF-12 et EF-13 | 1 | Phase 6. Facturation, reçus et contre-passation motivée. |
 | EF-14 | 1 | Phases 7 et 8. Consultation parentale des présences, devoirs, résultats publiés et soldes. |
