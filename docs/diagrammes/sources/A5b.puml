@@ -1,0 +1,25 @@
+@startuml
+!include style.iuml
+hide circle
+hide methods
+hide members
+Teacher "1" -- "*" TeachingAssignment
+ClassSubject "1" -- "*" TeachingAssignment
+Subject "1" -- "*" ClassSubject
+SchoolClass "1" -- "*" ClassSubject
+TeachingAssignment "1" -- "*" Evaluation
+GradingScheme "0..1" -- "*" Evaluation
+Evaluation "1" -- "*" Grade
+Student "1" -- "*" Grade
+Cycle "1" -- "*" CompetencyDomain
+CompetencyDomain "1" -- "*" Competency
+Competency "1" -- "*" CompetencyAssessment
+Student "1" -- "*" CompetencyAssessment
+Student "1" ---- "*" ReportCard
+Student "1" ---- "*" Attendance
+Student "1" -- "*" Invoice
+Invoice "1" *-- "1..*" InvoiceLine
+Invoice "1" -- "*" Payment
+TeachingAssignment "1" -- "*" CourseMaterial
+note "Évaluations, compétences et bulletins sont aussi rattachés à une période." as N
+@enduml

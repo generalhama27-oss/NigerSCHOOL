@@ -1,0 +1,28 @@
+@startuml
+!include style.iuml
+hide circle
+hide members
+entity users
+entity students
+entity parents
+entity student_parents
+entity enrollments
+entity academic_years
+entity school_classes
+entity subjects
+entity class_subjects
+entity teachers
+entity teaching_assignments
+users |o--o| parents
+users |o--o| teachers
+users |o--o| students
+students ||--o{ student_parents
+parents ||--o{ student_parents
+students ||--o{ enrollments
+academic_years ||--o{ enrollments
+school_classes ||--o{ enrollments
+school_classes ||--o{ class_subjects
+subjects ||--o{ class_subjects
+teachers ||--o{ teaching_assignments
+class_subjects ||--o{ teaching_assignments
+@enduml

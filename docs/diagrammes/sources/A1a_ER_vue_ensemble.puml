@@ -1,0 +1,14 @@
+@startuml
+!include style.iuml
+left to right direction
+package "Organisation et accès" as O
+package "Scolarité" as S
+package "Pédagogie et évaluation" as P
+package "Frais de scolarité" as F
+package "Vie scolaire et communication" as C
+O --> S : établissement, année, classe
+S --> P : inscriptions, affectations
+S --> F : élève, année
+S --> C : élève, parent
+O --> C : comptes, audit
+@enduml

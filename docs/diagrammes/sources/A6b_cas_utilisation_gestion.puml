@@ -1,0 +1,36 @@
+@startuml
+!include style.iuml
+left to right direction
+skinparam linetype polyline
+actor "Utilisateur\nauthentifié" as U
+actor "Super\nadministrateur" as SA
+actor "Direction" as Dir
+actor "Comptable" as Cpt
+actor "Parent" as Par
+actor "Personnel" as Per
+rectangle "NIGER SCHOOL" {
+ usecase "S'authentifier" as Au
+ usecase "Code à usage unique\n(personnel à distance)" as Otp
+ usecase "Créer les établissements\net configurer la plateforme" as Et
+ usecase "Gérer utilisateurs\net rôles" as Ut
+ usecase "Gérer personnel,\ncycles et classes" as Pe
+ usecase "Consulter les statistiques" as St
+ usecase "Gérer frais, factures,\npaiements et reçus" as F
+ usecase "Consulter factures\net soldes" as CF
+ usecase "Publier actualités\net annonces" as Com
+}
+SA --|> U
+Dir --|> Per
+Cpt --|> Per
+Per --|> U
+Par --|> U
+U -- Au
+Per -- Otp
+SA -- Et
+SA -- Ut
+Dir -- Pe
+Dir -- St
+Cpt -- F
+Par -- CF
+Per -- Com
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+!include style.iuml
+autonumber
+skinparam maxMessageSize 230
+skinparam defaultFontSize 17
+actor "Enseignant" as E
+participant "Portail Web" as W
+participant "API FastAPI" as A
+database "PostgreSQL" as D
+actor "Responsable\nde cycle" as R
+actor "Direction" as Dir
+actor "Parent\n(Android)" as P
+E -> W : classe, matière, période, évaluation
+W -> A : demander la liste des élèves
+A -> D : vérifier l'affectation et la période ouverte
+alt non autorisé ou période verrouillée
+  A --> W : refus 403 ou 409
+else autorisé
+  A --> W : élèves inscrits
+  E -> W : saisir les notes
+  W -> A : enregistrer (brouillon)
+  A -> A : contrôler 0 ≤ note ≤ barème
+  A -> D : notes et journal d'audit
+  E -> W : soumettre
+  W -> A : statut « soumise »
+  R -> A : contrôler (via le Web)
+  alt rejet
+    A --> E : retour en brouillon avec motif
+  else validation
+    A -> D : statut « validée »
+    Dir -> A : publier (via le Web)
+    A -> D : statut « publiée », audit, notification
+    P -> A : consulter
+    A -> D : vérifier le lien parent–élève
+    A --> P : résultats publiés uniquement
+  end
+end
+@enduml

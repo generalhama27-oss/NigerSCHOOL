@@ -1,0 +1,31 @@
+@startuml
+!include style.iuml
+autonumber
+actor "Secrétariat" as S
+participant "Portail Web" as W
+participant "API FastAPI" as A
+database "PostgreSQL" as D
+S -> W : rechercher l'élève
+W -> A : GET /students?q=…
+A -> D : recherche dans l'établissement
+A --> W : élève existant ou aucun
+S -> W : élève, parents, année, classe
+W -> A : POST /enrollments
+A -> A : vérifier droits et données
+A -> D : début de transaction
+alt nouvel élève
+  A -> D : générer le matricule, créer l'élève
+else réinscription
+  A -> D : reprendre le dossier et le matricule
+end
+A -> D : créer ou lier les parents
+A -> D : vérifier capacité et inscription unique
+alt classe pleine ou déjà inscrit
+  A -> D : annuler la transaction
+  A --> W : erreur 409 explicite
+else conforme
+  A -> D : créer l'inscription, audit
+  A -> D : valider la transaction
+  A --> W : inscription créée, matricule
+end
+@enduml

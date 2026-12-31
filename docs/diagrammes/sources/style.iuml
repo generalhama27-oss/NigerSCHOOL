@@ -1,0 +1,31 @@
+skinparam dpi 140
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam backgroundColor white
+skinparam ArrowColor #44546A
+skinparam linetype ortho
+skinparam class { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam actor { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam usecase {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam sequence {
+ ParticipantBackgroundColor #DEEAFB
+ ParticipantBorderColor #2F6FBF
+ LifeLineBorderColor #2F6FBF
+}
+skinparam node {
+ BackgroundColor #F4F8FE
+ BorderColor #2F6FBF
+}
+skinparam component {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}

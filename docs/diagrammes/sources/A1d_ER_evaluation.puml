@@ -1,0 +1,31 @@
+@startuml
+!include style.iuml
+hide circle
+hide members
+entity cycles
+entity grading_schemes
+entity academic_periods
+entity teaching_assignments
+entity evaluations
+entity grades
+entity students
+entity competency_domains
+entity competencies
+entity competency_assessments
+entity report_cards
+entity report_card_lines
+cycles ||--o{ grading_schemes
+grading_schemes |o--o{ evaluations
+academic_periods ||--o{ evaluations
+teaching_assignments ||--o{ evaluations
+evaluations ||--o{ grades
+students ||--o{ grades
+cycles ||--o{ competency_domains
+competency_domains ||--o{ competencies
+competencies ||--o{ competency_assessments
+students ||--o{ competency_assessments
+academic_periods ||--o{ competency_assessments
+students ||--o{ report_cards
+academic_periods ||--o{ report_cards
+report_cards ||--o{ report_card_lines
+@enduml

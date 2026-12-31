@@ -1,0 +1,27 @@
+@startuml
+!include style.iuml
+hide circle
+hide methods
+hide members
+skinparam nodesep 25
+skinparam ranksep 40
+Establishment "1" -- "*" AcademicYear
+Establishment "1" -- "*" Cycle
+Establishment "1" -- "*" Announcement
+Announcement "1" -- "*" AnnouncementTarget
+AcademicYear "1" *-- "*" AcademicPeriod
+Cycle "1" -- "*" Level
+Level "1" -- "*" SchoolClass
+AcademicYear "1" -- "*" SchoolClass
+SchoolClass "1" -- "*" Enrollment
+Student "1" -- "*" Enrollment
+Student "1" -- "*" StudentParent
+Parent "1" -- "*" StudentParent
+User "0..1" -- "0..1" Parent
+User "0..1" -- "0..1" Teacher
+User "0..1" -- "0..1" Student
+User "1" -- "*" UserRole
+UserRole "*" -- "1" Role
+Role "*" -- "*" Permission
+UserRole "*" -- "0..1" Establishment
+@enduml

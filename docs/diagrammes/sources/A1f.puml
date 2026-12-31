@@ -1,0 +1,19 @@
+@startuml
+!include style.iuml
+hide circle
+hide members
+entity students
+entity school_classes
+entity subjects
+entity attendance_records
+entity disciplinary_records
+entity service_requests
+entity school_events
+students ||--o{ attendance_records
+students ||----o{ disciplinary_records
+students ||----o{ service_requests
+school_classes |o--o{ school_events
+subjects |o--o{ school_events
+school_classes ||--o{ attendance_records
+note bottom of school_events : calendrier des contrôles et examens
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+!include style.iuml
+hide circle
+hide members
+entity establishments
+entity academic_years
+entity academic_periods
+entity cycles
+entity levels
+entity school_classes
+entity users
+entity user_roles
+entity roles
+entity role_permissions
+entity permissions
+entity streams
+entity establishment_settings
+establishments ||--o{ academic_years
+establishments ||--o{ cycles
+establishments ||--o{ streams
+streams |o--o{ school_classes
+establishments ||--o| establishment_settings
+academic_years ||--o{ academic_periods
+cycles ||--o{ levels
+levels ||--o{ school_classes
+academic_years ||--o{ school_classes
+establishments |o--o{ users
+users ||--o{ user_roles
+roles ||--o{ user_roles
+establishments |o--o{ user_roles
+roles ||--o{ role_permissions
+permissions ||--o{ role_permissions
+@enduml

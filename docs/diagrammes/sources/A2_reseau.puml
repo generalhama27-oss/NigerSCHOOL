@@ -1,0 +1,46 @@
+@startuml
+!include style.iuml
+skinparam linetype polyline
+node "Parents et élèves à distance\nApplication Android" as PD
+node "Personnel à distance\nNavigateur + code à usage unique" as PS
+cloud "Internet" as NET
+node "Relais HTTPS (VPS)\nne déchiffre pas le trafic\nnom de domaine public" as GW
+rectangle "Établissement" {
+  node "Routeur / pare-feu\n(aucun port vers PostgreSQL)" as FW
+  node "Switch réseau" as SW
+  node "Wi-Fi sécurisé\nréseaux personnel et parents séparés" as WF
+  node "Personnel et enseignants\nNavigateur Web" as PC
+  node "Parents et élèves sur place\nApplication Android" as PL
+  node "DNS local" as DNS
+  node "Onduleur" as UPS
+  node "Sauvegarde locale chiffrée\n(appareil séparé)" as BK
+  node "Serveur Ubuntu — Docker Compose" as SRV {
+    component "Nginx HTTPS" as NG
+    component "React (fichiers statiques)" as R
+    component "FastAPI" as API
+    database "PostgreSQL\n(réseau interne)" as DB
+    folder "Documents" as DOC
+  }
+}
+cloud "Copie hors site chiffrée\n(lieu soumis au droit applicable)" as OFF
+PD --> NET : HTTPS
+PS --> NET : HTTPS
+NET --> GW
+GW <-- FW : tunnel WireGuard\ninitié par l'école
+FW -- SW
+SW -- WF
+PL ..> WF
+PC ..> WF
+SW -- DNS
+SW -- NG : HTTPS
+NG --> R
+NG --> API : /api/v1
+API --> DB
+API --> DOC
+DB ..> BK : sauvegarde quotidienne
+DOC ..> BK
+BK ..> OFF
+UPS ..> SRV : alimentation
+UPS ..> SW
+UPS ..> FW
+@enduml

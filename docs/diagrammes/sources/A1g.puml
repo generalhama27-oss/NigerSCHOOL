@@ -1,0 +1,32 @@
+@startuml
+!include style.iuml
+hide circle
+hide members
+entity users
+entity messages
+entity message_recipients
+entity announcements
+entity announcement_targets
+entity course_materials
+entity documents
+entity notifications
+entity audit_logs
+entity user_mfa
+entity refresh_tokens
+entity password_reset_tokens
+entity login_events
+entity device_tokens
+users ||--o{ messages
+messages ||--o{ message_recipients
+users ||----o{ announcements
+announcements ||--o{ announcement_targets
+announcements ||--o{ documents
+course_materials ||--o{ documents
+users ||--o{ notifications
+users |o--o{ audit_logs
+users ||--o| user_mfa
+users ||----o{ refresh_tokens
+users ||--o{ password_reset_tokens
+users |o----o{ login_events
+users ||--o{ device_tokens
+@enduml

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="430.2083px" preserveAspectRatio="none" style="width:924px;height:430px;" version="1.1" viewBox="0 0 924 430" width="924.5833px" zoomAndPan="magnify"><defs/><g><!--MD5=[778f5062d6aeb06cb1abb57c97617757]
+class students--><rect fill="#DEEAFB" height="34.9544" id="students" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="90.4167" x="285.1042" y="11.6667"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="81.6667" x="289.4792" y="35.2022">students</text><!--MD5=[1d4618de655c86e2945cdc94ecc1e653]
+class school_classes--><rect fill="#DEEAFB" height="34.9544" id="school_classes" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="145.8333" x="457.1875" y="11.6667"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="137.0833" x="461.5625" y="35.2022">school_classes</text><!--MD5=[4435d9ff2257390dc47b060b2c18d2c5]
+class subjects--><rect fill="#DEEAFB" height="34.9544" id="subjects" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="86.0417" x="679.5833" y="11.6667"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="77.2917" x="683.9583" y="35.2022">subjects</text><!--MD5=[39528ce2b877fc0ca4cfa624c45ef5a1]
+class attendance_records--><rect fill="#DEEAFB" height="34.9544" id="attendance_records" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="193.9583" x="408.3333" y="134.1667"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="185.2083" x="412.7083" y="157.7022">attendance_records</text><!--MD5=[9176c595329df848768faabadd55d36d]
+class disciplinary_records--><rect fill="#DEEAFB" height="34.9544" id="disciplinary_records" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="188.125" x="8.75" y="380.625"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="179.375" x="13.125" y="404.1606">disciplinary_records</text><!--MD5=[b26082cd89fcd222692cd40da316b11b]
+class service_requests--><rect fill="#DEEAFB" height="34.9544" id="service_requests" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="163.3333" x="248.6458" y="380.625"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="154.5833" x="253.0208" y="404.1606">service_requests</text><!--MD5=[28987bc022537f1ab8931cffbb514e0d]
+class school_events--><rect fill="#DEEAFB" height="34.9544" id="school_events" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="138.5417" x="653.3333" y="134.1667"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="129.7917" x="657.7083" y="157.7022">school_events</text><path d="M537.3958,256.6667 L537.3958,293.3187 A0,0 0 0 0 537.3958,293.3187 L907.8125,293.3187 A0,0 0 0 0 907.8125,293.3187 L907.8125,271.25 L893.2292,256.6667 L728.4375,256.6667 L722.6042,169.3271 L716.7708,256.6667 L537.3958,256.6667 A0,0 0 0 0 537.3958,256.6667 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.4583333333333333;"/><path d="M893.2292,256.6667 L893.2292,271.25 L907.8125,271.25 L893.2292,256.6667 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="339.7917" x="546.1458" y="281.5559">calendrier des contrôles et examens</text><!--MD5=[1d55737cef6c8451153cd8699993fcfc]
+link students to attendance_records--><path d="M387.2167,29.1667 C387.2167,29.1667 432.7604,29.1667 432.7604,29.1667 C432.7604,29.1667 432.7604,122.4417 432.7604,122.4417 " fill="none" id="students-attendance_records" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="432.7604" x2="441.5104" y1="122.4417" y2="134.1083"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="432.7604" x2="424.0104" y1="122.4417" y2="134.1083"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="432.7604" x2="432.7604" y1="122.4417" y2="134.1083"/><ellipse cx="432.7604" cy="113.6917" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="381.3833" x2="381.3833" y1="35" y2="23.3333"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="385.7583" x2="385.7583" y1="35" y2="23.3333"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="387.2167" x2="375.55" y1="29.1667" y2="29.1667"/><!--MD5=[4da3165d4d43d42c5946110b3217acd8]
+link students to disciplinary_records--><path d="M273.1604,29.1667 C273.1604,29.1667 102.8125,29.1667 102.8125,29.1667 C102.8125,29.1667 102.8125,368.6667 102.8125,368.6667 " fill="none" id="students-disciplinary_records" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="102.8125" x2="111.5625" y1="368.6667" y2="380.3333"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="102.8125" x2="94.0625" y1="368.6667" y2="380.3333"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="102.8125" x2="102.8125" y1="368.6667" y2="380.3333"/><ellipse cx="102.8125" cy="359.9167" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="278.9938" x2="278.9938" y1="23.3333" y2="35"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="274.6188" x2="274.6188" y1="23.3333" y2="35"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="273.1604" x2="284.8271" y1="29.1667" y2="29.1667"/><!--MD5=[89ba177fd83f24571005cd22bb999612]
+link students to service_requests--><path d="M330.3125,58.625 C330.3125,58.625 330.3125,368.8417 330.3125,368.8417 " fill="none" id="students-service_requests" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="330.3125" x2="339.0625" y1="368.8417" y2="380.5083"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="330.3125" x2="321.5625" y1="368.8417" y2="380.5083"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="330.3125" x2="330.3125" y1="368.8417" y2="380.5083"/><ellipse cx="330.3125" cy="360.0917" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="324.4792" x2="336.1458" y1="52.7917" y2="52.7917"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="324.4792" x2="336.1458" y1="57.1667" y2="57.1667"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="330.3125" x2="330.3125" y1="58.625" y2="46.9583"/><!--MD5=[435ee37cb59aa6378c147f866768d58e]
+link school_classes to school_events--><path d="M614.7312,29.1667 C614.7312,29.1667 666.4583,29.1667 666.4583,29.1667 C666.4583,29.1667 666.4583,122.4417 666.4583,122.4417 " fill="none" id="school_classes-school_events" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="666.4583" x2="675.2083" y1="122.4417" y2="134.1083"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="666.4583" x2="657.7083" y1="122.4417" y2="134.1083"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="666.4583" x2="666.4583" y1="122.4417" y2="134.1083"/><ellipse cx="666.4583" cy="113.6917" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="619.1062" x2="603.0646" y1="29.1667" y2="29.1667"/><ellipse cx="619.1062" cy="29.1667" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="608.8979" x2="608.8979" y1="35" y2="23.3333"/><!--MD5=[3c9a4b14383b7b645469163714d6b656]
+link subjects to school_events--><path d="M722.6042,58.3917 C722.6042,58.3917 722.6042,122.4854 722.6042,122.4854 " fill="none" id="subjects-school_events" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="722.6042" x2="731.3542" y1="122.4854" y2="134.1521"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="722.6042" x2="713.8542" y1="122.4854" y2="134.1521"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="722.6042" x2="722.6042" y1="122.4854" y2="134.1521"/><ellipse cx="722.6042" cy="113.7354" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="722.6042" x2="722.6042" y1="62.7667" y2="46.725"/><ellipse cx="722.6042" cy="62.7667" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="716.7708" x2="728.4375" y1="52.5583" y2="52.5583"/><!--MD5=[2ce492c366244c8907c53c0dda6e82d1]
+link school_classes to attendance_records--><path d="M529.7396,58.3917 C529.7396,58.3917 529.7396,122.4854 529.7396,122.4854 " fill="none" id="school_classes-attendance_records" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="529.7396" x2="538.4896" y1="122.4854" y2="134.1521"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="529.7396" x2="520.9896" y1="122.4854" y2="134.1521"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="529.7396" x2="529.7396" y1="122.4854" y2="134.1521"/><ellipse cx="529.7396" cy="113.7354" fill="none" rx="5.8333" ry="5.8333" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="523.9063" x2="535.5729" y1="52.5583" y2="52.5583"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="523.9063" x2="535.5729" y1="56.9333" y2="56.9333"/><line style="stroke: #44546A; stroke-width: 1.4583333333333333;" x1="529.7396" x2="529.7396" y1="58.3917" y2="46.725"/><!--MD5=[2d97dcbca78f39ca5165835efba2e3c3]
+@startuml
+skinparam dpi 140
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam backgroundColor white
+skinparam ArrowColor #44546A
+skinparam linetype ortho
+skinparam class { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam actor { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam usecase {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam sequence {
+ ParticipantBackgroundColor #DEEAFB
+ ParticipantBorderColor #2F6FBF
+ LifeLineBorderColor #2F6FBF
+}
+skinparam node {
+ BackgroundColor #F4F8FE
+ BorderColor #2F6FBF
+}
+skinparam component {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+hide circle
+hide members
+entity students
+entity school_classes
+entity subjects
+entity attendance_records
+entity disciplinary_records
+entity service_requests
+entity school_events
+students ||- -o{ attendance_records
+students ||- - - -o{ disciplinary_records
+students ||- - - -o{ service_requests
+school_classes |o- -o{ school_events
+subjects |o- -o{ school_events
+school_classes ||- -o{ attendance_records
+note bottom of school_events : calendrier des contrôles et examens
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

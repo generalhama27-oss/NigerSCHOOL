@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1417.5px" preserveAspectRatio="none" style="width:716px;height:1417px;" version="1.1" viewBox="0 0 716 1417" width="716.0417px" zoomAndPan="magnify"><defs/><g><!--MD5=[06a115fd26cf517d5f7be9c77cae4edc]
+cluster NIGER SCHOOL--><rect fill="#FFFFFF" height="1160.8333" style="stroke: #000000; stroke-width: 2.1875;" width="475.4167" x="224.5833" y="35.7292"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="169.1667" x="377.7083" y="57.597">NIGER SCHOOL</text><ellipse cx="462.3859" cy="257.3253" fill="#DEEAFB" rx="147.3859" ry="35.6586" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="217.2917" x="353.74" y="255.6446">Gérer élèves, parents</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="141.4583" x="391.6567" y="279.4109">et inscriptions</text><ellipse cx="461.9422" cy="128.7009" fill="#DEEAFB" rx="188.5047" ry="41.2009" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="262.5" x="330.6922" y="121.535">Créer les comptes élèves,</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="297.5" x="313.1922" y="145.3013">réinitialiser les mots de passe</text><ellipse cx="461.9845" cy="640.5844" fill="#DEEAFB" rx="108.3387" ry="25.1677" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="170.625" x="376.672" y="647.3634">Gérer présences</text><ellipse cx="462.215" cy="525.6288" fill="#DEEAFB" rx="104.9233" ry="37.8163" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="142.9167" x="390.7566" y="520.7647">Saisir notes et</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="140" x="392.215" y="544.5309">compétences</text><ellipse cx="462.1678" cy="744.7461" fill="#DEEAFB" rx="118.7303" ry="27.2461" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="195.4167" x="364.4595" y="751.525">Valider les résultats</text><ellipse cx="462.2366" cy="992.4998" fill="#DEEAFB" rx="111.5074" ry="35.8331" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="161.875" x="381.2991" y="990.5518">Publier résultats</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="110.8333" x="406.8199" y="1014.3181">et bulletins</text><ellipse cx="462.4213" cy="389.8384" fill="#DEEAFB" rx="210.8588" ry="45.6718" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="304.7917" x="310.0254" y="380.6358">Publier annonces, cours et TD</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="363.125" x="280.8588" y="404.4021">et écrire aux parents de ses classes</text><ellipse cx="462.3074" cy="864.0656" fill="#DEEAFB" rx="190.3282" ry="41.5656" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="278.5417" x="323.0365" y="858.0845">Gérer les emplois du temps</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="293.125" x="315.7449" y="881.8508">et le calendrier des contrôles</text><ellipse cx="462.4587" cy="1126.3042" fill="#DEEAFB" rx="214.542" ry="46.4084" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="316.4583" x="304.2295" y="1117.3014">Consulter résultats, présences,</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="370.4167" x="277.2504" y="1141.0677">emploi du temps, cours et annonces</text><!--MD5=[7c695349c46007ea9070572a372e0422]
+entity Sec--><ellipse cx="84.5833" cy="150.2083" fill="#DEEAFB" rx="11.6667" ry="11.6667" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><path d="M84.5833,161.875 L84.5833,201.25 M65.625,173.5417 L103.5417,173.5417 M84.5833,201.25 L65.625,223.125 M84.5833,201.25 L103.5417,223.125 " fill="none" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="107.9167" x="30.625" y="245.722">Secrétariat</text><!--MD5=[e4cf62e34fe87e066901e84835db00b4]
+entity Ens--><ellipse cx="84.5833" cy="403.9583" fill="#DEEAFB" rx="11.6667" ry="11.6667" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><path d="M84.5833,415.625 L84.5833,455 M65.625,427.2917 L103.5417,427.2917 M84.5833,455 L65.625,476.875 M84.5833,455 L103.5417,476.875 " fill="none" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="113.75" x="27.7083" y="499.472">Enseignant</text><!--MD5=[ca851300822cab6c632b8b5883e55433]
+entity Sur--><ellipse cx="84.5833" cy="569.4792" fill="#DEEAFB" rx="11.6667" ry="11.6667" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><path d="M84.5833,581.1458 L84.5833,620.5208 M65.625,592.8125 L103.5417,592.8125 M84.5833,620.5208 L65.625,642.3958 M84.5833,620.5208 L103.5417,642.3958 " fill="none" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="102.0833" x="33.5417" y="664.9929">Surveillant</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="75.8333" x="33.5417" y="688.7592">général</text><!--MD5=[0423d0d1c401d6db4163d64c2f0919b7]
+entity Resp--><ellipse cx="84.5833" cy="759.0625" fill="#DEEAFB" rx="11.6667" ry="11.6667" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><path d="M84.5833,770.7292 L84.5833,810.1042 M65.625,782.3958 L103.5417,782.3958 M84.5833,810.1042 L65.625,831.9792 M84.5833,810.1042 L103.5417,831.9792 " fill="none" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="132.7083" x="18.2292" y="854.5762">Responsable</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="83.125" x="18.2292" y="878.3425">de cycle</text><!--MD5=[063cb93bfc10f02ad8e4fa22f6e674a7]
+entity Dir--><ellipse cx="84.5833" cy="949.375" fill="#DEEAFB" rx="11.6667" ry="11.6667" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><path d="M84.5833,961.0417 L84.5833,1000.4167 M65.625,972.7083 L103.5417,972.7083 M84.5833,1000.4167 L65.625,1022.2917 M84.5833,1000.4167 L103.5417,1022.2917 " fill="none" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="90.4167" x="39.375" y="1044.8887">Direction</text><!--MD5=[b9e0054e5f85731ffd9906680b10ac52]
+entity Par--><ellipse cx="84.5833" cy="1114.1667" fill="#DEEAFB" rx="11.6667" ry="11.6667" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><path d="M84.5833,1125.8333 L84.5833,1165.2083 M65.625,1137.5 L103.5417,1137.5 M84.5833,1165.2083 L65.625,1187.0833 M84.5833,1165.2083 L103.5417,1187.0833 " fill="none" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="65.625" x="51.7708" y="1209.6804">Parent</text><!--MD5=[9082cdfffe51486434a21951a7067e41]
+entity El--><ellipse cx="84.5833" cy="1279.6875" fill="#DEEAFB" rx="11.6667" ry="11.6667" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><path d="M84.5833,1291.3542 L84.5833,1330.7292 M65.625,1303.0208 L103.5417,1303.0208 M84.5833,1330.7292 L65.625,1352.6042 M84.5833,1330.7292 L103.5417,1352.6042 " fill="none" style="stroke: #2F6FBF; stroke-width: 2.1875;"/><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="53.9583" x="8.75" y="1375.2012">Élève</text><text fill="#000000" font-family="DejaVu Sans" font-size="20.4167" lengthAdjust="spacingAndGlyphs" textLength="151.6667" x="8.75" y="1398.9675">(collège, lycée)</text><!--MD5=[199ce3e49f5a74d58c4afcf4ee31827f]
+link Sec to I--><path d="M138.5563,202.2125 C190.8229,211.1667 272.8979,225.225 341.1333,236.9063 " fill="none" id="Sec-I" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[079482add01d7bc198bef1e49419b7a4]
+link Sec to Ce--><path d="M138.5563,184.2458 C183.6771,176.5167 251.0083,164.9813 312.4771,154.4667 " fill="none" id="Sec-Ce" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[fdac5e4a9307aa68d3fcf48492d39de8]
+link Ens to An--><path d="M141.75,438.5208 C180.9063,432.5854 235.5646,424.2875 288.5896,416.2375 " fill="none" id="Ens-An" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[b2f57249a99b801aa45c7b18b52e122d]
+link Ens to N--><path d="M141.75,458.6896 C202.1104,471.3625 299.3229,491.7938 370.6063,506.7708 " fill="none" id="Ens-N" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[0338121266299b3df83f48a924beb22c]
+link Ens to Pr--><path d="M137.2875,504.1021 C172.4917,543.375 212.9167,588.4375 212.9167,588.4375 C212.9167,588.4375 307.9562,608.5625 380.3479,623.8896 " fill="none" id="Ens-Pr" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[347f249a76787fd82e7ee46e5afdf977]
+link Sur to Pr--><path d="M135.8146,627.025 C191.4646,629.4021 283.2083,633.3396 355.0604,636.4167 " fill="none" id="Sur-Pr" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[b24d039b34642cfdf43157c012aa0785]
+link Resp to V--><path d="M151.3312,802.2875 C211.7208,791 302.1083,774.1271 369.6292,761.5125 " fill="none" id="Resp-V" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[98cbde2ebb91866f8dca7297301452b2]
+link Resp to Edt--><path d="M151.3312,823.1125 C192.2229,828.5229 246.8667,835.7562 298.8417,842.625 " fill="none" id="Resp-Edt" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[6bbe58a9214266f70ed277829e35aa3a]
+link Dir to Pu--><path d="M130.1417,992.3958 C183.925,992.3958 276.8063,992.3958 350.4521,992.3958 " fill="none" id="Dir-Pu" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[686b2279266600189025a665380c49bc]
+link Par to C--><path d="M117.9937,1154.5771 C151.0104,1151.8792 205.4646,1147.4312 261.3479,1142.8667 " fill="none" id="Par-C" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[7005e6ae7ed0f206163e49944827dfeb]
+link El to C--><path d="M160.5333,1293.6583 C224.7875,1257.9 317.2896,1206.4354 382.6083,1170.0938 " fill="none" id="El-C" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><!--MD5=[77e1ecd51c4dd3a1148d8fe01cd0b4df]
+@startuml
+skinparam dpi 140
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam backgroundColor white
+skinparam ArrowColor #44546A
+skinparam linetype ortho
+skinparam class { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam actor { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam usecase {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam sequence {
+ ParticipantBackgroundColor #DEEAFB
+ ParticipantBorderColor #2F6FBF
+ LifeLineBorderColor #2F6FBF
+}
+skinparam node {
+ BackgroundColor #F4F8FE
+ BorderColor #2F6FBF
+}
+skinparam component {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+left to right direction
+skinparam linetype polyline
+actor "Secrétariat" as Sec
+actor "Enseignant" as Ens
+actor "Surveillant\ngénéral" as Sur
+actor "Responsable\nde cycle" as Resp
+actor "Direction" as Dir
+actor "Parent" as Par
+actor "Élève\n(collège, lycée)" as El
+rectangle "NIGER SCHOOL" {
+ usecase "Gérer élèves, parents\net inscriptions" as I
+ usecase "Créer les comptes élèves,\nréinitialiser les mots de passe" as Ce
+ usecase "Gérer présences" as Pr
+ usecase "Saisir notes et\ncompétences" as N
+ usecase "Valider les résultats" as V
+ usecase "Publier résultats\net bulletins" as Pu
+ usecase "Publier annonces, cours et TD\net écrire aux parents de ses classes" as An
+ usecase "Gérer les emplois du temps\net le calendrier des contrôles" as Edt
+ usecase "Consulter résultats, présences,\nemploi du temps, cours et annonces" as C
+}
+Sec - - I
+Sec - - Ce
+Ens - - An
+Ens - - N
+Ens - - Pr
+Sur - - Pr
+Resp - - V
+Resp - - Edt
+Dir - - Pu
+Par - - C
+El - - C
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

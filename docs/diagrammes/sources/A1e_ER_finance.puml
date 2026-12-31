@@ -1,0 +1,21 @@
+@startuml
+!include style.iuml
+hide circle
+hide members
+entity academic_years
+entity levels
+entity fee_types
+entity fee_structures
+entity students
+entity invoices
+entity invoice_lines
+entity payments
+academic_years ||--o{ fee_structures
+levels ||--o{ fee_structures
+fee_types ||--o{ fee_structures
+students ||--o{ invoices
+academic_years ||--o{ invoices
+invoices ||--|{ invoice_lines
+fee_types ||--o{ invoice_lines
+invoices ||--o{ payments
+@enduml

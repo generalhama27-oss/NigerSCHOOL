@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="625.625px" preserveAspectRatio="none" style="width:777px;height:625px;" version="1.1" viewBox="0 0 777 625" width="777.2917px" zoomAndPan="magnify"><defs/><g><!--MD5=[523021a3bf93a6ec27c557f3441ae10a]
+class Establishment--><rect fill="#DEEAFB" height="34.9544" id="Establishment" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="138.5417" x="341.9792" y="202.7083"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="129.7917" x="346.3542" y="226.2439">Establishment</text><!--MD5=[3c19d5e4c51abae4c8bc7a1df7b80853]
+class AcademicYear--><rect fill="#DEEAFB" height="34.9544" id="AcademicYear" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="137.0833" x="202.7083" y="296.0417"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="128.3333" x="207.0833" y="319.5772">AcademicYear</text><!--MD5=[e31746ca9f25e7131f7260fc3bcbb29b]
+class Cycle--><rect fill="#DEEAFB" height="34.9544" id="Cycle" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="55.4167" x="376.25" y="296.0417"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="46.6667" x="380.625" y="319.5772">Cycle</text><!--MD5=[04df7bfd972d2d3ea0273e95b66a80a5]
+class Announcement--><rect fill="#DEEAFB" height="34.9544" id="Announcement" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="147.2917" x="468.8542" y="296.0417"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="138.5417" x="473.2292" y="319.5772">Announcement</text><!--MD5=[9d520d8161b84b098c0a8d51865bc429]
+class AnnouncementTarget--><rect fill="#DEEAFB" height="34.9544" id="AnnouncementTarget" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="207.0833" x="463.75" y="389.375"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="198.3333" x="468.125" y="412.9106">AnnouncementTarget</text><!--MD5=[c19a4a616afaeb613bc2bd98e881bc30]
+class AcademicPeriod--><rect fill="#DEEAFB" height="34.9544" id="AcademicPeriod" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="154.5833" x="106.4583" y="389.375"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="145.8333" x="110.8333" y="412.9106">AcademicPeriod</text><!--MD5=[eedde156c9dded963040b22578af45fa]
+class Level--><rect fill="#DEEAFB" height="34.9544" id="Level" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="53.9583" x="372.6042" y="389.375"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="45.2083" x="376.9792" y="412.9106">Level</text><!--MD5=[c1dab0215423d04c418786895db923ef]
+class SchoolClass--><rect fill="#DEEAFB" height="34.9544" id="SchoolClass" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="118.125" x="257.3958" y="482.7083"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="109.375" x="261.7708" y="506.2439">SchoolClass</text><!--MD5=[a5e519b5507f5347c192db89cdb5223a]
+class Enrollment--><rect fill="#DEEAFB" height="34.9544" id="Enrollment" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="106.4583" x="130.5208" y="576.0417"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="97.7083" x="134.8958" y="599.5772">Enrollment</text><!--MD5=[d6181cb537bdc20c0a3007a98a56832d]
+class Student--><rect fill="#DEEAFB" height="34.9544" id="Student" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="81.6667" x="24.7917" y="109.375"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="72.9167" x="29.1667" y="132.9106">Student</text><!--MD5=[f64f979f136b48f4d7ae209c9698b63c]
+class StudentParent--><rect fill="#DEEAFB" height="34.9544" id="StudentParent" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="142.9167" x="106.4583" y="202.7083"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="134.1667" x="110.8333" y="226.2439">StudentParent</text><!--MD5=[cf9bc73d4b319b8f5d50999aecc13d13]
+class Parent--><rect fill="#DEEAFB" height="34.9544" id="Parent" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="70" x="142.9167" y="109.375"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="61.25" x="147.2917" y="132.9106">Parent</text><!--MD5=[3fd616f346a44cd59a91eb10b19e157c]
+class User--><rect fill="#DEEAFB" height="34.9544" id="User" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="51.0417" x="209.2708" y="16.0417"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="42.2917" x="213.6458" y="39.5772">User</text><!--MD5=[61a83f88cb8b7d3a80bc8c481f3736bf]
+class Teacher--><rect fill="#DEEAFB" height="34.9544" id="Teacher" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="83.125" x="250.1042" y="109.375"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="74.375" x="254.4792" y="132.9106">Teacher</text><!--MD5=[45d42ff7800d812d5f83c7d3273eb427]
+class UserRole--><rect fill="#DEEAFB" height="34.9544" id="UserRole" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="90.4167" x="370.4167" y="109.375"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="81.6667" x="374.7917" y="132.9106">UserRole</text><!--MD5=[a3638c1e5b65d287ecad7f06f5c0f212]
+class Role--><rect fill="#DEEAFB" height="34.9544" id="Role" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="48.125" x="603.0208" y="202.7083"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="39.375" x="607.3958" y="226.2439">Role</text><!--MD5=[03da7ad6344b0b2c818a169ad3cc63fd]
+class Permission--><rect fill="#DEEAFB" height="34.9544" id="Permission" style="stroke: #2F6FBF; stroke-width: 2.1875;" width="107.9167" x="653.3333" y="296.0417"/><text fill="#000000" font-family="DejaVu Sans" font-size="17.5" lengthAdjust="spacingAndGlyphs" textLength="99.1667" x="657.7083" y="319.5772">Permission</text><!--MD5=[bbd110d9b157a9b1a4a72ce8752c0a4c]
+link Establishment to AcademicYear--><path d="M352.1875,237.7667 C352.1875,264.8042 352.1875,313.5417 352.1875,313.5417 C352.1875,313.5417 347.4333,313.5417 340.2438,313.5417 " fill="none" id="Establishment-AcademicYear" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="319.0241" y="264.8431">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="351.59" y="307.6077">*</text><!--MD5=[804ac6d705959def6f1a3bf9f9e870e6]
+link Establishment to Cycle--><path d="M403.9583,237.7667 C403.9583,254.2458 403.9583,278.775 403.9583,295.4292 " fill="none" id="Establishment-Cycle" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="386.8776" y="267.1681">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="391.7402" y="279.7604">*</text><!--MD5=[06885ebc1af83fad8cfa3916d3617069]
+link Establishment to Announcement--><path d="M474.6875,237.7667 C474.6875,254.2458 474.6875,278.775 474.6875,295.4292 " fill="none" id="Establishment-Announcement" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="486.7826" y="267.1681">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="446.7057" y="284.0999">*</text><!--MD5=[98e0c52b39d7889a7d33f7440d45fa97]
+link Announcement to AnnouncementTarget--><path d="M542.5,331.1 C542.5,347.5792 542.5,372.1083 542.5,388.7625 " fill="none" id="Announcement-AnnouncementTarget" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="528.4271" y="360.5014">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="520.5202" y="373.0937">*</text><!--MD5=[7a9c2609374942d3adec6dec1415e2e9]
+reverse link AcademicYear to AcademicPeriod--><path d="M231.875,350.0583 C231.875,350.0583 231.875,388.7625 231.875,388.7625 " fill="none" id="AcademicYear&lt;-AcademicPeriod" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><polygon fill="#44546A" points="231.875,331.1,226.0417,339.85,231.875,348.6,237.7083,339.85,231.875,331.1" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="201.5599" y="360.5014">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="238.6061" y="373.0937">*</text><!--MD5=[9f595b326efeae53a513d569a9b554a8]
+link Cycle to Level--><path d="M401.4063,331.1 C401.4063,347.5792 401.4063,372.1083 401.4063,388.7625 " fill="none" id="Cycle-Level" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="386.2806" y="360.5014">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="389.9059" y="373.0937">*</text><!--MD5=[3f379b39f99d2e65f67f78c7085f88dd]
+link Level to SchoolClass--><path d="M372.5604,406.875 C366.7854,406.875 362.3958,406.875 362.3958,406.875 C362.3958,406.875 362.3958,455.6125 362.3958,482.65 " fill="none" id="Level-SchoolClass" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="349.1887" y="398.7437">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="369.0313" y="466.6674">*</text><!--MD5=[0425f88c24de643428a93732956ee483]
+link AcademicYear to SchoolClass--><path d="M300.4167,331.4354 C300.4167,367.2083 300.4167,447.1396 300.4167,482.6354 " fill="none" id="AcademicYear-SchoolClass" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="297.9375" y="360.4324">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="281.4857" y="466.6468">*</text><!--MD5=[a01def6e40adc43d89ab8a24542814fb]
+link SchoolClass to Enrollment--><path d="M257.0896,500.2083 C221.7542,500.2083 183.75,500.2083 183.75,500.2083 C183.75,500.2083 183.75,548.9458 183.75,575.9833 " fill="none" id="SchoolClass-Enrollment" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="234.2163" y="494.0716">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="171.4362" y="560.0007">*</text><!--MD5=[d97feb4f588aa61001cbeac3ed5ac5af]
+link Student to Enrollment--><path d="M65.625,144.5937 C65.625,229.8479 65.625,593.5417 65.625,593.5417 C65.625,593.5417 98.9625,593.5417 130.2146,593.5417 " fill="none" id="Student-Enrollment" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="51.6615" y="173.5218">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="108.8281" y="587.2021">*</text><!--MD5=[514fa582e06f9e1a0f3935e0f39d2e03]
+link Student to StudentParent--><path d="M106.6479,126.875 C116.725,126.875 124.6875,126.875 124.6875,126.875 C124.6875,126.875 124.6875,175.6125 124.6875,202.65 " fill="none" id="Student-StudentParent" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="118.0691" y="119.9607">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="90.4167" y="186.6674">*</text><!--MD5=[50732c2165fed1e6e25cecb4d72a5859]
+link Parent to StudentParent--><path d="M177.9167,144.4333 C177.9167,160.9125 177.9167,185.4417 177.9167,202.0958 " fill="none" id="Parent-StudentParent" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="163.8437" y="173.8348">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="165.6986" y="186.4271">*</text><!--MD5=[835fadd0dc36ede7e33ca13b56a9367c]
+link User to Parent--><path d="M231.1458,51.1 C231.1458,78.1375 231.1458,126.875 231.1458,126.875 C231.1458,126.875 223.0229,126.875 213.1208,126.875 " fill="none" id="User-Parent" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="35" x="187.4232" y="80.5014">0..1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="35" x="202.9863" y="114.463">0..1</text><!--MD5=[fdf4e2e47968818a7567d47f28253cd3]
+link User to Teacher--><path d="M255.2083,51.1 C255.2083,67.5792 255.2083,92.1083 255.2083,108.7625 " fill="none" id="User-Teacher" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="35" x="270.849" y="80.5014">0..1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="35" x="247.7435" y="93.0937">0..1</text><!--MD5=[fcfd5c763dab8fc7552ec2d555f438c6]
+link User to Student--><path d="M209.0958,33.5417 C161.7729,33.5417 65.625,33.5417 65.625,33.5417 C65.625,33.5417 65.625,82.2792 65.625,109.3167 " fill="none" id="User-Student" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="35" x="162.487" y="26.3569">0..1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="35" x="23.4063" y="93.334">0..1</text><!--MD5=[1f12d177c84922ed4f166f09ee62ceaa]
+link User to UserRole--><path d="M260.3125,33.5417 C310.1583,33.5417 415.625,33.5417 415.625,33.5417 C415.625,33.5417 415.625,82.2792 415.625,109.3167 " fill="none" id="User-UserRole" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="271.8743" y="25.2751">1</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="403.3112" y="93.334">*</text><!--MD5=[f732fe4f41ccace03835ebcf4135b9ac]
+link UserRole to Role--><path d="M460.9938,126.875 C523.1188,126.875 627.0833,126.875 627.0833,126.875 C627.0833,126.875 627.0833,175.6125 627.0833,202.65 " fill="none" id="UserRole-Role" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="472.6656" y="120.0959">*</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="11.6667" x="613.0104" y="186.6674">1</text><!--MD5=[1be95c84710ac8c74ee34eae5b43f28e]
+link Role to Permission--><path d="M633.6458,237.7667 C633.6458,264.8042 633.6458,313.5417 633.6458,313.5417 C633.6458,313.5417 641.9583,313.5417 652.9979,313.5417 " fill="none" id="Role-Permission" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="624.0391" y="267.1681">*</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="631.4669" y="307.2021">*</text><!--MD5=[9f732fe9087fbb0f3cfbd852a3c36db3]
+link UserRole to Establishment--><path d="M415.625,144.4333 C415.625,160.9125 415.625,185.4417 415.625,202.0958 " fill="none" id="UserRole-Establishment" style="stroke: #44546A; stroke-width: 1.4583333333333333;"/><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="10.2083" x="403.3112" y="173.8348">*</text><text fill="#000000" font-family="DejaVu Sans" font-size="18.9583" lengthAdjust="spacingAndGlyphs" textLength="35" x="375.457" y="186.4271">0..1</text><!--MD5=[2ea9a140091366c5cccbe56fc5c09f65]
+@startuml
+skinparam dpi 140
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam backgroundColor white
+skinparam ArrowColor #44546A
+skinparam linetype ortho
+skinparam class { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam actor { 
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam usecase {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+skinparam sequence {
+ ParticipantBackgroundColor #DEEAFB
+ ParticipantBorderColor #2F6FBF
+ LifeLineBorderColor #2F6FBF
+}
+skinparam node {
+ BackgroundColor #F4F8FE
+ BorderColor #2F6FBF
+}
+skinparam component {
+ BackgroundColor #DEEAFB
+ BorderColor #2F6FBF
+}
+hide circle
+hide methods
+hide members
+skinparam nodesep 25
+skinparam ranksep 40
+Establishment "1" - - "*" AcademicYear
+Establishment "1" - - "*" Cycle
+Establishment "1" - - "*" Announcement
+Announcement "1" - - "*" AnnouncementTarget
+AcademicYear "1" *- - "*" AcademicPeriod
+Cycle "1" - - "*" Level
+Level "1" - - "*" SchoolClass
+AcademicYear "1" - - "*" SchoolClass
+SchoolClass "1" - - "*" Enrollment
+Student "1" - - "*" Enrollment
+Student "1" - - "*" StudentParent
+Parent "1" - - "*" StudentParent
+User "0..1" - - "0..1" Parent
+User "0..1" - - "0..1" Teacher
+User "0..1" - - "0..1" Student
+User "1" - - "*" UserRole
+UserRole "*" - - "1" Role
+Role "*" - - "*" Permission
+UserRole "*" - - "0..1" Establishment
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>
