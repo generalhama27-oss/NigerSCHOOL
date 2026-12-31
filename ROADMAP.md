@@ -83,20 +83,31 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Guide de l’assistant](web/README.md). Les modules métier devront vérifier leur disponibilité et les droits du profil lors de leur implémentation.
 
-## Phase 2 — Portail du personnel en cours
+## Phase 2 — Portail du personnel
 
 - [x] Connexion, changement du mot de passe provisoire, double authentification et déconnexion.
 - [x] Effectifs par cycle et navigation selon les droits sur ordinateur et mobile.
 - [x] Annuaire, création, modification du rôle, réinitialisation et désactivation réversible.
 - [x] Délégation nominative et droits de consultation par école, avec journalisation.
 - [x] Intégration de l’assistant et préférence de langue du personnel.
-- [ ] Achever la traduction des formulaires et erreurs, puis faire valider les textes en haoussa.
+- [x] Traduire le portail, les formulaires, les erreurs et l’assistant en anglais et haoussa.
+- [ ] Faire relire le haoussa par un locuteur avant le pilote.
+
+## Phase 3 — Scolarité en cours
+
+- [x] Rechercher les élèves par nom et matricule, filtrer par classe et année.
+- [x] Créer le dossier et les liens familiaux dans la transaction d’inscription.
+- [x] Générer le matricule selon le format de l’école et conserver le numéro à la réinscription.
+- [x] Réutiliser un responsable pour une fratrie, modifier ses coordonnées et vérifier les contacts.
+- [x] Préparer les classes de l’année suivante, afficher l’historique et contrôler les places.
+- [ ] Vérifier et unifier les affiliations du compte parent entre plusieurs écoles (D11).
+- [ ] Finaliser la bascule d’année, les impressions et la gestion des changements de classe.
+
 
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 3 | Élèves, identité parent multi-établissements et inscriptions | Réinscrire en conservant le matricule, refuser une classe pleine et limiter chaque parent à ses enfants. |
 | 4 | Personnel, matières, horaires et présences | Détecter les conflits et restreindre les enseignants à leurs classes. |
 | 5 | Évaluations et bulletins PDF | Tester les compétences, les deux barèmes, la validation, la publication et les corrections tracées. |
 | 6 | Frais, factures et reçus en XOF | Tester paiements partiels, refus du trop-perçu et contre-passations motivées. |

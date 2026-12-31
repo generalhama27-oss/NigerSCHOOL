@@ -1,0 +1,93 @@
+.signin .guest {
+  margin: 0 0 18px auto;
+  width: 130px;
+  font-size: 14px;
+}
+.desk .entry {
+  display: grid;
+  grid-template-columns: 2fr 1.4fr 1fr 20px;
+  text-align: left;
+  width: 100%;
+  color: #34564e;
+  background: white;
+  border-top: 1px solid #e7efeb;
+  border-radius: 0;
+  padding: 15px 0;
+  font-size: 14px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.desk .entry:hover {
+  background: #f2faf6;
+  filter: none;
+}
+.desk .entry span:nth-child(3) {
+  color: #126653;
+  font-weight: 600;
+}
+.desk .filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.desk .filters input {
+  flex: 2;
+}
+.desk .filters select {
+  flex: 1;
+}
+.desk fieldset {
+  min-width: 0;
+  margin: 24px 0 10px;
+  border: 1px solid #ceddd8;
+  border-radius: 12px;
+  padding: 16px;
+}
+.desk legend {
+  font-weight: 600;
+  color: #126653;
+}
+.desk .flag {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.desk .flag input {
+  width: auto;
+  margin: 0;
+  accent-color: #126653;
+}
+.desk button:disabled {
+  cursor: default;
+}
+.desk .entry:disabled {
+  opacity: 1;
+}
+@media (max-width: 720px) {
+  .desk .filters {
+    display: block;
+  }
+  .desk .entry {
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+  }
+  .desk .entry svg {
+    justify-self: end;
+  }
+  .desk .wrap {
+    gap: 8px;
+  }
+  .desk fieldset {
+    padding: 10px;
+  }
+  .desk .line {
+    gap: 6px;
+  }
+  .desk button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .desk .filters select {
+    width: 100%;
+  }
+}

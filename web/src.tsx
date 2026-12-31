@@ -1,3 +1,4 @@
+import { translate } from "./i18n";
 import { useState, type FormEvent } from "react";
 
 import {
@@ -122,21 +123,24 @@ async function api(path: string, token = "", data?: unknown) {
                 : response.status === 429
                   ? "Trop de tentatives. Réessayez plus tard."
                   : Array.isArray(detail)
-                    ? "Champ incorrect : " + detail[0].loc.slice(1).join(" · ")
+                    ? "Vérifiez les champs saisis."
                     : "Impossible de traiter la demande.",
     );
   }
   return result;
 }
 export function Wizard({
+  lang,
   initial,
   token,
   back,
 }: {
+  lang: string;
   initial: School;
   token: string;
   back: () => void;
 }) {
+  const tr = translate(lang);
   const [school, set] = useState<School>(initial),
     [original, base] = useState<School>(initial);
 
@@ -177,7 +181,9 @@ export function Wizard({
         move(4);
       }
     } catch (e) {
-      warn((e as Error).message);
+      warn(
+        e instanceof TypeError ? "Réseau indisponible." : (e as Error).message,
+      );
     } finally {
       wait(false);
     }
@@ -211,7 +217,7 @@ export function Wizard({
       <BookOpen size={30} /> NigerSCHOOL
     </div>
   );
-  const alert = error && <p role="alert">{error}</p>;
+  const alert = error && <p role="alert">{tr(error)}</p>;
   const field = (
     key:
       | "name"
@@ -226,7 +232,7 @@ export function Wizard({
     type = "text",
   ) => (
     <label>
-      {label}
+      {tr(label)}
       <input
         type={type}
         required={!["phone", "email", "address"].includes(key)}
@@ -240,7 +246,7 @@ export function Wizard({
     <div className="layout">
       <aside>
         {brand}
-        <small>CONFIGURATION</small>
+        <small>{tr("CONFIGURATION")}</small>
         {steps.map((name, i) => {
           const Icon = i < step ? Check : icons[i];
           return (
@@ -251,7 +257,7 @@ export function Wizard({
               onClick={() => move(i)}
             >
               <Icon />
-              {name}
+              {tr(name)}
             </button>
           );
         })}
@@ -277,22 +283,26 @@ export function Wizard({
         <header>
           <strong>{school.code}</strong>
           <button className="plain" onClick={back}>
-            <ArrowLeft /> Portail
+            <ArrowLeft /> {tr("Portail")}
           </button>
         </header>
         {step === 4 ? (
           <article>
             <CircleCheck size={48} />
-            <h1>Configuration enregistrée</h1>
+            <h1>{tr("Configuration enregistrée")}</h1>
             <p>
               {school.name} · Version {school.revision}
             </p>
-            <button onClick={() => move(0)}>Modifier les paramètres</button>
+            <button onClick={() => move(0)}>
+              {tr("Modifier les paramètres")}
+            </button>
           </article>
         ) : (
           <form onSubmit={submit}>
-            <small>ÉTAPE {step + 1} SUR 4</small>
-            <h1>{titles[step]}</h1>
+            <small>
+              {tr("ÉTAPE")} {step + 1} {tr("SUR")} 4
+            </small>
+            <h1>{tr(titles[step])}</h1>
             {step === 0 && (
               <>
                 <section className="logo">
@@ -304,7 +314,7 @@ export function Wizard({
                     )}
                   </div>
                   <label className="upload">
-                    <Upload /> Choisir un logo
+                    <Upload /> {tr("Choisir un logo")}
                     <input
                       hidden
                       type="file"
@@ -318,11 +328,11 @@ export function Wizard({
                       className="plain"
                       onClick={() => update({ logo: "" })}
                     >
-                      Retirer
+                      {tr("Retirer")}
                     </button>
                   )}
                   <label>
-                    Couleur
+                    {tr("Couleur")}
                     <input
                       type="color"
                       value={school.color}
@@ -337,14 +347,14 @@ export function Wizard({
                   {field("phone", "Téléphone", "tel")}
                   {field("email", "Adresse e-mail", "email")}
                   <label>
-                    Langue par défaut
+                    {tr("Langue par défaut")}
                     <select
                       value={school.language}
                       onChange={(e) => update({ language: e.target.value })}
                     >
                       {Object.entries(languages).map(([k, v]) => (
                         <option key={k} value={k}>
-                          {v}
+                          {tr(v)}
                         </option>
                       ))}
                     </select>
@@ -352,8 +362,8 @@ export function Wizard({
                   {field("pattern", "Format du matricule")}
                 </div>
                 <p>
-                  Exemple de format : NS-{"{YYYY}"}-{"{NNNNN}"} ou HOR/{"{YY}"}/
-                  {"{NNNN}"}
+                  {tr("Exemple de format")} : NS-{"{YYYY}"}-{"{NNNNN}"}{" "}
+                  {tr("ou")} HOR/{"{YY}"}/{"{NNNN}"}
                 </p>
               </>
             )}
@@ -365,31 +375,33 @@ export function Wizard({
                 </div>
                 <p>
                   {original?.start
-                    ? "Les dates de l’année en cours et les niveaux existants sont protégés. "
+                    ? tr(
+                        "Les dates de l’année en cours et les niveaux existants sont protégés.",
+                      ) + " "
                     : ""}
-                  Les nouvelles périodes sont réparties à parts égales.
+                  {tr("Les nouvelles périodes sont réparties à parts égales.")}
                 </p>
                 {school.cycles.map((c, i) => (
                   <section key={c.code}>
-                    <strong>{c.name}</strong>
+                    <strong>{tr(c.name)}</strong>
                     <div className="grid">
                       <label>
-                        Périodes
+                        {tr("Périodes")}
                         <select
                           value={c.periods}
                           onChange={(e) =>
                             cycle(i, { periods: Number(e.target.value) })
                           }
                         >
-                          <option value={2}>Semestres</option>
-                          <option value={3}>Trimestres</option>
+                          <option value={2}>{tr("Semestres")}</option>
+                          <option value={3}>{tr("Trimestres")}</option>
                         </select>
                       </label>
                       {c.scale === null ? (
-                        <p>Évaluation par compétences</p>
+                        <p>{tr("Évaluation par compétences")}</p>
                       ) : (
                         <label>
-                          Barème sur
+                          {tr("Barème sur")}
                           <input
                             type="number"
                             min="1"
@@ -404,7 +416,7 @@ export function Wizard({
                       )}
                     </div>
                     <label>
-                      Niveaux séparés par des virgules
+                      {tr("Niveaux séparés par des virgules")}
                       <input
                         required
                         defaultValue={c.levels.join(", ")}
@@ -428,7 +440,7 @@ export function Wizard({
                           })
                         }
                       >
-                        Retirer
+                        {tr("Retirer")}
                       </button>
                     )}
                   </section>
@@ -448,7 +460,7 @@ export function Wizard({
                         }
                       >
                         <Plus />
-                        {t.name}
+                        {tr(t.name)}
                       </button>
                     ))}
                 </div>
@@ -457,13 +469,14 @@ export function Wizard({
             {step === 2 && (
               <>
                 <p>
-                  Ces préférences prépareront l’accès aux modules au fil de leur
-                  développement.
+                  {tr(
+                    "Ces préférences prépareront l’accès aux modules au fil de leur développement.",
+                  )}
                 </p>
                 <div className="grid">
                   {Object.entries(labels).map(([k, v]) => (
                     <label className="option" key={k}>
-                      {v}
+                      {tr(v)}
                       <input
                         type="checkbox"
                         checked={school.modules.includes(k)}
@@ -490,27 +503,27 @@ export function Wizard({
                       .join(" · ")}
                   </p>
                   <p>
-                    {languages[school.language]} · {school.pattern} ·{" "}
+                    {tr(languages[school.language])} · {school.pattern} ·{" "}
                     {school.color}
                   </p>
                 </section>
                 <section>
                   <strong>
-                    Du {school.start} au {school.end}
+                    {tr("Du")} {school.start} {tr("au")} {school.end}
                   </strong>
                   {school.cycles.map((c) => (
                     <p key={c.code}>
-                      {c.name} · {c.levels.join(", ")} ·{" "}
-                      {c.periods === 2 ? "Semestres" : "Trimestres"} ·{" "}
-                      {c.scale ? "Sur " + c.scale : "Compétences"}
+                      {tr(c.name)} · {c.levels.join(", ")} ·{" "}
+                      {c.periods === 2 ? tr("Semestres") : tr("Trimestres")} ·{" "}
+                      {c.scale ? tr("Sur") + " " + c.scale : tr("Compétences")}
                     </p>
                   ))}
                 </section>
                 <section>
-                  <strong>Modules</strong>
+                  <strong>{tr("Modules")}</strong>
                   <p>
-                    {school.modules.map((k) => labels[k]).join(" · ") ||
-                      "Aucun module optionnel"}
+                    {school.modules.map((k) => tr(labels[k])).join(" · ") ||
+                      tr("Aucun module optionnel")}
                   </p>
                 </section>
               </>
@@ -524,11 +537,12 @@ export function Wizard({
                   disabled={busy}
                   onClick={() => move(step - 1)}
                 >
-                  <ArrowLeft /> Retour
+                  <ArrowLeft /> {tr("Retour")}
                 </button>
               )}
               <button disabled={busy}>
-                {step === 3 ? "Enregistrer" : "Continuer"} <ArrowRight />
+                {step === 3 ? tr("Enregistrer") : tr("Continuer")}{" "}
+                <ArrowRight />
               </button>
             </footer>
           </form>

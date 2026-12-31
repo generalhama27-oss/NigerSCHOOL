@@ -19,11 +19,23 @@ Chaque administrateur habilité peut créer des comptes de personnel, modifier l
 
 Les cinq rôles de personnel prédéfinis ont deux permissions configurables par école. Les effectifs donnent accès aux agrégats de l’année courante, et l’annuaire aux identifiants, rôles et statuts des comptes. Les responsables de cycle et secrétaires ont les effectifs par défaut. La délégation administrative ne peut pas être accordée via la matrice. Le serveur recalcule les droits à chaque requête, le portail actualise le menu à la navigation. Les parents restent hors du portail du personnel.
 
-Les libellés de navigation et les principaux indicateurs existent en français, anglais et haoussa. La préférence est enregistrée par utilisateur. Les formulaires administratifs et l’assistant restent en français.
+Le sélecteur de connexion conserve la langue du navigateur local. Après connexion, la préférence du compte s’applique. Le portail, les formulaires, les messages et l’assistant sont disponibles en français, anglais et haoussa. Les données saisies et les noms propres sont conservés. Une relecture linguistique du haoussa reste prévue avant le pilote.
+
+## Scolarité
+
+1. Le secrétariat ouvre **Scolarité → Nouvelle inscription**, sélectionne la classe, renseigne le dossier et crée ou rattache les responsables. Au moins un responsable légal et exactement un contact principal sont requis.
+2. Le serveur génère le matricule avec l’année de début de la classe. L’inscription, le compteur, le dossier et les liens familiaux sont enregistrés ensemble. Une classe pleine bloque toute l’opération.
+3. Pour une fratrie, choisir un responsable existant. La modification des coordonnées dans **Parents et tuteurs** concerne tous les enfants rattachés. Les fiches restent propres à chaque établissement.
+4. La direction prépare une année suivante avec **Préparer la rentrée**. La copie des classes actives et des capacités ne modifie ni l’année courante ni les inscriptions. Elle nécessite des classes déjà définies.
+5. Le secrétariat recherche le dossier existant, choisit **Réinscrire** et sélectionne une classe d’une année ultérieure. Le matricule et les inscriptions antérieures sont conservés.
+
+La direction consulte les dossiers et les contacts. Les autres profils du personnel consultent les données scolaires sans l’annuaire familial. Les enseignants voient uniquement leurs classes attribuées dans l’année courante. L’accès Android des parents et l’identité parent multi-établissements ne sont pas inclus dans cette livraison.
+
+Les routes sous /api/v1 sont GET /students, GET et PUT /students/{id}, GET /parents, PUT /parents/{id}, GET /school-classes, POST /school-years et POST /enrollments. Cette dernière accepte un dossier avec responsables ou l’identifiant d’un élève existant pour la réinscription. Les tests se trouvent dans backend/tests/test_school.py.
 
 ## Assistant de la direction
 
-1. Vérifier les coordonnées, choisir une couleur et un logo PNG ou JPEG. Le navigateur le redimensionne en PNG de 160 pixels. La langue enregistrée concerne le futur portail. Cet assistant est en français.
+1. Vérifier les coordonnées, choisir une couleur et un logo PNG ou JPEG. Le navigateur le redimensionne en PNG de 160 pixels. La langue par défaut de l’école est distincte de la préférence personnelle.
 2. Créer l’année initiale et choisir les cycles. Les périodes nouvelles sont réparties à parts égales sur les dates inclusives. Les périodes spécifiques au cycle ont priorité sur le calendrier commun. Les changements de barème créent une nouvelle grille par défaut. Les anciens barèmes restent disponibles.
 3. Sélectionner les modules facultatifs. Ces options préparent les prochains développements. Elles ne remplacent pas les permissions métier.
 4. Vérifier et enregistrer. Les changements restent en mémoire jusqu’à cette étape. Après enregistrement, la direction peut modifier la configuration. Si la session expire, il faut se reconnecter et ressaisir les modifications non enregistrées.

@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { SchoolDesk } from "./school";
+import { translate } from "./i18n";
+import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
@@ -100,7 +102,13 @@ function Portal() {
     [drawer, open] = useState(false),
     [mfa, enroll] = useState(""),
     [codes, recovery] = useState<string[]>([]);
-  const lang = profile?.language || "fr";
+  const [guest, setGuest] = useState(localStorage.getItem("language") || "fr");
+  const lang = profile?.language || guest;
+  const tr = translate(lang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = "NigerSCHOOL · " + tr("Portail");
+  }, [lang]);
   const t = (fr: string, en: string, ha: string) =>
     lang === "en" ? en : lang === "ha" ? ha : fr;
   const can = (permission: string) => profile?.permissions.includes(permission);
@@ -110,6 +118,11 @@ function Portal() {
       id: "home",
       title: t("Tableau de bord", "Dashboard", "Allon bayanai"),
       icon: LayoutDashboard,
+    },
+    {
+      id: "school",
+      title: t("Scolarité", "Enrolments", "Rajista"),
+      icon: GraduationCap,
     },
     {
       id: "directory",
@@ -162,7 +175,23 @@ function Portal() {
         throw Error("Session expirée. Reconnectez-vous.");
       }
       throw Error(
-        errors[data.detail] ||
+        (typeof data.detail === "string" &&
+        [
+          "class_full",
+          "later_year_required",
+          "registration_conflict",
+          "duplicate_parent",
+          "invalid_year",
+          "year_exists",
+          "not_found",
+        ].includes(data.detail)
+          ? data.detail
+          : "") ||
+          (Array.isArray(data.detail) &&
+          data.detail[0]?.msg?.includes("invalid_family")
+            ? "invalid_family"
+            : "") ||
+          errors[data.detail] ||
           (r.status === 422
             ? "Vérifiez les champs saisis."
             : "Opération impossible. Vérifiez vos droits."),
@@ -198,7 +227,9 @@ function Portal() {
     try {
       await fn();
     } catch (e) {
-      fail((e as Error).message);
+      fail(
+        e instanceof TypeError ? "Réseau indisponible." : (e as Error).message,
+      );
     } finally {
       wait(false);
     }
@@ -225,7 +256,7 @@ function Portal() {
   const pwd = (
     <>
       <label>
-        Mot de passe actuel
+        {tr("Mot de passe actuel")}
         <input
           name="current_password"
           autoComplete="current-password"
@@ -234,7 +265,7 @@ function Portal() {
         />
       </label>
       <label>
-        Nouveau mot de passe
+        {tr("Nouveau mot de passe")}
         <input
           name="new_password"
           autoComplete="new-password"
@@ -243,14 +274,14 @@ function Portal() {
           required
         />
       </label>
-      <p>10 caractères minimum, dont 5 distincts.</p>
-      <button disabled={busy}>Changer le mot de passe</button>
+      <p>{tr("10 caractères minimum, dont 5 distincts.")}</p>
+      <button disabled={busy}>{tr("Changer le mot de passe")}</button>
     </>
   );
   const alert = error ? (
-    <p role="alert">{error}</p>
+    <p role="alert">{tr(error)}</p>
   ) : notice ? (
-    <p role="status">{notice}</p>
+    <p role="status">{tr(notice)}</p>
   ) : null;
   if (!profile || !session)
     return (
@@ -258,11 +289,12 @@ function Portal() {
         <div className="campus">
           {brand}
           <div>
-            <small>ESPACE DU PERSONNEL</small>
+            <small>{tr("ESPACE DU PERSONNEL")}</small>
             <h1>
-              Votre école,
+              {tr("Votre école,")}
               <br />
-              au quotidien<span>.</span>
+              {tr("au quotidien")}
+              <span>.</span>
             </h1>
           </div>
           <svg viewBox="0 0 600 340" aria-hidden="true">
@@ -316,25 +348,40 @@ function Portal() {
                 }
           }
         >
+          {!session && (
+            <select
+              className="guest"
+              value={guest}
+              aria-label={tr("Langue")}
+              onChange={(e) => {
+                setGuest(e.target.value);
+                localStorage.setItem("language", e.target.value);
+              }}
+            >
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="ha">Hausa</option>
+            </select>
+          )}
           {session ? (
             <>
-              <h1>Première connexion</h1>
+              <h1>{tr("Première connexion")}</h1>
               {pwd}
               <button type="button" className="plain" onClick={reset}>
-                Annuler
+                {tr("Annuler")}
               </button>
             </>
           ) : (
             <>
               <small>NIGERSCHOOL</small>
-              <h1>Connexion</h1>
-              <p>Accédez à votre espace de travail.</p>
+              <h1>{tr("Connexion")}</h1>
+              <p>{tr("Accédez à votre espace de travail.")}</p>
               <label>
-                Identifiant
+                {tr("Identifiant")}
                 <input autoComplete="username" name="username" required />
               </label>
               <label>
-                Mot de passe
+                {tr("Mot de passe")}
                 <div className="password">
                   <input
                     autoComplete="current-password"
@@ -344,7 +391,7 @@ function Portal() {
                   />
                   <button
                     type="button"
-                    aria-label="Afficher ou masquer le mot de passe"
+                    aria-label={tr("Afficher ou masquer le mot de passe")}
                     onClick={() => show(!visible)}
                   >
                     {visible ? <EyeOff /> : <Eye />}
@@ -352,15 +399,15 @@ function Portal() {
                 </div>
               </label>
               <details open={error.toLowerCase().includes("code") || undefined}>
-                <summary>Code de sécurité à distance</summary>
+                <summary>{tr("Code de sécurité à distance")}</summary>
                 <input
-                  aria-label="Code de sécurité"
+                  aria-label={tr("Code de sécurité")}
                   name="otp"
                   autoComplete="one-time-code"
                 />
               </details>
               <button disabled={busy}>
-                Se connecter <ArrowRight />
+                {tr("Se connecter")} <ArrowRight />
               </button>
             </>
           )}
@@ -375,7 +422,10 @@ function Portal() {
       setProfile(info);
       if (!info.permissions.includes("directory")) list([]);
       if (!info.permissions.includes("roles")) setMatrix({});
-      if (!["home", "security"].includes(id) && !info.permissions.includes(id)) {
+      if (
+        !["home", "security"].includes(id) &&
+        !info.permissions.includes(id)
+      ) {
         setPage("home");
         throw Error(errors.forbidden);
       }
@@ -391,6 +441,7 @@ function Portal() {
   if (wizard)
     return (
       <Wizard
+        lang={lang}
         initial={wizard}
         token={session.access_token}
         back={() => {
@@ -419,15 +470,16 @@ function Portal() {
     },
   ];
   const filtered = accounts.filter((a) =>
-    (a.username + " " + a.roles.map((r) => roles[r]).join(" "))
+    (a.username + " " + a.roles.map((r) => tr(roles[r])).join(" "))
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
   const temp = secret && (
     <section role="status">
-      Mot de passe provisoire à transmettre en privé <code>{secret}</code>
+      {tr("Mot de passe provisoire à transmettre en privé")}{" "}
+      <code>{secret}</code>
       <button className="plain" onClick={() => reveal("")}>
-        Masquer
+        {tr("Masquer")}
       </button>
     </section>
   );
@@ -465,7 +517,7 @@ function Portal() {
         <header>
           <button
             className="mobile"
-            aria-label="Menu"
+            aria-label={tr("Menu")}
             onClick={() => open(!drawer)}
           >
             {drawer ? <X /> : <Menu />}
@@ -477,13 +529,16 @@ function Portal() {
           )}
           <strong>{profile.school.name}</strong>
           <select
-            aria-label="Langue"
+            aria-label={tr("Langue")}
+            disabled={busy}
             value={lang}
             onChange={(e) => {
               const l = e.target.value;
               void task(async () => {
                 await request("portal/language/" + l, "PUT");
                 setProfile({ ...profile, language: l });
+                setGuest(l);
+                localStorage.setItem("language", l);
               });
             }}
           >
@@ -494,7 +549,7 @@ function Portal() {
           <button
             className="avatar"
             onClick={() => navigate("security")}
-            aria-label="Profil"
+            aria-label={tr("Profil")}
           >
             {profile.username.slice(0, 2).toUpperCase()}
           </button>
@@ -509,7 +564,7 @@ function Portal() {
             </div>
             <span className="year">
               <CalendarDays />
-              {profile.school.year || "Année à définir"}
+              {profile.school.year || tr("Année à définir")}
             </span>
           </div>
           {alert}
@@ -541,7 +596,7 @@ function Portal() {
                     {profile.cycles.map((c, i) => (
                       <div className="bar" key={i}>
                         <div className="line">
-                          <strong>{c.name}</strong>
+                          <strong>{tr(c.name)}</strong>
                           <strong>{c.students}</strong>
                         </div>
                         <div>
@@ -554,13 +609,13 @@ function Portal() {
                         </div>
                       </div>
                     ))}
-                    {!total && <p>Aucune inscription active.</p>}
+                    {!total && <p>{tr("Aucune inscription active.")}</p>}
                   </section>
                 ) : (
                   <section>
                     <UserRound />
                     <h2>{profile.username}</h2>
-                    <p>{profile.roles.map((r) => roles[r]).join(", ")}</p>
+                    <p>{profile.roles.map((r) => tr(roles[r])).join(", ")}</p>
                     <p>{profile.school.name}</p>
                   </section>
                 )}
@@ -577,11 +632,14 @@ function Portal() {
               </div>
             </>
           )}
+          {page === "school" && (
+            <SchoolDesk roles={profile.roles} request={request} lang={lang} />
+          )}
           {page === "directory" && (
             <>
               <div className="line">
                 <input
-                  aria-label="Rechercher"
+                  aria-label={tr("Rechercher")}
                   placeholder={t(
                     "Rechercher un compte ou un rôle",
                     "Search by account or role",
@@ -597,7 +655,7 @@ function Portal() {
                       reveal("");
                     }}
                   >
-                    <Plus /> Nouvel utilisateur
+                    <Plus /> {tr("Nouvel utilisateur")}
                   </button>
                 )}
               </div>
@@ -628,11 +686,13 @@ function Portal() {
                   }}
                 >
                   <h2>
-                    {editing === "new" ? "Nouveau compte" : editing.username}
+                    {editing === "new"
+                      ? tr("Nouveau compte")
+                      : editing.username}
                   </h2>
                   {editing === "new" && (
                     <label>
-                      Identifiant
+                      {tr("Identifiant")}
                       <input
                         name="username"
                         required
@@ -642,7 +702,7 @@ function Portal() {
                     </label>
                   )}
                   <label>
-                    Rôle
+                    {tr("Rôle")}
                     <select
                       name="role"
                       defaultValue={
@@ -651,14 +711,14 @@ function Portal() {
                     >
                       {editable.map((r) => (
                         <option key={r} value={r}>
-                          {roles[r]}
+                          {tr(roles[r])}
                         </option>
                       ))}
                     </select>
                   </label>
                   {editing !== "new" && (
                     <label className="option">
-                      Compte actif
+                      {tr("Compte actif")}
                       <input
                         type="checkbox"
                         name="active"
@@ -672,7 +732,7 @@ function Portal() {
                       type="button"
                       onClick={() => edit(undefined)}
                     >
-                      Annuler
+                      {tr("Annuler")}
                     </button>
                     {editing !== "new" && (
                       <button
@@ -682,7 +742,8 @@ function Portal() {
                         onClick={() => {
                           if (
                             confirm(
-                              "Réinitialiser le mot de passe de " +
+                              tr("Réinitialiser le mot de passe de") +
+                                " " +
                                 editing.username +
                                 " ?",
                             )
@@ -698,10 +759,10 @@ function Portal() {
                         }}
                       >
                         <KeyRound />
-                        Réinitialiser
+                        {tr("Réinitialiser")}
                       </button>
                     )}
-                    <button disabled={busy}>Enregistrer</button>
+                    <button disabled={busy}>{tr("Enregistrer")}</button>
                   </footer>
                 </form>
               )}
@@ -712,9 +773,9 @@ function Portal() {
                 {filtered.map((u) => (
                   <div className="person" key={u.id}>
                     <strong>{u.username}</strong>
-                    <span>{u.roles.map((r) => roles[r]).join(", ")}</span>
+                    <span>{u.roles.map((r) => tr(roles[r])).join(", ")}</span>
                     <span className={u.is_active ? "active" : ""}>
-                      {u.is_active ? "Actif" : "Inactif"}
+                      {u.is_active ? tr("Actif") : tr("Inactif")}
                     </span>
                     {admin &&
                       u.roles.length === 1 &&
@@ -727,26 +788,26 @@ function Portal() {
                             window.scrollTo(0, 0);
                           }}
                         >
-                          Modifier
+                          {tr("Modifier")}
                         </button>
                       )}
                   </div>
                 ))}
-                {!filtered.length && <p>Aucun résultat.</p>}
+                {!filtered.length && <p>{tr("Aucun résultat.")}</p>}
               </section>
             </>
           )}
           {page === "roles" && (
             <section>
-              <h2>Permissions par rôle</h2>
+              <h2>{tr("Permissions par rôle")}</h2>
               <p>
-                Les changements concernent tous les comptes du rôle dans cette
-                école. La gestion des accès reste réservée aux directions
-                habilitées.
+                {tr(
+                  "Les changements concernent tous les comptes du rôle dans cette école. La gestion des accès reste réservée aux directions habilitées.",
+                )}
               </p>
               {Object.entries(matrix).map(([r, grants]) => (
                 <div className="grants" key={r}>
-                  <strong>{roles[r]}</strong>
+                  <strong>{tr(roles[r])}</strong>
                   {["statistics", "directory"].map((k) => (
                     <label key={k}>
                       <input
@@ -767,7 +828,7 @@ function Portal() {
                           });
                         }}
                       />
-                      {k === "statistics" ? "Effectifs" : "Annuaire"}
+                      {k === "statistics" ? tr("Effectifs") : tr("Annuaire")}
                     </label>
                   ))}
                 </div>
@@ -778,21 +839,22 @@ function Portal() {
             <>
               <section>
                 <h2>{profile.username}</h2>
-                {profile.roles.map((r) => roles[r]).join(", ")}
+                {profile.roles.map((r) => tr(roles[r])).join(", ")}
               </section>
               <form onSubmit={change}>
-                <h2>Mot de passe</h2>
+                <h2>{tr("Mot de passe")}</h2>
                 {pwd}
               </form>
               <section>
-                <h2>Accès à distance</h2>
+                <h2>{tr("Accès à distance")}</h2>
                 <p>
-                  Sur le réseau local, associez une application de sécurité pour
-                  vos connexions à distance.
+                  {tr(
+                    "Sur le réseau local, associez une application de sécurité pour vos connexions à distance.",
+                  )}
                 </p>
                 {codes.length ? (
                   <>
-                    <p>Conservez ces codes de secours en lieu sûr.</p>
+                    <p>{tr("Conservez ces codes de secours en lieu sûr.")}</p>
                     <code>{codes.join(" · ")}</code>
                   </>
                 ) : mfa ? (
@@ -809,12 +871,13 @@ function Portal() {
                       });
                     }}
                   >
-                    Clé à saisir dans votre application <code>{mfa}</code>
+                    {tr("Clé à saisir dans votre application")}{" "}
+                    <code>{mfa}</code>
                     <label>
-                      Code à six chiffres
+                      {tr("Code à six chiffres")}
                       <input required name="code" />
                     </label>
-                    <button disabled={busy}>Activer</button>
+                    <button disabled={busy}>{tr("Activer")}</button>
                   </form>
                 ) : (
                   <button
@@ -827,7 +890,7 @@ function Portal() {
                       )
                     }
                   >
-                    <LockKeyhole /> Configurer
+                    <LockKeyhole /> {tr("Configurer")}
                   </button>
                 )}
               </section>
