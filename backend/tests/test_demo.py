@@ -6,10 +6,13 @@ from app.db.session import tenant_session
 from app.demo import seed_demo
 
 
-def test_demo(owner):
+def test_demo(owner, demo_accounts):
     url = os.environ["NS_OWNER_DATABASE_URL"]
-    assert seed_demo(url)
     assert not seed_demo(url)
+    assert len(demo_accounts) == 19
+
+
+def verify_baseline(owner):
     with owner.connect() as db:
         ids = dict(db.execute(text("SELECT code,id FROM establishments")).all())
     for code, counts, scale, prefix in [
@@ -24,7 +27,7 @@ def test_demo(owner):
             assert s.scalar(text("SELECT bool_and(starts_with(matricule,:p)) FROM students"), {"p": prefix})
 
 
-def test_demo_accounts(owner, client, monkeypatch):
+def test_demo_accounts(owner, client, monkeypatch, demo_accounts):
     from app.core.config import get_settings
     monkeypatch.setattr(get_settings(), "student_access_v2", True)
     from app.demo_accounts import seed_accounts
@@ -32,7 +35,7 @@ def test_demo_accounts(owner, client, monkeypatch):
 
     url = os.environ["NS_OWNER_DATABASE_URL"]
     seed_demo(url)
-    credentials = seed_accounts(url)
+    credentials = demo_accounts
     assert len(set(credentials.values())) == len(credentials) == 19
     assert seed_accounts(url) == {}
     assert login(client, "demo.super_admin", credentials["demo.super_admin"]).status_code == 403
@@ -55,6 +58,8 @@ def test_demo_accounts(owner, client, monkeypatch):
             assert s.scalar(text("SELECT count(user_id) FROM students")) == 1
             assert s.execute(text("""SELECT count(*),count(DISTINCT student_id),count(DISTINCT parent_id)
                 FROM student_parents WHERE is_primary_contact AND is_legal_guardian""")).one() == (total,total,families)
+
+
 
 
 def test_v21_schema(owner):

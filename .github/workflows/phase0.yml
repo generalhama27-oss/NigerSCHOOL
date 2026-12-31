@@ -27,3 +27,20 @@ jobs:
         env:
           NS_TEST_ADMIN_DSN: postgresql+psycopg://postgres:ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
       - run: bash scripts/check-compose.sh
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build

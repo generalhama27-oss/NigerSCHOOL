@@ -97,3 +97,15 @@ def login(client, username, password=PWD, remote=False, otp=None):
 def bearer(resp, remote=False):
     h = {"Authorization": f"Bearer {resp.json()['access_token']}"}
     return {**h, **REMOTE} if remote else h
+
+
+@pytest.fixture(scope="session")
+def demo_accounts(owner):
+    from app.demo import seed_demo
+    from app.demo_accounts import seed_accounts
+
+    url = os.environ["NS_OWNER_DATABASE_URL"]
+    from tests.test_demo import verify_baseline
+    assert seed_demo(url)
+    verify_baseline(owner)
+    return seed_accounts(url)

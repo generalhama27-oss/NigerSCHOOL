@@ -73,11 +73,20 @@ Une famille regroupe les enfants ayant le même contact principal. Chaque enfant
 
 Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distincte via `NS_TEST_ADMIN_DSN`. Vérifier que le test réussit, car sans cette variable il est ignoré.
 
+## Phase 1 — Assistant de configuration
+
+- [x] Préremplir les données existantes et initialiser une école vierge depuis un compte de direction.
+- [x] Enregistrer les coordonnées, le logo, la couleur, la langue par défaut et le format de matricule.
+- [x] Configurer les cycles, les niveaux, les périodes et les barèmes de l’année initiale.
+- [x] Activer les modules par école et refuser côté API la consultation d’un module désactivé.
+- [x] Vérifier les deux profils, tracer les sauvegardes et rejeter les modifications concurrentes.
+
+[Guide de l’assistant](web/README.md). Les modules métier devront vérifier leur disponibilité et les droits du profil lors de leur implémentation. La phase 2 étendra le portail à l’administration et aux traductions.
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 1 | Configuration par établissement et assistant initial | Modifier les paramètres de A sans affecter B. Vérifier les modules désactivés côté API. |
 | 2 | Portail Web, connexion et administration | Tester les droits par profil et les interfaces en français, anglais et haoussa. |
 | 3 | Élèves, identité parent multi-établissements et inscriptions | Réinscrire en conservant le matricule, refuser une classe pleine et limiter chaque parent à ses enfants. |
 | 4 | Personnel, matières, horaires et présences | Détecter les conflits et restreindre les enseignants à leurs classes. |
