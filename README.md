@@ -1,5 +1,7 @@
 # NIGER SCHOOL — squelette technique (v0.1)
 
+[Plan de développement et chargement des deux écoles fictives](ROADMAP.md)
+
 **Référence du projet** — [Cahier des charges v2.1 du 17 décembre 2026](docs/NIGER_SCHOOL_Cahier_des_charges_v2.1.docx). Cette version fait foi pour la suite du développement. Les documents v3.0 restent disponibles pour comparaison.
 
 La v2.1 prévoit notamment les devoirs et leur consultation par les parents. La migration 0003 supprime la table `assignments`. Une nouvelle migration sera nécessaire pour rétablir cette fonctionnalité.
@@ -22,7 +24,7 @@ Les modules métier (élèves, notes, finance, annonces…) restent à développ
     python -m app.cli create-user --establishment NS --username direction1 --role direction
     uvicorn app.main:app --reload
 
-## Tests (15, sur une base jetable)
+## Tests (sur une base jetable)
     NS_TEST_ADMIN_DSN="postgresql+psycopg://postgres@localhost/postgres?client_encoding=utf8" pytest
 Le compte doit être superutilisateur ; chaque exécution crée puis supprime sa propre base.
 
