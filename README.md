@@ -1,4 +1,9 @@
 # NIGER SCHOOL — squelette technique (v0.1)
+
+**Référence du projet** — [Cahier des charges v2.1 du 17 décembre 2026](docs/NIGER_SCHOOL_Cahier_des_charges_v2.1.docx). Cette version fait foi pour la suite du développement. Les documents v3.0 restent disponibles pour comparaison.
+
+La v2.1 prévoit notamment les devoirs et leur consultation par les parents. La migration 0003 supprime la table `assignments`. Une nouvelle migration sera nécessaire pour rétablir cette fonctionnalité.
+
 Backend FastAPI + PostgreSQL 16 : migrations Alembic, isolation par établissement, authentification (Argon2id, JWT court, jetons de renouvellement à rotation), code à usage unique du personnel à distance, réinitialisation de mot de passe par le secrétariat.
 Les modules métier (élèves, notes, finance, annonces…) restent à développer. Le portail Web et l'application Android restent à créer.
 
