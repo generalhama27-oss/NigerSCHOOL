@@ -1,10 +1,10 @@
-# NIGER SCHOOL — squelette technique (v0.1)
+# NIGER SCHOOL — socle technique
 
 [Plan de développement et chargement des deux écoles fictives](ROADMAP.md)
 
 **Référence du projet** — [Cahier des charges v2.1 du 17 décembre 2026](docs/NIGER_SCHOOL_Cahier_des_charges_v2.1.docx). Cette version fait foi pour la suite du développement. Les documents v3.0 restent disponibles pour comparaison.
 
-La v2.1 prévoit notamment les devoirs et leur consultation par les parents. La migration 0003 supprime la table `assignments`. Une nouvelle migration sera nécessaire pour rétablir cette fonctionnalité.
+La migration 0006 rétablit le schéma des devoirs et ajoute leur suivi. Voir le [périmètre V2.1](docs/ALIGNEMENT-V2.1.md).
 
 Backend FastAPI + PostgreSQL 16 : migrations Alembic, isolation par établissement, authentification (Argon2id, JWT court, jetons de renouvellement à rotation), code à usage unique du personnel à distance, réinitialisation de mot de passe par le secrétariat.
 Les modules métier (élèves, notes, finance, annonces…) restent à développer. Le portail Web et l'application Android restent à créer.
@@ -35,8 +35,16 @@ Le compte doit être superutilisateur ; chaque exécution crée puis supprime sa
 - Nginx fixe toujours l'en-tête X-Access (local ou remote) ; l'API ne doit jamais être joignable autrement que par lui.
 
 ## Limites connues
-- Docker Compose, le tunnel WireGuard et les certificats ne sont pas testés ici.
-- Le code à usage unique n'a pas de protection contre la réutilisation d'un même code dans sa fenêtre de 30 s.
 - Les comptes de plateforme (super administrateur) passent par la ligne de commande, pas par l'API.
 - Les migrations 0001 à 0003 exécutent les scripts SQL tels quels ; l'autogénération Alembic n'est pas utilisable tant que les modèles ne couvrent pas toutes les tables.
 - Les modèles ORM ne couvrent que l'authentification.
+
+## Validation du socle
+
+Depuis la racine, lancer `bash scripts/check-compose.sh` avec Bash, Docker Compose v2, OpenSSL et curl. Le script utilise un projet et un volume temporaires, des secrets aléatoires, deux ports locaux et un certificat éphémère. Il vérifie PostgreSQL 16, les migrations, FastAPI, Nginx et les connexions des deux directions via HTTPS. Le relais est simulé avec PROXY protocol. Le test ne valide ni WireGuard sur site ni un certificat public. Si un proxy de construction exige une autorité interne, indiquer le chemin du bundle PEM de confiance dans `NS_BUILD_CA`.
+
+Pour une installation durable, préparer les secrets de `.env.example` dans `.env`, fournir `fullchain.pem` et `privkey.pem` dans `infrastructure/nginx/certs/`, puis lancer `docker compose up -d --build`. Utiliser une adresse LAN privée pour `NS_LAN_BIND` et uniquement l’adresse WireGuard pour `NS_TUNNEL_BIND`. Ne jamais publier le port de FastAPI. Remplacer les secrets de test et sauvegarder la base avant toute migration.
+
+Seul Nginx doit transmettre un unique en-tête `X-Access: local` depuis le réseau local. En son absence ou en cas d’ambiguïté, le traitement distant s’applique. Après activation du second facteur, attendre le code suivant. Les comptes élèves restent bloqués en V1. Le réglage `NS_STUDENT_ACCESS_V2=true` est réservé aux essais isolés du backend.
+
+[GitHub Actions](.github/workflows/phase0.yml) exécute les tests Python et le contrôle Compose à chaque envoi et demande de fusion. Les rôles métier détaillés, la restauration chronométrée et la recette sur site font partie des prochaines étapes.

@@ -2,17 +2,17 @@
 
 La [version 2.1](docs/NIGER_SCHOOL_Cahier_des_charges_v2.1.docx) guide le développement. Une seule application sert plusieurs établissements. Les différences de calendrier, de notation, de présentation et de modules relèvent de la configuration de chaque école. Les données réelles arrivent uniquement au pilote.
 
-## Phase 0 — En cours
+## Phase 0 — Socle validé
 
 - [x] Valider les migrations et les tests d’authentification sur PostgreSQL 16.
 - [x] Créer les deux jeux de données fictives reproductibles ci-dessous.
 - [x] Vérifier les effectifs et le cloisonnement avec le rôle de l’API.
 - [x] Ajouter les comptes de démonstration par rôle et les familles fictives.
-- [ ] Automatiser les tests sur GitHub Actions et vérifier le démarrage Docker complet.
-- [ ] Empêcher la réutilisation des codes TOTP et vérifier la classification des accès locaux et distants.
-- [ ] Recenser les écarts entre le schéma v3 et les exigences v2.1, dont les devoirs.
+- [x] Automatiser les tests sur GitHub Actions et vérifier le démarrage Docker complet.
+- [x] Empêcher la réutilisation des codes TOTP et vérifier la classification des accès locaux et distants.
+- [x] Recenser les écarts entre le schéma v3 et les exigences v2.1, dont les devoirs.
 
-La phase se termine quand une installation vierge permet de charger les deux écoles, de se connecter avec leurs comptes et de passer les contrôles automatisés.
+[Écarts V2.1 et suivi des 21 exigences](docs/ALIGNEMENT-V2.1.md) · [Validation continue](.github/workflows/phase0.yml)
 
 ### Écoles de démonstration 2026–2027
 
@@ -57,7 +57,7 @@ Pour les connexions locales, utiliser le préfixe `demo-a.` ou `demo-b.` suivi d
 | supervisor | Surveillance |
 | accountant | Comptabilité |
 | teacher | Enseignant ENS-1 |
-| student | Élève de collège de la première famille |
+| student | Élève de collège, réservé aux tests V2 et bloqué en V1 |
 | parent | Mère de la première fratrie |
 | parent2 | Tuteur de la deuxième fratrie |
 
@@ -79,12 +79,12 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 |---|---|---|
 | 1 | Configuration par établissement et assistant initial | Modifier les paramètres de A sans affecter B. Vérifier les modules désactivés côté API. |
 | 2 | Portail Web, connexion et administration | Tester les droits par profil et les interfaces en français, anglais et haoussa. |
-| 3 | Élèves, parents et inscriptions | Réinscrire en conservant le matricule, refuser une classe pleine et limiter chaque parent à ses enfants. |
+| 3 | Élèves, identité parent multi-établissements et inscriptions | Réinscrire en conservant le matricule, refuser une classe pleine et limiter chaque parent à ses enfants. |
 | 4 | Personnel, matières, horaires et présences | Détecter les conflits et restreindre les enseignants à leurs classes. |
 | 5 | Évaluations et bulletins PDF | Tester les compétences, les deux barèmes, la validation, la publication et les corrections tracées. |
 | 6 | Frais, factures et reçus en XOF | Tester paiements partiels, refus du trop-perçu et contre-passations motivées. |
-| 7 | Devoirs, annonces, messagerie et documents | Restaurer les devoirs par migration et contrôler les destinataires. |
-| 8 | Android et consultation hors ligne | Dater les données en cache et protéger les données au changement de compte. |
+| 7 | Devoirs, annonces, messagerie et documents | Publier les devoirs, suivre leur réalisation et contrôler les destinataires. |
+| 8 | Android pour les parents et consultation hors ligne | Dater les données en cache et protéger les données au changement de compte. |
 | 9 | Recette complète sur les deux écoles | Vérifier les scénarios v2.1, la charge, la coupure Internet et la restauration sur machine vierge. |
 | 10 | Choix d’une école pilote et adaptation | Valider les bulletins anonymisés, les calculs, les permissions et les obligations de confidentialité. |
 | 11 | Déploiement accompagné | Répéter l’import, rapprocher les effectifs et soldes, former les utilisateurs et signer la recette. |

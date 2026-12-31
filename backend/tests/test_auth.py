@@ -44,12 +44,12 @@ def test_mfa_enrollment_and_remote_login(client):
     h = bearer(local)
     assert client.post("/api/v1/auth/mfa/setup", headers={**h, **REMOTE}).status_code in (401, 403)  # pas à distance
     secret = client.post("/api/v1/auth/mfa/setup", headers=h).json()["secret"]
-    assert client.post("/api/v1/auth/mfa/enable", headers=h, json={"code": "000000"}).status_code == 422
+    assert client.post("/api/v1/auth/mfa/enable", headers=h, json={"code": "invalid"}).status_code == 422
     activation = pyotp.TOTP(secret).now()
     codes = client.post("/api/v1/auth/mfa/enable", headers=h, json={"code": activation}).json()["recovery_codes"]
     assert len(codes) == 10
     assert login(client, "direction_otp", remote=True).json()["detail"] == "otp_required"
-    assert login(client, "direction_otp", remote=True, otp="123456").json()["detail"] == "invalid_otp"
+    assert login(client, "direction_otp", remote=True, otp="invalid").json()["detail"] == "invalid_otp"
     assert login(client, "direction_otp", remote=True, otp=activation).status_code == 401
     import time
     fresh = pyotp.TOTP(secret).at(int(time.time()) + 30)

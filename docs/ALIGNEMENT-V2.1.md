@@ -1,0 +1,32 @@
+# NigerSCHOOL — décisions applicables à la V1
+
+Le [cahier des charges v2.1](NIGER_SCHOOL_Cahier_des_charges_v2.1.docx) fait foi. Le SQL v3 et les diagrammes importés décrivent l’ancien périmètre. Pour installer ou faire évoluer une base, utiliser Alembic. Ne pas charger le fichier SQL historique en complément.
+
+## Écarts et décisions
+
+| Décision | État et suite à donner |
+|---|---|
+| D1, D2 | Web pour le personnel, Android pour les parents. Les comptes élèves de démonstration restent disponibles pour les tests V2. La V1 refuse la connexion, le renouvellement et les jetons élèves existants. |
+| D3 | Le proxy distingue les entrées locale et distante. Le personnel distant conserve le second facteur. Le test Docker simule le relais avec PROXY protocol, sans liaison WireGuard réelle. |
+| D4 à D6 | Prévoir la soumission par l’enseignant, la validation par le responsable de cycle et la publication par la direction. Conserver les compétences en maternelle et configurer les périodes et barèmes par cycle. |
+| D7 | Le paramètre infirmerie est rétabli désactivé. Aucun dossier médical dans la V1 standard. Discipline et demandes administratives restent prévues. |
+| D8 | La migration 0006 rétablit les devoirs et la trace de réalisation par élève avec isolation entre écoles. Elle ne récupère pas les données supprimées par 0003. Les vérifications de classe, les droits parentaux et les écrans restent à développer. Calendrier en V1. Dépôt de cours et QR en V2. |
+| D9, D10 | IA, GPS et assistant hors V1. SMS et courriel après sélection du prestataire. |
+| D11 | Le modèle actuel rattache un utilisateur à une école. En phase 3, créer une identité parent unique avec affiliations vérifiées et choix explicite de l’école. Tester le changement de contexte sans fuite. Les deux parents de démonstration par école sont indépendants. Conserver code, année et séquence dans les matricules. |
+| D12 | Confirmer équipe, budget et échéances avant engagement de livraison. |
+| D13 à D16 | Avant le pilote, mesurer la perte maximale de 15 minutes et la reprise en 4 heures. Valider machine de secours et autonomie électrique de 4 heures. Avis juridique préalable au relais et à la copie hors site. |
+
+## Suivi des exigences fonctionnelles
+
+| Référence | Priorité | Étape de validation |
+|---|---|---|
+| EF-01 | 1 | Phases 0 à 2. Authentification et isolation testées, permissions métier à compléter par module. |
+| EF-02 | 1 | Phases 1 et 2. Configurer deux écoles sans modifier le code. |
+| EF-03 à EF-05 | 1 | Phase 3. Matricule, responsables légaux, inscription atomique et contrôle de capacité. |
+| EF-06 et EF-07 | 1 | Phase 4. Affectations, présence et justification des retards. |
+| EF-08 à EF-11 | 1 | Phase 5. Notes, compétences, approbations et bulletins PDF versionnés. |
+| EF-12 et EF-13 | 1 | Phase 6. Facturation, reçus et contre-passation motivée. |
+| EF-14 | 1 | Phases 7 et 8. Consultation parentale des présences, devoirs, résultats publiés et soldes. |
+| EF-15 à EF-17 | 2 | Phases 4 et 7. Horaires sans conflit, calendrier des contrôles, publication des devoirs et communication. |
+| EF-18 à EF-20 | 2 | Phases 4, 7 et 9. Discipline restreinte, demandes de documents, statistiques et exports. |
+| EF-21 | 1 | Dès la phase 2 puis Android. Français, anglais et haoussa. |
