@@ -43,8 +43,22 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--establishment", required=True)
     p.add_argument("--username", required=True)
     p.add_argument("--role", required=True)
+    p = sub.add_parser("portal-admin")
+    p.add_argument("--establishment", required=True)
+    p.add_argument("--username", required=True)
+    p.add_argument("--revoke", action="store_true")
     args = parser.parse_args(argv)
     engine = owner_engine()
+    if args.cmd == "portal-admin":
+        with engine.begin() as c:
+            uid, eid = c.execute(text("""SELECT u.id,e.id FROM users u JOIN establishments e
+                ON e.id=u.establishment_id JOIN user_roles ur ON ur.user_id=u.id JOIN roles r
+                ON r.id=ur.role_id WHERE r.code='direction' AND u.username=:u AND e.code=:e"""),
+                {"u": args.username, "e": args.establishment}).one()
+            sql = ("DELETE FROM portal_admins WHERE user_id=:u AND establishment_id=:e" if args.revoke
+                   else "INSERT INTO portal_admins VALUES (:u,:e) ON CONFLICT DO NOTHING")
+            c.execute(text(sql), {"u": uid, "e": eid})
+        return 0
     if args.cmd == "create-establishment":
         create_establishment(engine, args.code, args.name)
     else:

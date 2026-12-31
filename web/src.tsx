@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { createRoot } from "react-dom/client";
+
 import {
   BookOpen,
   Landmark,
@@ -8,7 +8,6 @@ import {
   Check,
   ArrowRight,
   ArrowLeft,
-  LogOut,
   Upload,
   ShieldCheck,
   Plus,
@@ -23,7 +22,7 @@ type Cycle = {
   periods: number;
   scale: number | null;
 };
-type School = {
+export type School = {
   code: string;
   revision: number;
   name: string;
@@ -129,10 +128,18 @@ async function api(path: string, token = "", data?: unknown) {
   }
   return result;
 }
-function App() {
-  const [school, set] = useState<School | null>(null),
-    [original, base] = useState<School | null>(null);
-  const [session, auth] = useState({ access_token: "", refresh_token: "" });
+export function Wizard({
+  initial,
+  token,
+  back,
+}: {
+  initial: School;
+  token: string;
+  back: () => void;
+}) {
+  const [school, set] = useState<School>(initial),
+    [original, base] = useState<School>(initial);
+
   const [step, go] = useState(0),
     [error, warn] = useState(""),
     [busy, wait] = useState(false);
@@ -154,14 +161,7 @@ function App() {
     warn("");
     wait(true);
     try {
-      if (!school) {
-        const data = Object.fromEntries(new FormData(e.currentTarget));
-        const tokens = await api("auth/login", "", data);
-        const result = await api("configuration", tokens.access_token);
-        auth(tokens);
-        base(result);
-        set(result);
-      } else if (
+      if (
         step === 1 &&
         (!school.cycles.length ||
           school.cycles.some((c) => !c.levels.filter(Boolean).length) ||
@@ -171,7 +171,7 @@ function App() {
       } else if (step < 3) move(step + 1);
       else {
         const { code, ...body } = school;
-        const result = await api("configuration", session.access_token, body);
+        const result = await api("configuration", token, body);
         set(result);
         base(result);
         move(4);
@@ -212,37 +212,6 @@ function App() {
     </div>
   );
   const alert = error && <p role="alert">{error}</p>;
-  if (!school)
-    return (
-      <main className="login">
-        <form onSubmit={submit}>
-          {brand}
-          <h1>Accès direction</h1>
-          <p>Connectez-vous pour configurer votre établissement.</p>
-          <label>
-            Identifiant
-            <input required name="username" autoComplete="username" />
-          </label>
-          <label>
-            Mot de passe
-            <input
-              required
-              type="password"
-              name="password"
-              autoComplete="current-password"
-            />
-          </label>
-          <label>
-            Code de sécurité à distance (facultatif sur place)
-            <input name="otp" autoComplete="one-time-code" />
-          </label>
-          {alert}
-          <button disabled={busy}>
-            Se connecter <ArrowRight />
-          </button>
-        </form>
-      </main>
-    );
   const field = (
     key:
       | "name"
@@ -307,18 +276,8 @@ function App() {
       <main>
         <header>
           <strong>{school.code}</strong>
-          <button
-            className="plain"
-            onClick={() => {
-              void api("auth/logout", "", {
-                refresh_token: session.refresh_token,
-              }).catch(() => {});
-              auth({ access_token: "", refresh_token: "" });
-              set(null);
-              move(0);
-            }}
-          >
-            <LogOut /> Déconnexion
+          <button className="plain" onClick={back}>
+            <ArrowLeft /> Portail
           </button>
         </header>
         {step === 4 ? (
@@ -578,4 +537,3 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);

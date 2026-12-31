@@ -1,0 +1,841 @@
+import { useState, type FormEvent } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  BookOpen,
+  LayoutDashboard,
+  Users,
+  ShieldCheck,
+  Settings,
+  LogOut,
+  ArrowRight,
+  GraduationCap,
+  School as Building,
+  Presentation,
+  Plus,
+  UserRound,
+  KeyRound,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Menu,
+  X,
+  CalendarDays,
+  LockKeyhole,
+} from "lucide-react";
+import { Wizard, type School } from "./src";
+import "./portal.css";
+
+type Profile = {
+  username: string;
+  id: string;
+  roles: string[];
+  permissions: string[];
+  school: { name: string; code: string; city: string; year: string };
+  cycles?: { name: string; students: number; classes: number }[];
+  teachers?: number;
+  language: string;
+  logo: string;
+};
+type Account = Pick<Profile, "id" | "username" | "roles"> & {
+  is_active: boolean;
+};
+type Session = {
+  access_token: string;
+  refresh_token: string;
+  must_change_password: boolean;
+};
+type Matrix = Record<string, string[]>;
+const roles: Record<string, string> = {
+  direction: "Direction",
+  teacher: "Enseignant",
+  accountant: "Comptable",
+  supervisor: "Surveillance",
+  cycle_manager: "Responsable de cycle",
+  secretariat: "Secrétariat",
+  parent: "Parent",
+  student: "Élève",
+};
+const editable = [
+  "teacher",
+  "accountant",
+  "supervisor",
+  "cycle_manager",
+  "secretariat",
+];
+const errors: Record<string, string> = {
+  staff_only: "Ce portail est réservé au personnel.",
+  invalid_credentials: "Identifiant ou mot de passe incorrect.",
+  otp_required: "Saisissez le code de votre application de sécurité.",
+  invalid_otp: "Code incorrect ou déjà utilisé.",
+  mfa_enrollment_required:
+    "Activez le second facteur sur le réseau de l’école.",
+  username_unavailable: "Identifiant indisponible.",
+  weak_password:
+    "Choisissez un nouveau mot de passe de 10 caractères ou plus, dont 5 distincts.",
+  invalid_current_password: "Mot de passe actuel incorrect.",
+  student_access_disabled: "L’espace élève n’est pas ouvert.",
+  too_many_attempts: "Trop de tentatives. Réessayez plus tard.",
+  forbidden: "Accès refusé.",
+  platform_account_not_supported: "Compte de plateforme non pris en charge.",
+};
+const brand = (
+  <div className="brand">
+    <BookOpen /> NigerSCHOOL
+  </div>
+);
+function Portal() {
+  const [session, setSession] = useState<Session>(),
+    [profile, setProfile] = useState<Profile>(),
+    [page, setPage] = useState("home"),
+    [accounts, list] = useState<Account[]>([]),
+    [matrix, setMatrix] = useState<Matrix>({}),
+    [wizard, configure] = useState<School>(),
+    [busy, wait] = useState(false),
+    [error, fail] = useState(""),
+    [notice, notify] = useState(""),
+    [query, search] = useState(""),
+    [editing, edit] = useState<Account | "new">(),
+    [secret, reveal] = useState(""),
+    [visible, show] = useState(false),
+    [drawer, open] = useState(false),
+    [mfa, enroll] = useState(""),
+    [codes, recovery] = useState<string[]>([]);
+  const lang = profile?.language || "fr";
+  const t = (fr: string, en: string, ha: string) =>
+    lang === "en" ? en : lang === "ha" ? ha : fr;
+  const can = (permission: string) => profile?.permissions.includes(permission);
+  const admin = can("manage");
+  const nav = [
+    {
+      id: "home",
+      title: t("Tableau de bord", "Dashboard", "Allon bayanai"),
+      icon: LayoutDashboard,
+    },
+    {
+      id: "directory",
+      title: t("Utilisateurs", "Users", "Masu amfani"),
+      icon: Users,
+    },
+    {
+      id: "roles",
+      title: t(
+        "Rôles et permissions",
+        "Roles and permissions",
+        "Mukamai da izini",
+      ),
+      icon: ShieldCheck,
+    },
+    {
+      id: "configuration",
+      title: t("Configuration", "Settings", "Saituna"),
+      icon: Settings,
+    },
+    {
+      id: "security",
+      title: t("Mon compte", "My account", "Asusuna"),
+      icon: UserRound,
+    },
+  ].filter((x) => ["home", "security"].includes(x.id) || can(x.id));
+  async function request(
+    path: string,
+    method = "GET",
+    body?: unknown,
+    token = session?.access_token,
+  ) {
+    const r = await fetch("/api/v1/" + path, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+    if (r.status === 204) return;
+    const data = await r.json();
+    if (!r.ok) {
+      if (
+        r.status === 401 &&
+        token &&
+        data.detail !== "invalid_current_password"
+      ) {
+        reset();
+        throw Error("Session expirée. Reconnectez-vous.");
+      }
+      throw Error(
+        errors[data.detail] ||
+          (r.status === 422
+            ? "Vérifiez les champs saisis."
+            : "Opération impossible. Vérifiez vos droits."),
+      );
+    }
+    return data;
+  }
+  function clear() {
+    fail("");
+    notify("");
+    edit(undefined);
+    reveal("");
+    enroll("");
+    recovery([]);
+    search("");
+    open(false);
+  }
+  function reset() {
+    clear();
+    setSession(undefined);
+    setProfile(undefined);
+    configure(undefined);
+    list([]);
+    setMatrix({});
+    setPage("home");
+    show(false);
+  }
+  async function task(fn: () => Promise<void>) {
+    if (busy) return;
+    wait(true);
+    fail("");
+    notify("");
+    try {
+      await fn();
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  async function enter(tokens: Session) {
+    if (tokens.must_change_password) {
+      show(false);
+      setSession(tokens);
+      return;
+    }
+    const info = await request("portal", "GET", undefined, tokens.access_token);
+    setProfile(info);
+    setSession(tokens);
+    setPage("home");
+    clear();
+  }
+  function change(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+    void task(async () =>
+      enter(await request("auth/change-password", "POST", data)),
+    );
+  }
+  const pwd = (
+    <>
+      <label>
+        Mot de passe actuel
+        <input
+          name="current_password"
+          autoComplete="current-password"
+          type="password"
+          required
+        />
+      </label>
+      <label>
+        Nouveau mot de passe
+        <input
+          name="new_password"
+          autoComplete="new-password"
+          type="password"
+          minLength={10}
+          required
+        />
+      </label>
+      <p>10 caractères minimum, dont 5 distincts.</p>
+      <button disabled={busy}>Changer le mot de passe</button>
+    </>
+  );
+  const alert = error ? (
+    <p role="alert">{error}</p>
+  ) : notice ? (
+    <p role="status">{notice}</p>
+  ) : null;
+  if (!profile || !session)
+    return (
+      <main className="signin">
+        <div className="campus">
+          {brand}
+          <div>
+            <small>ESPACE DU PERSONNEL</small>
+            <h1>
+              Votre école,
+              <br />
+              au quotidien<span>.</span>
+            </h1>
+          </div>
+          <svg viewBox="0 0 600 340" aria-hidden="true">
+            <circle fill="#ffbd69" cx="452" cy="114" r="78" />
+            <path fill="#296e5d" d="M0 152Q120 40 305 180T600 116V340H0" />
+            <path fill="#46967c" d="M0 203Q130 290 360 200T600 210V340H0" />
+            <path fill="#f3c48d" d="M88 151H512V282H88Z" />
+            <path fill="#ba593c" d="M65 154L110 97H488L535 154" />
+            <path fill="#fff1d7" d="M220 147L300 65L380 147V282H220Z" />
+            <path
+              stroke="#e87848"
+              strokeWidth="15"
+              fill="none"
+              d="M199 159L300 59L401 159"
+            />
+            <circle fill="#18594c" cx="300" cy="146" r="22" />
+            <path
+              stroke="white"
+              strokeWidth="3"
+              fill="none"
+              d="M300 132V146L311 151"
+            />
+            <path fill="#124d44" d="M265 282V226a35 35 0 0 1 70 0V282" />
+            {[120, 158, 196, 404, 442, 480].map((x) => (
+              <path
+                key={x}
+                stroke="#195548"
+                strokeWidth="22"
+                d={`M${x} 180v51`}
+              />
+            ))}
+            <path fill="#f4c796" d="M250 282H350L473 340H127Z" />
+            {[61, 540].map((x) => (
+              <g key={x}>
+                <path stroke="#173f36" strokeWidth="10" d={`M${x} 200v100`} />
+                <ellipse cx={x} cy={204} rx={38} ry={73} fill="#0c5143" />
+              </g>
+            ))}
+          </svg>
+        </div>
+        <form
+          onSubmit={
+            session
+              ? change
+              : (e) => {
+                  e.preventDefault();
+                  const d = Object.fromEntries(new FormData(e.currentTarget));
+                  void task(async () =>
+                    enter(await request("auth/login", "POST", d)),
+                  );
+                }
+          }
+        >
+          {session ? (
+            <>
+              <h1>Première connexion</h1>
+              {pwd}
+              <button type="button" className="plain" onClick={reset}>
+                Annuler
+              </button>
+            </>
+          ) : (
+            <>
+              <small>NIGERSCHOOL</small>
+              <h1>Connexion</h1>
+              <p>Accédez à votre espace de travail.</p>
+              <label>
+                Identifiant
+                <input autoComplete="username" name="username" required />
+              </label>
+              <label>
+                Mot de passe
+                <div className="password">
+                  <input
+                    autoComplete="current-password"
+                    name="password"
+                    type={visible ? "text" : "password"}
+                    required
+                  />
+                  <button
+                    type="button"
+                    aria-label="Afficher ou masquer le mot de passe"
+                    onClick={() => show(!visible)}
+                  >
+                    {visible ? <EyeOff /> : <Eye />}
+                  </button>
+                </div>
+              </label>
+              <details open={error.toLowerCase().includes("code") || undefined}>
+                <summary>Code de sécurité à distance</summary>
+                <input
+                  aria-label="Code de sécurité"
+                  name="otp"
+                  autoComplete="one-time-code"
+                />
+              </details>
+              <button disabled={busy}>
+                Se connecter <ArrowRight />
+              </button>
+            </>
+          )}
+          {alert}
+        </form>
+      </main>
+    );
+  function navigate(id: string) {
+    void task(async () => {
+      clear();
+      const info = await request("portal");
+      setProfile(info);
+      if (!info.permissions.includes("directory")) list([]);
+      if (!info.permissions.includes("roles")) setMatrix({});
+      if (!["home", "security"].includes(id) && !info.permissions.includes(id)) {
+        setPage("home");
+        throw Error(errors.forbidden);
+      }
+      if (id === "configuration") {
+        configure(await request("configuration"));
+        return;
+      }
+      if (id === "directory") list(await request("portal/users"));
+      if (id === "roles") setMatrix(await request("portal/roles"));
+      setPage(id);
+    });
+  }
+  if (wizard)
+    return (
+      <Wizard
+        initial={wizard}
+        token={session.access_token}
+        back={() => {
+          configure(undefined);
+          navigate("home");
+        }}
+      />
+    );
+  const title = nav.find((x) => x.id === page)?.title;
+  const total = profile.cycles?.reduce((n, c) => n + c.students, 0) || 0;
+  const stats = [
+    {
+      title: t("Élèves inscrits", "Enrolled students", "Ɗalibai"),
+      count: total,
+      icon: GraduationCap,
+    },
+    {
+      title: t("Classes", "Classes", "Azuzuwa"),
+      count: profile.cycles?.reduce((n, c) => n + c.classes, 0),
+      icon: Building,
+    },
+    {
+      title: t("Enseignants", "Teachers", "Malamai"),
+      count: profile.teachers,
+      icon: Presentation,
+    },
+  ];
+  const filtered = accounts.filter((a) =>
+    (a.username + " " + a.roles.map((r) => roles[r]).join(" "))
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const temp = secret && (
+    <section role="status">
+      Mot de passe provisoire à transmettre en privé <code>{secret}</code>
+      <button className="plain" onClick={() => reveal("")}>
+        Masquer
+      </button>
+    </section>
+  );
+  return (
+    <div className={"portal " + (drawer ? "opened" : "")}>
+      <nav>
+        {brand}
+        <small>{t("NAVIGATION", "NAVIGATION", "JERIN AIKI")}</small>
+        {nav.map(({ id, title, icon: Icon }) => (
+          <button
+            disabled={busy}
+            key={id}
+            className={page === id ? "selected" : ""}
+            onClick={() => navigate(id)}
+          >
+            <Icon />
+            {title}
+          </button>
+        ))}
+        <button
+          className="exit"
+          disabled={busy}
+          onClick={() => {
+            void request("auth/logout", "POST", {
+              refresh_token: session.refresh_token,
+            }).catch(() => {});
+            reset();
+          }}
+        >
+          <LogOut />
+          {t("Déconnexion", "Sign out", "Fita")}
+        </button>
+      </nav>
+      <main>
+        <header>
+          <button
+            className="mobile"
+            aria-label="Menu"
+            onClick={() => open(!drawer)}
+          >
+            {drawer ? <X /> : <Menu />}
+          </button>
+          {profile.logo ? (
+            <img width={36} src={profile.logo} alt="" />
+          ) : (
+            <Building />
+          )}
+          <strong>{profile.school.name}</strong>
+          <select
+            aria-label="Langue"
+            value={lang}
+            onChange={(e) => {
+              const l = e.target.value;
+              void task(async () => {
+                await request("portal/language/" + l, "PUT");
+                setProfile({ ...profile, language: l });
+              });
+            }}
+          >
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="ha">HA</option>
+          </select>
+          <button
+            className="avatar"
+            onClick={() => navigate("security")}
+            aria-label="Profil"
+          >
+            {profile.username.slice(0, 2).toUpperCase()}
+          </button>
+        </header>
+        <div className="content">
+          <div className="line">
+            <div>
+              <small>
+                {profile.school.code} · {profile.school.city}
+              </small>
+              <h1>{title}</h1>
+            </div>
+            <span className="year">
+              <CalendarDays />
+              {profile.school.year || "Année à définir"}
+            </span>
+          </div>
+          {alert}
+          {page === "home" && (
+            <>
+              {profile.cycles && (
+                <div className="stats">
+                  {stats.map(({ title, count, icon: Icon }) => (
+                    <section key={title}>
+                      <div>
+                        <span>{title}</span>
+                        <b>{count}</b>
+                      </div>
+                      <Icon />
+                    </section>
+                  ))}
+                </div>
+              )}
+              <div className="columns">
+                {profile.cycles ? (
+                  <section>
+                    <h2>
+                      {t(
+                        "Effectifs par cycle",
+                        "Students by cycle",
+                        "Ɗalibai bisa mataki",
+                      )}
+                    </h2>
+                    {profile.cycles.map((c, i) => (
+                      <div className="bar" key={i}>
+                        <div className="line">
+                          <strong>{c.name}</strong>
+                          <strong>{c.students}</strong>
+                        </div>
+                        <div>
+                          <i
+                            style={{
+                              width:
+                                (total ? (c.students * 100) / total : 0) + "%",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    {!total && <p>Aucune inscription active.</p>}
+                  </section>
+                ) : (
+                  <section>
+                    <UserRound />
+                    <h2>{profile.username}</h2>
+                    <p>{profile.roles.map((r) => roles[r]).join(", ")}</p>
+                    <p>{profile.school.name}</p>
+                  </section>
+                )}
+                <section>
+                  <h2>{t("Accès rapides", "Shortcuts", "Hanyoyin sauri")}</h2>
+                  {nav.slice(1).map(({ id, title, icon: Icon }) => (
+                    <button key={id} onClick={() => navigate(id)}>
+                      <Icon />
+                      {title}
+                      <ChevronRight />
+                    </button>
+                  ))}
+                </section>
+              </div>
+            </>
+          )}
+          {page === "directory" && (
+            <>
+              <div className="line">
+                <input
+                  aria-label="Rechercher"
+                  placeholder={t(
+                    "Rechercher un compte ou un rôle",
+                    "Search by account or role",
+                    "Nemo asusu ko mukami",
+                  )}
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+                {admin && (
+                  <button
+                    onClick={() => {
+                      edit("new");
+                      reveal("");
+                    }}
+                  >
+                    <Plus /> Nouvel utilisateur
+                  </button>
+                )}
+              </div>
+              {temp}
+              {editing && (
+                <form
+                  key={editing === "new" ? "new" : editing.id}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const d = new FormData(e.currentTarget);
+                    void task(async () => {
+                      if (editing === "new") {
+                        const r = await request("portal/users", "POST", {
+                          username: d.get("username"),
+                          role: d.get("role"),
+                        });
+                        reveal(r.temporary_password);
+                      } else
+                        await request("portal/users/" + editing.id, "PUT", {
+                          active: d.has("active"),
+                          role: d.get("role"),
+                        });
+                      edit(undefined);
+                      search("");
+                      list(await request("portal/users"));
+                      notify("Compte enregistré.");
+                    });
+                  }}
+                >
+                  <h2>
+                    {editing === "new" ? "Nouveau compte" : editing.username}
+                  </h2>
+                  {editing === "new" && (
+                    <label>
+                      Identifiant
+                      <input
+                        name="username"
+                        required
+                        pattern="[a-z0-9][a-z0-9_.\-]{2,79}"
+                        placeholder="prenom.nom"
+                      />
+                    </label>
+                  )}
+                  <label>
+                    Rôle
+                    <select
+                      name="role"
+                      defaultValue={
+                        editing === "new" ? "teacher" : editing.roles[0]
+                      }
+                    >
+                      {editable.map((r) => (
+                        <option key={r} value={r}>
+                          {roles[r]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {editing !== "new" && (
+                    <label className="option">
+                      Compte actif
+                      <input
+                        type="checkbox"
+                        name="active"
+                        defaultChecked={editing.is_active}
+                      />
+                    </label>
+                  )}
+                  <footer>
+                    <button
+                      className="plain"
+                      type="button"
+                      onClick={() => edit(undefined)}
+                    >
+                      Annuler
+                    </button>
+                    {editing !== "new" && (
+                      <button
+                        type="button"
+                        className="plain"
+                        disabled={busy}
+                        onClick={() => {
+                          if (
+                            confirm(
+                              "Réinitialiser le mot de passe de " +
+                                editing.username +
+                                " ?",
+                            )
+                          )
+                            void task(async () => {
+                              const r = await request(
+                                "users/" + editing.id + "/reset-password",
+                                "POST",
+                              );
+                              edit(undefined);
+                              reveal(r.temporary_password);
+                            });
+                        }}
+                      >
+                        <KeyRound />
+                        Réinitialiser
+                      </button>
+                    )}
+                    <button disabled={busy}>Enregistrer</button>
+                  </footer>
+                </form>
+              )}
+              <section>
+                <h2>
+                  {title} · {filtered.length}
+                </h2>
+                {filtered.map((u) => (
+                  <div className="person" key={u.id}>
+                    <strong>{u.username}</strong>
+                    <span>{u.roles.map((r) => roles[r]).join(", ")}</span>
+                    <span className={u.is_active ? "active" : ""}>
+                      {u.is_active ? "Actif" : "Inactif"}
+                    </span>
+                    {admin &&
+                      u.roles.length === 1 &&
+                      editable.includes(u.roles[0]) && (
+                        <button
+                          className="plain"
+                          onClick={() => {
+                            edit(u);
+                            reveal("");
+                            window.scrollTo(0, 0);
+                          }}
+                        >
+                          Modifier
+                        </button>
+                      )}
+                  </div>
+                ))}
+                {!filtered.length && <p>Aucun résultat.</p>}
+              </section>
+            </>
+          )}
+          {page === "roles" && (
+            <section>
+              <h2>Permissions par rôle</h2>
+              <p>
+                Les changements concernent tous les comptes du rôle dans cette
+                école. La gestion des accès reste réservée aux directions
+                habilitées.
+              </p>
+              {Object.entries(matrix).map(([r, grants]) => (
+                <div className="grants" key={r}>
+                  <strong>{roles[r]}</strong>
+                  {["statistics", "directory"].map((k) => (
+                    <label key={k}>
+                      <input
+                        type="checkbox"
+                        disabled={!admin || busy}
+                        checked={grants.includes(k)}
+                        onChange={(e) => {
+                          const permissions = e.target.checked
+                            ? [...grants, k]
+                            : grants.filter((x) => x !== k);
+                          void task(async () => {
+                            setMatrix(
+                              await request("portal/roles/" + r, "PUT", {
+                                permissions,
+                              }),
+                            );
+                            notify("Permissions enregistrées.");
+                          });
+                        }}
+                      />
+                      {k === "statistics" ? "Effectifs" : "Annuaire"}
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </section>
+          )}
+          {page === "security" && (
+            <>
+              <section>
+                <h2>{profile.username}</h2>
+                {profile.roles.map((r) => roles[r]).join(", ")}
+              </section>
+              <form onSubmit={change}>
+                <h2>Mot de passe</h2>
+                {pwd}
+              </form>
+              <section>
+                <h2>Accès à distance</h2>
+                <p>
+                  Sur le réseau local, associez une application de sécurité pour
+                  vos connexions à distance.
+                </p>
+                {codes.length ? (
+                  <>
+                    <p>Conservez ces codes de secours en lieu sûr.</p>
+                    <code>{codes.join(" · ")}</code>
+                  </>
+                ) : mfa ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const code = new FormData(e.currentTarget).get("code");
+                      void task(async () => {
+                        const r = await request("auth/mfa/enable", "POST", {
+                          code,
+                        });
+                        enroll("");
+                        recovery(r.recovery_codes);
+                      });
+                    }}
+                  >
+                    Clé à saisir dans votre application <code>{mfa}</code>
+                    <label>
+                      Code à six chiffres
+                      <input required name="code" />
+                    </label>
+                    <button disabled={busy}>Activer</button>
+                  </form>
+                ) : (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      void task(async () =>
+                        enroll(
+                          (await request("auth/mfa/setup", "POST")).secret,
+                        ),
+                      )
+                    }
+                  >
+                    <LockKeyhole /> Configurer
+                  </button>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<Portal />);

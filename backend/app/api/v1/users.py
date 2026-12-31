@@ -5,7 +5,7 @@ from sqlalchemy import func, text, update
 
 from app.core.security import hash_password, temporary_password
 from app.db.models import RefreshToken, User
-from app.deps import Ctx, require_roles
+from app.deps import Ctx, require_roles, load_roles
 from app.schemas import TemporaryPasswordOut
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -19,6 +19,8 @@ def reset_password(user_id: uuid.UUID, ctx: Ctx = Depends(require_roles("secreta
     target = ctx.session.get(User, user_id)  # un utilisateur d'un autre établissement est invisible
     if target is None:
         raise HTTPException(404, "not_found")
+    if "direction" in load_roles(ctx.session, user_id):
+        raise HTTPException(403, "protected_account")
     if "direction" not in ctx.roles:  # le secrétariat ne gère que les comptes élèves
         is_student = ctx.session.execute(text("SELECT 1 FROM students WHERE user_id = :u"), {"u": user_id}).first()
         if not is_student:

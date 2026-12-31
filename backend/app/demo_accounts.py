@@ -96,6 +96,9 @@ def seed_accounts(url):
             school_accounts(db, school, code.lower(), credentials)
             db.execute("""UPDATE establishment_settings SET settings=settings || '{"demo_accounts":true}'
                           WHERE establishment_id=%s""", (school,))
+            db.execute("""INSERT INTO portal_admins(user_id,establishment_id)
+                          SELECT id,establishment_id FROM users WHERE username=%s""",
+                       (code.lower() + ".direction",))
         account(db, None, "demo.super_admin", "super_admin", credentials)
     return credentials
 

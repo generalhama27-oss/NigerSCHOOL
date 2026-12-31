@@ -81,13 +81,21 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 - [x] Activer les modules par école et refuser côté API la consultation d’un module désactivé.
 - [x] Vérifier les deux profils, tracer les sauvegardes et rejeter les modifications concurrentes.
 
-[Guide de l’assistant](web/README.md). Les modules métier devront vérifier leur disponibilité et les droits du profil lors de leur implémentation. La phase 2 étendra le portail à l’administration et aux traductions.
+[Guide de l’assistant](web/README.md). Les modules métier devront vérifier leur disponibilité et les droits du profil lors de leur implémentation.
+
+## Phase 2 — Portail du personnel en cours
+
+- [x] Connexion, changement du mot de passe provisoire, double authentification et déconnexion.
+- [x] Effectifs par cycle et navigation selon les droits sur ordinateur et mobile.
+- [x] Annuaire, création, modification du rôle, réinitialisation et désactivation réversible.
+- [x] Délégation nominative et droits de consultation par école, avec journalisation.
+- [x] Intégration de l’assistant et préférence de langue du personnel.
+- [ ] Achever la traduction des formulaires et erreurs, puis faire valider les textes en haoussa.
 
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 2 | Portail Web, connexion et administration | Tester les droits par profil et les interfaces en français, anglais et haoussa. |
 | 3 | Élèves, identité parent multi-établissements et inscriptions | Réinscrire en conservant le matricule, refuser une classe pleine et limiter chaque parent à ses enfants. |
 | 4 | Personnel, matières, horaires et présences | Détecter les conflits et restreindre les enseignants à leurs classes. |
 | 5 | Évaluations et bulletins PDF | Tester les compétences, les deux barèmes, la validation, la publication et les corrections tracées. |

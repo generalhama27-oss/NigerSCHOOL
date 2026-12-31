@@ -1,0 +1,434 @@
+.signin {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  min-height: 100dvh;
+  background: white;
+}
+.campus {
+  color: white;
+  background: #103f35;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.campus .brand {
+  padding: 52px 10%;
+}
+.campus > div:nth-child(2) {
+  padding: 4% 10%;
+}
+.campus h1 {
+  font-size: clamp(36px, 4.4vw, 78px);
+  letter-spacing: -0.05em;
+  line-height: 1.07;
+  margin-top: 20px;
+}
+.campus h1 span {
+  color: #ffbd69;
+}
+.campus small,
+nav small {
+  color: #a0caba;
+}
+.campus > svg {
+  width: 100%;
+}
+.signin form {
+  margin: auto;
+  width: min(95%, 490px);
+  box-shadow: none;
+  border: none;
+}
+.signin h1 {
+  font-size: 38px;
+  margin-bottom: 4px;
+}
+.signin p {
+  margin: 0 0 30px;
+}
+.signin form > button,
+.portal form > button {
+  width: 100%;
+  margin-top: 20px;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 44px;
+}
+.password button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  background: white;
+  color: #305a50;
+  padding: 12px;
+}
+summary {
+  cursor: pointer;
+  color: #226457;
+  font-size: 14px;
+  margin: 20px 0;
+}
+.signin [role="alert"] {
+  margin: 15px 0;
+}
+.portal {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 258px minmax(0, 1fr);
+  background: #f4f7f6;
+}
+.portal nav {
+  display: flex;
+  flex-direction: column;
+  padding: 34px 16px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: #103f35;
+  color: white;
+}
+.portal nav .brand {
+  padding: 0 12px;
+}
+.portal nav small {
+  margin: 56px 16px 14px;
+}
+.portal nav button {
+  justify-content: flex-start;
+  background: transparent;
+  font-weight: 500;
+  font-size: 14px;
+  color: #e1efe9;
+  padding: 15px;
+  gap: 13px;
+  margin-bottom: 5px;
+}
+.portal nav button:is(.selected, :hover) {
+  background: #265d50;
+  color: white;
+}
+.portal nav button.selected svg {
+  color: #ffc57e;
+}
+.portal nav button.exit {
+  margin-top: auto;
+  border-top: 1px solid #ffffff24;
+  border-radius: 0;
+  padding-top: 24px;
+}
+.portal header {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: start;
+  gap: 14px;
+  padding: 0 4%;
+  height: 78px;
+}
+.portal header strong {
+  background: none;
+  padding: 0;
+  font-size: 16px;
+  color: #163f35;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.portal header select {
+  margin: 0 0 0 auto;
+  width: 68px;
+  flex-shrink: 0;
+  padding: 7px;
+  font-size: 13px;
+}
+.avatar {
+  border-radius: 50%;
+  background: #e2f1e9;
+  color: #11634e;
+  width: 39px;
+  height: 39px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.content {
+  max-width: 1250px;
+  margin: auto;
+  padding: 38px 4%;
+}
+.line,
+.stats section,
+.person,
+.grants,
+.grants label,
+.year {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.line {
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.line h1 {
+  margin-bottom: 0;
+}
+.year {
+  font-size: 14px;
+  padding: 9px 14px;
+  background: white;
+  border: 1px solid #dce6e1;
+  border-radius: 9px;
+}
+.year svg {
+  width: 17px;
+  color: #226854;
+}
+.portal section,
+.portal form {
+  margin: 0 0 18px;
+  background: white;
+  padding: 26px;
+  border-radius: 16px;
+  border: 1px solid #dee7e3;
+  box-shadow: 0 2px 4px #0a352405;
+  max-width: none;
+}
+.stats,
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.stats section {
+  color: #50665f;
+  font-size: 14px;
+}
+.stats b {
+  display: block;
+  font-size: 35px;
+  letter-spacing: -1px;
+  color: #15392f;
+  margin-top: 4px;
+}
+.stats svg {
+  width: 51px;
+  height: 51px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #e4f4eb;
+  color: #127455;
+}
+.stats section:nth-child(2) svg {
+  background: #fdf1de;
+  color: #af6417;
+}
+.stats section:nth-child(3) svg {
+  background: #e9edff;
+  color: #4c69ab;
+}
+.columns {
+  grid-template-columns: 1.45fr 1fr;
+}
+.portal h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+  letter-spacing: -0.35px;
+}
+.bar {
+  margin: 22px 0;
+}
+.bar .line {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.bar .line strong {
+  font-weight: 550;
+}
+.bar > div:last-child {
+  background: #eff3f1;
+  border-radius: 9px;
+}
+.bar i {
+  display: block;
+  background: #268366;
+  height: 10px;
+  border-radius: 9px;
+}
+.columns button {
+  border-radius: 0;
+  background: white;
+  color: #224339;
+  padding: 18px 0;
+  font-size: 14px;
+  border-top: 1px solid #e8eeeb;
+  width: 100%;
+  justify-content: start;
+}
+.columns button svg:last-child {
+  margin-left: auto;
+}
+.line > input {
+  margin: 0;
+  width: min(350px, 100%);
+}
+.person,
+.grants {
+  padding: 15px 0;
+  border-top: 1px solid #ebefec;
+  font-size: 14px;
+}
+.person {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 90px;
+  overflow-wrap: anywhere;
+}
+.person .active {
+  color: #126653;
+}
+.grants strong {
+  flex: 1;
+}
+.grants label {
+  margin: 0;
+  justify-content: start;
+  width: 125px;
+}
+.grants input[type="checkbox"] {
+  margin: 0;
+  accent-color: #126653;
+  width: 18px;
+  height: 18px;
+}
+code {
+  display: block;
+  padding: 14px;
+  margin: 10px 0;
+  background: #f4f7f6;
+  overflow-wrap: anywhere;
+}
+[role="status"] {
+  background: #e3f6ec;
+  padding: 12px;
+  color: #12533f;
+  border-radius: 10px;
+}
+.mobile {
+  display: none;
+}
+.portal button:disabled {
+  opacity: 0.7;
+}
+@media (max-width: 1000px) {
+  .portal {
+    display: block;
+  }
+  .portal nav {
+    display: none;
+  }
+  .portal.opened nav {
+    display: flex;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    height: calc(100dvh - 64px);
+    width: min(300px, 100%);
+    z-index: 5;
+  }
+  .mobile {
+    display: flex;
+    background: none;
+    color: #103f35;
+    padding: 6px;
+  }
+  .portal header {
+    height: 64px;
+    gap: 8px;
+  }
+  .portal header > svg {
+    display: none;
+  }
+  .portal header strong {
+    font-size: 14px;
+  }
+  .portal.opened header {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+  }
+  .portal nav small {
+    margin-top: 26px;
+  }
+  .content {
+    padding-top: 22px;
+  }
+}
+@media (max-width: 720px) {
+  .signin {
+    display: block;
+  }
+  .campus {
+    flex-direction: row;
+    align-items: center;
+  }
+  .campus > div:nth-child(2) {
+    display: none;
+  }
+  .campus .brand {
+    padding: 22px 6%;
+    font-size: 18px;
+  }
+  .campus > svg {
+    width: 30%;
+    align-self: end;
+  }
+  .signin form {
+    padding: 36px 18px;
+  }
+  .columns {
+    display: block;
+  }
+  .stats {
+    gap: 7px;
+  }
+  .stats section {
+    padding: 12px;
+    display: block;
+    font-size: 12px;
+  }
+  .stats svg {
+    display: none;
+  }
+  .stats b {
+    font-size: 26px;
+  }
+  .portal .person {
+    grid-template-columns: 1fr 1fr;
+  }
+  .portal .grants {
+    flex-wrap: wrap;
+  }
+  .grants strong {
+    flex-basis: 100%;
+  }
+  .portal section:not(.stats section),
+  .portal form {
+    padding: 16px;
+  }
+  .portal .year {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .portal h1 {
+    font-size: 23px;
+  }
+  .portal header select {
+    width: 55px;
+  }
+  .line > input {
+    width: 100%;
+  }
+}
