@@ -22,3 +22,34 @@ def test_demo(owner):
                 assert s.execute(text(f"SELECT establishment_id,count(*) FROM {table} GROUP BY 1")).all() == [(ids[code], count)]
             assert s.scalars(text("SELECT DISTINCT scale_max FROM grading_schemes")).all() == [scale]
             assert s.scalar(text("SELECT bool_and(starts_with(matricule,:p)) FROM students"), {"p": prefix})
+
+
+def test_demo_accounts(owner, client):
+    from app.demo_accounts import seed_accounts
+    from tests.conftest import login, bearer
+
+    url = os.environ["NS_OWNER_DATABASE_URL"]
+    seed_demo(url)
+    credentials = seed_accounts(url)
+    assert len(set(credentials.values())) == len(credentials) == 19
+    assert seed_accounts(url) == {}
+    assert login(client, "demo.super_admin", credentials["demo.super_admin"]).status_code == 403
+    for prefix, total, families in [("demo-a", 500, 300), ("demo-b", 80, 48)]:
+        with owner.connect() as db:
+            school = db.scalar(text("SELECT id FROM establishments WHERE code=:c"), {"c": prefix.upper()})
+        for role in ("direction", "cycle_manager", "secretariat", "supervisor", "accountant",
+                     "teacher", "student", "parent", "parent2"):
+            name = f"{prefix}.{role}"
+            response = login(client, name, credentials[name])
+            assert response.status_code == 200
+            profile = client.get("/api/v1/me", headers=bearer(response)).json()
+            assert profile["roles"] == [role.rstrip("2")]
+            assert profile["establishment_id"] == str(school)
+        with tenant_session(school) as s:
+            assert s.scalar(text("SELECT count(*) FROM parents")) == families * 3 // 2
+            assert s.scalar(text("SELECT count(*) FROM parents WHERE user_id IS NOT NULL")) == 2
+            assert s.scalar(text("SELECT count(*) FROM staff")) == 5
+            assert s.scalar(text("SELECT count(user_id) FROM teachers")) == 1
+            assert s.scalar(text("SELECT count(user_id) FROM students")) == 1
+            assert s.execute(text("""SELECT count(*),count(DISTINCT student_id),count(DISTINCT parent_id)
+                FROM student_parents WHERE is_primary_contact AND is_legal_guardian""")).one() == (total,total,families)

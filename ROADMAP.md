@@ -7,7 +7,7 @@ La [version 2.1](docs/NIGER_SCHOOL_Cahier_des_charges_v2.1.docx) guide le dével
 - [x] Valider les migrations et les tests d’authentification sur PostgreSQL 16.
 - [x] Créer les deux jeux de données fictives reproductibles ci-dessous.
 - [x] Vérifier les effectifs et le cloisonnement avec le rôle de l’API.
-- [ ] Ajouter les comptes de démonstration par rôle et les familles fictives.
+- [x] Ajouter les comptes de démonstration par rôle et les familles fictives.
 - [ ] Automatiser les tests sur GitHub Actions et vérifier le démarrage Docker complet.
 - [ ] Empêcher la réutilisation des codes TOTP et vérifier la classification des accès locaux et distants.
 - [ ] Recenser les écarts entre le schéma v3 et les exigences v2.1, dont les devoirs.
@@ -35,7 +35,41 @@ alembic upgrade head
 python -m app.demo
 ```
 
-La commande accepte uniquement les noms commençant par `ns_demo_` ou `ns_test_`. Les deux écoles sont créées dans une transaction. Une deuxième exécution laisse les données en place. Une collision de codes ou un jeu partiel interrompt le chargement. Aucun compte de connexion n’est créé. Ne jamais utiliser de données personnelles réelles.
+La commande accepte uniquement les noms commençant par `ns_demo_` ou `ns_test_`. Les deux écoles sont créées dans une transaction. Une deuxième exécution laisse les données en place. Une collision de codes ou un jeu partiel interrompt le chargement. La commande suivante ajoute les comptes et les familles. Ne jamais utiliser de données personnelles réelles.
+
+### Comptes et familles
+
+Depuis `backend/`, après le chargement des écoles, lancer une seule fois dans un terminal privé.
+
+```sh
+(umask 077 && set -C && python -m app.demo_accounts > "$HOME/nigerschool-demo.txt")
+```
+
+Le fichier contient un identifiant et un mot de passe aléatoire par ligne. Le conserver hors du dépôt. La commande fonctionne aussi sur les deux écoles créées avant cette étape. Une nouvelle exécution ne réinitialise aucun mot de passe et ne réaffiche aucun secret.
+
+Pour les connexions locales, utiliser le préfixe `demo-a.` ou `demo-b.` suivi du suffixe indiqué.
+
+| Suffixe | Profil |
+|---|---|
+| direction | Direction |
+| cycle_manager | Responsable de cycle |
+| secretariat | Secrétariat |
+| supervisor | Surveillance |
+| accountant | Comptabilité |
+| teacher | Enseignant ENS-1 |
+| student | Élève de collège de la première famille |
+| parent | Mère de la première fratrie |
+| parent2 | Tuteur de la deuxième fratrie |
+
+Le compte global `demo.super_admin` est réservé à la plateforme. L’API scolaire refuse sa connexion. Le personnel à distance doit activer le second facteur depuis le réseau local.
+
+| École | Familles | Parents ou tuteurs | Élèves rattachés |
+|---|---:|---:|---:|
+| DEMO-A | 300 | 450 | 500 |
+| DEMO-B | 48 | 72 | 80 |
+
+Une famille regroupe les enfants ayant le même contact principal. Chaque enfant a un ou deux responsables légaux et un seul contact principal. Les téléphones sont des libellés fictifs. Seuls les profils exemples ont des identifiants. Les liens familiaux serviront aux futurs tests d’accès du portail parent.
+
 
 Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distincte via `NS_TEST_ADMIN_DSN`. Vérifier que le test réussit, car sans cette variable il est ignoré.
 
