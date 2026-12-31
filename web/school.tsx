@@ -5,7 +5,12 @@ import "./school.css";
 
 type Person = { first_name: string; last_name: string };
 type Parent = Person & { phone: string };
-type Contact = Parent & { id: string; children: number };
+type Contact = Parent & {
+  id: string;
+  linked: boolean;
+  local_account: boolean;
+  children: number;
+};
 type Guardian = {
   parent: string | Parent;
   relationship: string;
@@ -13,6 +18,7 @@ type Guardian = {
   legal: boolean;
 };
 type Student = Person & {
+  status: string;
   id: string;
   matricule: string;
   year: string;
@@ -20,9 +26,12 @@ type Student = Person & {
   class_id: string;
 };
 type Folder = Student & {
+  has_photo: boolean;
   birth_date: string | null;
   guardians: Guardian[];
   history: {
+    enrollment_id: string;
+    class_id: string;
     year: string;
     class_name: string;
     enrollment_date: string;
@@ -30,6 +39,7 @@ type Folder = Student & {
   }[];
 };
 type Group = {
+  archived: boolean;
   id: string;
   name: string;
   year: string;
@@ -38,6 +48,7 @@ type Group = {
   is_current: boolean;
 };
 type Props = {
+  onAdvance: (year: string) => void;
   lang: string;
   roles: string[];
   request: (path: string, method?: string, body?: unknown) => Promise<any>;
@@ -48,7 +59,7 @@ const blank = (): Guardian => ({
   primary: false,
   legal: true,
 });
-export function SchoolDesk({ lang, roles, request }: Props) {
+export function SchoolDesk({ lang, roles, request, onAdvance }: Props) {
   const tr = translate(lang);
   const t = (fr: string, en: string, ha: string) =>
     lang === "en" ? en : lang === "ha" ? ha : fr;
@@ -81,9 +92,12 @@ export function SchoolDesk({ lang, roles, request }: Props) {
       .toLowerCase()
       .includes(q.trim().toLowerCase()),
   );
-  const choices = groups.filter(
-    (g) => view !== "renew" || !folder?.history.some((h) => h.year === g.year),
-  );
+  const choices = groups
+    .filter((g) => !g.archived)
+    .filter(
+      (g) =>
+        view !== "renew" || !folder?.history.some((h) => h.year === g.year),
+    );
   const current = groups.find((g) => g.is_current)?.year;
   const next = (Number(current?.split("-")[0]) || new Date().getFullYear()) + 1;
   function move(v: string) {
@@ -224,6 +238,64 @@ export function SchoolDesk({ lang, roles, request }: Props) {
       : view === "edit" || view === "renew"
         ? "detail"
         : "students";
+  function download(path: string) {
+    void task(async () => {
+      const url = URL.createObjectURL(await request(path));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = path.endsWith("/photo")
+        ? "photo.jpg"
+        : path.split("/").pop()!;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+  }
+  const base = "students/" + folder?.id + "/";
+  const group = "school-classes/" + cls + "/";
+  async function refresh() {
+    await load();
+    select(await request("students/" + folder?.id));
+  }
+  function upload(label: string, excel = false) {
+    return (
+      <label>
+        {label}
+        <input
+          type="file"
+          disabled={busy}
+          accept={excel ? ".xlsx" : "image/jpeg,image/png"}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            void task(async () => {
+              if (file.size > 4194304) throw Error("4 MiB max.");
+              const data = await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () =>
+                  resolve(String(reader.result).split(",")[1]);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+              });
+              const res = await request(
+                excel ? group + "import" : base + "photo",
+                "POST",
+                { data },
+              );
+              if (excel) {
+                await load();
+                say(
+                  t("Inscriptions", "Enrolments", "Rajista") +
+                    " · " +
+                    res.count,
+                );
+              } else await refresh();
+            });
+          }}
+        />
+      </label>
+    );
+  }
   const contacts = t(
     "Parents et tuteurs",
     "Parents and guardians",
@@ -287,6 +359,154 @@ export function SchoolDesk({ lang, roles, request }: Props) {
       )}
       {error && <p role="alert">{tr(error)}</p>}
       {notice && <p role="status">{notice}</p>}
+      {view === "parent" && secretary && parent && !parent.local_account && (
+        <section className="wrap">
+          {!parent.linked && (
+            <>
+              <button
+                onClick={() => {
+                  const username = prompt(
+                    t(
+                      "Identifiant du nouveau compte",
+                      "New username",
+                      "Sunan asusu",
+                    ),
+                  );
+                  if (username)
+                    void task(async () => {
+                      const r = await request(
+                        "parents/" + parent.id + "/account",
+                        "POST",
+                        { username },
+                      );
+                      choose({ ...parent, local_account: true });
+                      say(
+                        t(
+                          "Mot de passe temporaire",
+                          "Temporary password",
+                          "Kalmar sirri ta wucin gadi",
+                        ) +
+                          " · " +
+                          r.temporary_password,
+                      );
+                      await load();
+                    });
+                }}
+              >
+                {t("Créer un compte", "Create account", "Buɗe asusu")}
+              </button>
+              <button
+                onClick={() => {
+                  if (
+                    confirm(
+                      t(
+                        "Identité du parent vérifiée ?",
+                        "Parent identity verified?",
+                        "An tabbatar da iyaye?",
+                      ),
+                    )
+                  )
+                    void task(async () =>
+                      say(
+                        "24 h · " +
+                          (
+                            await request(
+                              "parents/" + parent.id + "/invite",
+                              "POST",
+                            )
+                          ).code,
+                      ),
+                    );
+                }}
+              >
+                {t(
+                  "Inviter un compte existant",
+                  "Invite existing account",
+                  "Gayyaci asusu",
+                )}
+              </button>
+            </>
+          )}
+          <button
+            onClick={() => {
+              if (
+                confirm(
+                  t("Retirer cet accès ?", "Revoke access?", "Cire izini?"),
+                )
+              )
+                void task(async () => {
+                  await request("parents/" + parent.id + "/invite", "DELETE");
+                  choose({ ...parent, linked: false });
+                  await load();
+                  say("✓");
+                });
+            }}
+          >
+            {t("Révoquer le lien", "Revoke link", "Cire haɗi")}
+          </button>
+        </section>
+      )}
+      {view === "students" && family && (
+        <div className="wrap">
+          {cls ? (
+            <>
+              <button onClick={() => download(group + "list.pdf")}>
+                {t("Liste PDF", "PDF list", "Jerin PDF")}
+              </button>
+              <button onClick={() => download(group + "export.xlsx")}>
+                Excel ↓
+              </button>
+              {secretary && groups.some((g) => g.id === cls && !g.archived) && (
+                <>
+                  <button onClick={() => download(group + "template.xlsx")}>
+                    {t("Modèle Excel", "Excel template", "Samfurin Excel")}
+                  </button>
+                  {upload(
+                    t("Importer Excel", "Import Excel", "Shigar da Excel"),
+                    true,
+                  )}
+                </>
+              )}
+            </>
+          ) : (
+            <small>
+              {t(
+                "Sélectionnez une classe pour les fichiers Excel et PDF.",
+                "Select a class for Excel and PDF files.",
+                "Zaɓi aji don Excel da PDF.",
+              )}
+            </small>
+          )}
+          {direction &&
+            groups.some(
+              (g) => g.year === year && !g.archived && !g.is_current,
+            ) && (
+              <button
+                onClick={() => {
+                  if (
+                    confirm(
+                      t(
+                        "Clôturer définitivement l’année en cours et activer ",
+                        "Close current year permanently and activate ",
+                        "Rufe shekarar yanzu a buɗe ",
+                      ) +
+                        year +
+                        " ?",
+                    )
+                  )
+                    void task(async () => {
+                      await request("school-years/advance", "POST", { year });
+                      onAdvance(year);
+                      await load();
+                      say("✓ " + year);
+                    });
+                }}
+              >
+                {t("Activer", "Activate", "Buɗe")} {year}
+              </button>
+            )}
+        </div>
+      )}
       {list ? (
         <section>
           <div className="filters">
@@ -386,7 +606,10 @@ export function SchoolDesk({ lang, roles, request }: Props) {
               <span>
                 {"phone" in r
                   ? r.children + " " + t("enfant(s)", "child(ren)", "yara")
-                  : r.class_name}
+                  : r.class_name +
+                    (r.status === "transferred"
+                      ? " · " + t("Transféré", "Transferred", "An sauya")
+                      : "")}
               </span>
               <ChevronRight />
             </button>
@@ -399,6 +622,162 @@ export function SchoolDesk({ lang, roles, request }: Props) {
             <small>{folder.matricule}</small>
             <h2>{name(folder)}</h2>
             <p>{folder.birth_date}</p>
+            {family && (
+              <div className="wrap">
+                <button onClick={() => download(base + "sheet.pdf")}>
+                  {t("Fiche PDF", "PDF record", "Takardar PDF")}
+                </button>
+                {folder.has_photo && (
+                  <button onClick={() => download(base + "photo")}>
+                    JPEG ↓
+                  </button>
+                )}
+                {secretary &&
+                  upload(
+                    t(
+                      "Photo PNG ou JPEG",
+                      "PNG or JPEG photo",
+                      "Hoton PNG ko JPEG",
+                    ),
+                  )}
+                {secretary && folder.has_photo && (
+                  <button
+                    onClick={() => {
+                      if (
+                        confirm(
+                          t(
+                            "Supprimer la photo ?",
+                            "Delete photo?",
+                            "Goge hoto?",
+                          ),
+                        )
+                      )
+                        void task(async () => {
+                          await request(base + "photo", "DELETE");
+                          await refresh();
+                        });
+                    }}
+                  >
+                    {t("Supprimer la photo", "Delete photo", "Goge hoto")}
+                  </button>
+                )}
+              </div>
+            )}
+            {secretary && (
+              <details>
+                <summary>{t("Transferts", "Transfers", "Canja wuri")}</summary>
+                {folder.history
+                  .filter((h) => h.status === "active")
+                  .map((h) => (
+                    <form
+                      key={h.enrollment_id}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const data = Object.fromEntries(
+                          new FormData(e.currentTarget),
+                        );
+                        if (!data.class_id && !data.destination) return;
+                        if (
+                          !confirm(
+                            t(
+                              "Confirmer le transfert ?",
+                              "Confirm transfer?",
+                              "Tabbatar da canji?",
+                            ),
+                          )
+                        )
+                          return;
+                        void task(async () => {
+                          const result = await request(
+                            base + "transfer",
+                            "POST",
+                            {
+                              enrollment_id: h.enrollment_id,
+                              reason: data.reason,
+                              ...(data.class_id
+                                ? { class_id: data.class_id }
+                                : { destination: data.destination }),
+                            },
+                          );
+                          if (result.code)
+                            say(
+                              t(
+                                "Code valable 7 jours",
+                                "Code valid for 7 days",
+                                "Lambar kwana 7",
+                              ) +
+                                " · " +
+                                result.code,
+                            );
+                          else await refresh();
+                        });
+                      }}
+                    >
+                      <b>
+                        {h.year} · {h.class_name}
+                      </b>
+                      <select
+                        name="class_id"
+                        onChange={(e) => {
+                          const input =
+                            e.currentTarget.form!.elements.namedItem(
+                              "destination",
+                            ) as HTMLInputElement;
+                          input.disabled = !!e.target.value;
+                        }}
+                      >
+                        <option value="">
+                          {t("Autre école", "Other school", "Wata makaranta")}
+                        </option>
+                        {groups
+                          .filter(
+                            (g) => g.year === h.year && g.id !== h.class_id,
+                          )
+                          .map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.name}
+                            </option>
+                          ))}
+                      </select>
+                      <input
+                        required
+                        name="destination"
+                        placeholder={t(
+                          "Code de l’école",
+                          "School code",
+                          "Lambar makaranta",
+                        )}
+                      />
+                      <input
+                        required
+                        minLength={3}
+                        name="reason"
+                        placeholder={t("Motif", "Reason", "Dalili")}
+                      />
+                      <button>{t("Transférer", "Transfer", "Canja")}</button>
+                    </form>
+                  ))}
+                <button
+                  onClick={() => {
+                    const code = prompt(
+                      t("Code de transfert", "Transfer code", "Lambar canji"),
+                    );
+                    if (code)
+                      void task(async () => {
+                        await request(base + "receive", "POST", { code });
+                        await refresh();
+                        say("✓");
+                      });
+                  }}
+                >
+                  {t(
+                    "Confirmer la réception",
+                    "Confirm receipt",
+                    "Tabbatar da karɓa",
+                  )}
+                </button>
+              </details>
+            )}
             {secretary && (
               <div className="wrap">
                 <button
@@ -419,7 +798,15 @@ export function SchoolDesk({ lang, roles, request }: Props) {
             </h2>
             {folder.history.map((h, i) => (
               <p key={i}>
-                {h.year} · {h.class_name} · {h.enrollment_date}
+                {h.year} · {h.class_name} · {h.enrollment_date} ·{" "}
+                {(
+                  {
+                    transferred: t("Transféré", "Transferred", "An sauya"),
+                    active: t("Inscrit", "Enrolled", "An yi rajista"),
+                    completed: t("Terminé", "Completed", "An gama"),
+                    pending: t("En attente", "Pending", "Ana jira"),
+                  } as Record<string, string>
+                )[h.status] || h.status}
               </p>
             ))}
           </section>

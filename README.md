@@ -7,7 +7,7 @@
 La migration 0006 rétablit le schéma des devoirs et ajoute leur suivi. Voir le [périmètre V2.1](docs/ALIGNEMENT-V2.1.md).
 
 Backend FastAPI + PostgreSQL 16 : migrations Alembic, isolation par établissement, authentification (Argon2id, JWT court, jetons de renouvellement à rotation), code à usage unique du personnel à distance, réinitialisation de mot de passe par le secrétariat.
-Le secrétariat peut inscrire et réinscrire les élèves, consulter leur historique et gérer les responsables. Les notes, la finance et les annonces restent à développer. Le [portail Web](web/README.md) propose la connexion du personnel, les indicateurs, la gestion des accès et l’assistant de configuration. L’application Android reste à créer.
+La migration 0009 ajoute les affiliations parentales, les photos et les transferts. Le [guide de scolarité](web/README.md#scolarité) couvre aussi les échanges Excel, les PDF et la clôture d’année. Le secrétariat peut inscrire et réinscrire les élèves, consulter leur historique et gérer les responsables. Les notes, la finance et les annonces restent à développer. Le [portail Web](web/README.md) propose la connexion du personnel, les indicateurs, la gestion des accès et l’assistant de configuration. L’application Android reste à créer.
 
 ## Structure
 - backend/app : API (api/v1, core, db, deps.py, cli.py) ; backend/migrations : Alembic ; backend/tests : tests sur vraie base

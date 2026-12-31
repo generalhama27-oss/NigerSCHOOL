@@ -68,7 +68,7 @@ Le compte global `demo.super_admin` est réservé à la plateforme. L’API scol
 | DEMO-A | 300 | 450 | 500 |
 | DEMO-B | 48 | 72 | 80 |
 
-Une famille regroupe les enfants ayant le même contact principal. Chaque enfant a un ou deux responsables légaux et un seul contact principal. Les téléphones sont des libellés fictifs. Seuls les profils exemples ont des identifiants. Les liens familiaux serviront aux futurs tests d’accès du portail parent.
+Une famille regroupe les enfants ayant le même contact principal. Chaque enfant a un ou deux responsables légaux et un seul contact principal. Les téléphones sont des libellés fictifs. Seuls les profils exemples ont des identifiants. Les liens familiaux servent aux tests d’accès du portail parent.
 
 
 Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distincte via `NS_TEST_ADMIN_DSN`. Vérifier que le test réussit, car sans cette variable il est ignoré.
@@ -93,15 +93,19 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 - [x] Traduire le portail, les formulaires, les erreurs et l’assistant en anglais et haoussa.
 - [ ] Faire relire le haoussa par un locuteur avant le pilote.
 
-## Phase 3 — Scolarité en cours
+## Phase 3 — Scolarité livrée sur les deux écoles fictives
 
 - [x] Rechercher les élèves par nom et matricule, filtrer par classe et année.
 - [x] Créer le dossier et les liens familiaux dans la transaction d’inscription.
 - [x] Générer le matricule selon le format de l’école et conserver le numéro à la réinscription.
 - [x] Réutiliser un responsable pour une fratrie, modifier ses coordonnées et vérifier les contacts.
 - [x] Préparer les classes de l’année suivante, afficher l’historique et contrôler les places.
-- [ ] Vérifier et unifier les affiliations du compte parent entre plusieurs écoles (D11).
-- [ ] Finaliser la bascule d’année, les impressions et la gestion des changements de classe.
+- [x] Vérifier et unifier les affiliations du compte parent entre plusieurs écoles (D11).
+- [x] Gérer les photos, les fiches et listes PDF, les imports et exports Excel par classe.
+- [x] Changer de classe et confirmer les transferts externes avec un code à usage unique.
+- [x] Clôturer l’année et activer la rentrée préparée.
+
+[Mode opératoire et limites](web/README.md#scolarité) · [Scénario de validation](backend/tests/test_z_completion.py)
 
 
 ## Étapes suivantes

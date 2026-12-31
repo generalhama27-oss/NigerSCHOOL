@@ -12,7 +12,7 @@ Le [cahier des charges v2.1](NIGER_SCHOOL_Cahier_des_charges_v2.1.docx) fait foi
 | D7 | Le paramètre infirmerie est rétabli désactivé. Aucun dossier médical dans la V1 standard. Discipline et demandes administratives restent prévues. |
 | D8 | La migration 0006 rétablit les devoirs et la trace de réalisation par élève avec isolation entre écoles. Elle ne récupère pas les données supprimées par 0003. Les vérifications de classe, les droits parentaux et les écrans restent à développer. Calendrier en V1. Dépôt de cours et QR en V2. |
 | D9, D10 | IA, GPS et assistant hors V1. SMS et courriel après sélection du prestataire. |
-| D11 | Le modèle actuel rattache un utilisateur à une école. En phase 3, créer une identité parent unique avec affiliations vérifiées et choix explicite de l’école. Tester le changement de contexte sans fuite. Les deux parents de démonstration par école sont indépendants. Conserver code, année et séquence dans les matricules. |
+| D11 | Phase 3. Le compte parent conserve une école d’origine. Une invitation vérifiée rattache une fiche par autre établissement. Le parent choisit son école dans la vue famille. Seuls les enfants sous sa responsabilité légale sont visibles. Les comptes déjà créés restent distincts. |
 | D12 | Confirmer équipe, budget et échéances avant engagement de livraison. |
 | D13 à D16 | Avant le pilote, mesurer la perte maximale de 15 minutes et la reprise en 4 heures. Valider machine de secours et autonomie électrique de 4 heures. Avis juridique préalable au relais et à la copie hors site. |
 

@@ -29,7 +29,24 @@ Le sélecteur de connexion conserve la langue du navigateur local. Après connex
 4. La direction prépare une année suivante avec **Préparer la rentrée**. La copie des classes actives et des capacités ne modifie ni l’année courante ni les inscriptions. Elle nécessite des classes déjà définies.
 5. Le secrétariat recherche le dossier existant, choisit **Réinscrire** et sélectionne une classe d’une année ultérieure. Le matricule et les inscriptions antérieures sont conservés.
 
-La direction consulte les dossiers et les contacts. Les autres profils du personnel consultent les données scolaires sans l’annuaire familial. Les enseignants voient uniquement leurs classes attribuées dans l’année courante. L’accès Android des parents et l’identité parent multi-établissements ne sont pas inclus dans cette livraison.
+La direction consulte les dossiers et les contacts. Les autres profils du personnel consultent les données scolaires sans l’annuaire familial. Les enseignants voient uniquement leurs classes attribuées dans l’année courante. L’application Android est prévue en phase 8.
+
+### Comptes parents
+
+Dans **Parents et tuteurs**, vérifier l’identité de la personne et ses liens légaux. Créer un compte avec mot de passe temporaire dans son école d’origine. Pour une fiche sans compte dans une autre école, choisir **Inviter un compte existant** et remettre le code en privé. Le parent se connecte avec son compte habituel et saisit ce code valable 24 heures dans **Mes enfants**. Le sélecteur affiche une école à la fois. Les comptes déjà ouverts ne sont pas fusionnés. La révocation retire le rattachement. Après une réinitialisation administrative du mot de passe, renouveler les invitations externes.
+
+### Documents et imports
+
+- Dans le dossier, le secrétariat peut ajouter, remplacer et supprimer une photo PNG ou JPEG de 12 mégapixels maximum. La fiche PDF inclut le portrait réduit, les contacts et le parcours.
+- Sélectionner une classe pour exporter la liste PDF ou le classeur Excel avec le contact principal. Garder les documents dans un espace protégé.
+- Pour inscrire en lot, télécharger le modèle Excel. Conserver les huit colonnes et une seule feuille, sans formule. Maximum 500 lignes de données et 4 Mio par fichier. Utiliser les dates AAAA-MM-JJ et le format texte pour les téléphones. Sans matricule, une ligne crée un élève et son responsable légal principal. Pour une fratrie, privilégier le formulaire de rattachement.
+- Pour réinscrire, conserver matricule, prénom et nom dans le fichier de l’école et importer dans la classe de rentrée. Les autres colonnes ne modifient pas les dossiers existants. Toute erreur annule le lot. Un lot identique est refusé pour la même classe.
+
+### Transferts et clôture
+
+Dans le dossier, ouvrir **Transferts**, choisir une autre classe de la même année ou saisir le code de l’établissement d’accueil et indiquer le motif. Pour un départ externe, communiquer le code valable sept jours au secrétariat destinataire. Celui-ci inscrit l’élève localement puis confirme la réception sur son dossier après vérification du prénom, du nom et de la naissance. Les années doivent se chevaucher. Le départ est alors enregistré dans l’école d’origine. Les deux écoles conservent leurs matricules et historiques respectifs.
+
+Après vérification des réinscriptions, la direction sélectionne la nouvelle année et confirme **Activer**. La bascule requiert au moins une inscription active à la rentrée et aucune inscription en attente dans l’année sortante. Elle clôt les inscriptions actives précédentes, verrouille les périodes et archive l’année. Contrôler les dates des nouvelles périodes calculées proportionnellement. Il n’y a pas de promotion automatique. Sauvegarder avant la clôture.
 
 Les routes sous /api/v1 sont GET /students, GET et PUT /students/{id}, GET /parents, PUT /parents/{id}, GET /school-classes, POST /school-years et POST /enrollments. Cette dernière accepte un dossier avec responsables ou l’identifiant d’un élève existant pour la réinscription. Les tests se trouvent dans backend/tests/test_school.py.
 

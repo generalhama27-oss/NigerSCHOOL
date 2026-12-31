@@ -83,20 +83,20 @@ def restricted(ctx):
 @router.get("/students")
 def students(ctx: Read):
     return run(ctx, """SELECT s.id,s.matricule,s.first_name,s.last_name,
-        c.name AS class_name,y.label AS year,c.id AS class_id
+        e.status,c.name AS class_name,y.label AS year,c.id AS class_id
         FROM students s JOIN enrollments e ON e.student_id=s.id
         JOIN school_classes c ON c.id=e.class_id JOIN academic_years y ON y.id=e.academic_year_id
-        WHERE s.establishment_id=:e AND (NOT :restricted OR teacher_teaches_class(:uid,c.id))
+        WHERE s.establishment_id=:e AND (e.status IN ('active','completed','pending') OR (e.status='transferred' AND e.destination IS NOT NULL AND NOT :restricted)) AND (NOT :restricted OR teacher_teaches_class(:uid,c.id))
         ORDER BY y.start_date DESC,s.last_name,s.first_name,s.matricule""",
         restricted=restricted(ctx), uid=ctx.user.id).mappings().all()
 
 
 @router.get("/school-classes")
 def classes(ctx: Read):
-    return run(ctx, """SELECT c.id,c.name,c.capacity,y.label AS year,y.is_current,
+    return run(ctx, """SELECT c.id,c.name,y.status='archived' AS archived,c.capacity,y.label AS year,y.is_current,
         count(e.id) AS occupied FROM school_classes c JOIN academic_years y ON c.academic_year_id=y.id
         LEFT JOIN enrollments e ON e.class_id=c.id AND e.status IN ('active','pending')
-        WHERE c.establishment_id=:e AND c.status='active' AND y.status='active'
+        WHERE c.establishment_id=:e AND c.status='active' AND y.status IN ('active','archived')
         AND (NOT :restricted OR teacher_teaches_class(:uid,c.id))
         GROUP BY c.id,y.id ORDER BY y.start_date DESC,c.name""",
         restricted=restricted(ctx), uid=ctx.user.id).mappings().all()
@@ -104,7 +104,7 @@ def classes(ctx: Read):
 
 @router.get("/parents")
 def parents(ctx: Family):
-    return run(ctx, """SELECT p.id,p.first_name,p.last_name,p.phone,
+    return run(ctx, """SELECT p.id,p.user_id IS NOT NULL AS local_account,p.linked_user IS NOT NULL AS linked,p.first_name,p.last_name,p.phone,
         count(sp.student_id) AS children FROM parents p
         LEFT JOIN student_parents sp ON sp.parent_id=p.id
         WHERE p.establishment_id=:e AND p.status='active'
@@ -121,14 +121,14 @@ def update_parent(pid: UUID, data: Parent, ctx: Write):
 
 @router.get("/students/{sid}")
 def detail(sid: UUID, ctx: Read):
-    history = run(ctx, """SELECT y.label AS year,c.name AS class_name,e.status,e.enrollment_date
+    history = run(ctx, """SELECT e.id AS enrollment_id,e.class_id,y.label AS year,c.name AS class_name,e.status,e.enrollment_date
         FROM enrollments e JOIN school_classes c ON c.id=e.class_id
         JOIN academic_years y ON y.id=e.academic_year_id WHERE e.student_id=:sid
-        AND (NOT :restricted OR teacher_teaches_class(:uid,c.id)) ORDER BY y.start_date DESC""",
+        AND (NOT :restricted OR teacher_teaches_class(:uid,c.id)) ORDER BY y.start_date DESC,(e.status='active') DESC,e.enrollment_date DESC""",
         sid=sid, restricted=restricted(ctx), uid=ctx.user.id).mappings().all()
     if not history:
         raise HTTPException(404, "not_found")
-    row = get(ctx, """SELECT id,matricule,first_name,last_name,birth_date FROM students
+    row = get(ctx, """SELECT id,matricule,first_name,last_name,birth_date,portrait IS NOT NULL AS has_photo FROM students
         WHERE id=:sid AND establishment_id=:e""", sid=sid)
     links = []
     if ctx.roles.intersection({"direction", "secretariat"}):
@@ -173,7 +173,7 @@ def update_student(sid: UUID, data: Record, ctx: Write):
 def enroll(data: Enrollment, ctx: Write):
     group = get(ctx, """SELECT c.capacity,y.id,y.start_date FROM school_classes c
         JOIN academic_years y ON y.id=c.academic_year_id WHERE c.id=:cid AND c.establishment_id=:e
-        AND y.status='active' AND c.status='active' FOR UPDATE OF c""", cid=data.class_id)
+        AND y.status='active' AND c.status='active' FOR UPDATE OF c FOR SHARE OF y""", cid=data.class_id)
     count = run(ctx, """SELECT count(*) FROM enrollments WHERE class_id=:cid
         AND status IN ('pending','active')""", cid=data.class_id).scalar_one()
     if group.capacity is not None and count >= group.capacity:

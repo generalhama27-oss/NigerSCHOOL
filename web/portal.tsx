@@ -1,3 +1,4 @@
+import { FamilyView } from "./family";
 import { SchoolDesk } from "./school";
 import { translate } from "./i18n";
 import { useEffect, useState, type FormEvent } from "react";
@@ -42,6 +43,7 @@ type Account = Pick<Profile, "id" | "username" | "roles"> & {
   is_active: boolean;
 };
 type Session = {
+  roles: string[];
   access_token: string;
   refresh_token: string;
   must_change_password: boolean;
@@ -164,7 +166,44 @@ function Portal() {
       body: JSON.stringify(body),
     });
     if (r.status === 204) return;
+    if (r.ok && !r.headers.get("content-type")?.includes("json"))
+      return r.blob();
     const data = await r.json();
+    if (!r.ok) {
+      const extra: Record<string, string> = {
+        invalid_link: t(
+          "Code invalide ou expiré, ou dossier incompatible.",
+          "Invalid or expired code, or mismatched record.",
+          "Lamba ko bayanai ba daidai ba.",
+        ),
+        duplicate_import: t(
+          "Fichier déjà importé.",
+          "File already imported.",
+          "An riga an shigar da fayil.",
+        ),
+        invalid_file: t(
+          "Vérifiez le format et les données du fichier.",
+          "Check file format and contents.",
+          "Duba tsarin fayil da bayanai.",
+        ),
+        year_not_ready: t(
+          "Vérifiez les inscriptions en attente et celles de la rentrée.",
+          "Check pending and next-year enrolments.",
+          "Duba rajista.",
+        ),
+        invalid_transfer: t(
+          "Destination incorrecte.",
+          "Invalid destination.",
+          "Wurin ba daidai ba ne.",
+        ),
+        already_linked: t(
+          "Compte déjà associé.",
+          "Account already linked.",
+          "An riga an haɗa asusu.",
+        ),
+      };
+      if (Object.hasOwn(extra, data.detail)) throw Error(extra[data.detail]);
+    }
     if (!r.ok) {
       if (
         r.status === 401 &&
@@ -235,7 +274,7 @@ function Portal() {
     }
   }
   async function enter(tokens: Session) {
-    if (tokens.must_change_password) {
+    if (tokens.must_change_password || tokens.roles.includes("parent")) {
       show(false);
       setSession(tokens);
       return;
@@ -283,6 +322,23 @@ function Portal() {
   ) : notice ? (
     <p role="status">{tr(notice)}</p>
   ) : null;
+  if (
+    session &&
+    !session.must_change_password &&
+    session.roles.includes("parent")
+  )
+    return (
+      <FamilyView
+        request={request}
+        t={t}
+        logout={() => {
+          void request("auth/logout", "POST", {
+            refresh_token: session.refresh_token,
+          }).catch(() => {});
+          reset();
+        }}
+      />
+    );
   if (!profile || !session)
     return (
       <main className="signin">
@@ -633,7 +689,14 @@ function Portal() {
             </>
           )}
           {page === "school" && (
-            <SchoolDesk roles={profile.roles} request={request} lang={lang} />
+            <SchoolDesk
+              onAdvance={(year) =>
+                setProfile({ ...profile, school: { ...profile.school, year } })
+              }
+              roles={profile.roles}
+              request={request}
+              lang={lang}
+            />
           )}
           {page === "directory" && (
             <>

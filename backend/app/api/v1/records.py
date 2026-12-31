@@ -1,0 +1,271 @@
+import hashlib
+import secrets
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import Field
+from sqlalchemy.exc import IntegrityError
+
+from app.api.v1.configuration import run
+from app.api.v1.portal import audit, assign
+from app.api.v1.school import Form, Write, detail, get
+from app.core.security import hash_password, temporary_password
+from app.deps import Ctx, require_roles
+
+router = APIRouter(tags=["records"])
+
+
+class Code(Form):
+    code: str = Field(min_length=12, max_length=100)
+
+
+class Login(Form):
+    username: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]{2,79}$")
+
+
+def digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def unlinked(ctx, pid):
+    row = get(
+        ctx,
+        """SELECT user_id,linked_user FROM parents WHERE id=:p
+        AND establishment_id=:e AND status='active' FOR UPDATE""",
+        p=pid,
+    )
+    if row.user_id or row.linked_user:
+        raise HTTPException(409, "already_linked")
+
+
+@router.post("/parents/{pid}/account")
+def create_parent(pid: UUID, data: Login, ctx: Write):
+    unlinked(ctx, pid)
+    password = temporary_password()
+    try:
+        uid = run(
+            ctx,
+            """INSERT INTO users(establishment_id,username,password_hash,must_change_password)
+            VALUES (:e,:name,:pw,true) RETURNING id""",
+            name=data.username,
+            pw=hash_password(password),
+        ).scalar_one()
+    except IntegrityError:
+        raise HTTPException(409, "username_unavailable") from None
+    assign(ctx, uid, "parent")
+    run(
+        ctx,
+        "UPDATE parents SET user_id=:u,invite_digest=NULL,invite_until=NULL WHERE id=:p",
+        u=uid,
+        p=pid,
+    )
+    audit(ctx, "parent_account", pid, {})
+    return {"temporary_password": password}
+
+
+@router.post("/parents/{pid}/invite")
+def invite(pid: UUID, ctx: Write):
+    unlinked(ctx, pid)
+    code = secrets.token_urlsafe(24)
+    run(
+        ctx,
+        """UPDATE parents SET invite_digest=:d,invite_until=now()+interval '24 hours'
+        WHERE id=:p""",
+        p=pid,
+        d=digest(code),
+    )
+    audit(ctx, "invited", pid, {})
+    return {"code": code}
+
+
+@router.delete("/parents/{pid}/invite")
+def revoke(pid: UUID, ctx: Write):
+    get(
+        ctx,
+        """UPDATE parents SET invite_digest=NULL,invite_until=NULL,linked_user=NULL
+        WHERE id=:p AND establishment_id=:e RETURNING id""",
+        p=pid,
+    )
+    audit(ctx, "link_revoked", pid, {})
+    return {"ok": True}
+
+
+@router.get("/family")
+def family(ctx: Ctx = Depends(require_roles("parent"))):
+    return run(ctx, "SELECT * FROM family_roster()").mappings().all()
+
+
+@router.post("/family")
+def claim(data: Code, ctx: Ctx = Depends(require_roles("parent"))):
+    try:
+        success = run(ctx, "SELECT family_claim(:d)", d=digest(data.code)).scalar()
+    except IntegrityError:
+        raise HTTPException(409, "already_linked") from None
+    if not success:
+        raise HTTPException(409, "invalid_link")
+    return family(ctx)
+
+
+class Move(Form):
+    enrollment_id: UUID
+    reason: str = Field(min_length=3, max_length=300)
+    class_id: UUID | None = None
+    destination: str | None = Field(default=None, min_length=1, max_length=30)
+
+
+@router.post("/students/{sid}/transfer")
+def transfer(sid: UUID, data: Move, ctx: Write):
+    if bool(data.class_id) == bool(data.destination):
+        raise HTTPException(422, "invalid_transfer")
+    source = get(
+        ctx,
+        """SELECT e.* FROM enrollments e JOIN academic_years y ON y.id=e.academic_year_id
+        WHERE e.id=:id AND e.establishment_id=:e AND e.student_id=:s AND e.status='active'
+        AND y.status='active' FOR UPDATE OF e FOR SHARE OF y""",
+        id=data.enrollment_id,
+        s=sid,
+    )
+    if data.destination:
+        if (
+            run(ctx, "SELECT code FROM establishments WHERE id=:e").scalar()
+            == data.destination
+        ):
+            raise HTTPException(409, "invalid_transfer")
+        code = secrets.token_urlsafe(24)
+        run(
+            ctx,
+            """UPDATE enrollments SET transfer_digest=:d,transfer_until=now()+interval '7 days',
+            destination=:dest,move_reason=:reason WHERE id=:id""",
+            d=digest(code),
+            dest=data.destination,
+            reason=data.reason,
+            id=source.id,
+        )
+        audit(ctx, "transfer_issued", sid, {"destination": data.destination})
+        return {"code": code}
+    if source.class_id == data.class_id:
+        raise HTTPException(409, "invalid_transfer")
+    dest = get(
+        ctx,
+        """SELECT capacity FROM school_classes WHERE id=:c AND establishment_id=:e
+        AND academic_year_id=:y AND status='active' FOR UPDATE""",
+        c=data.class_id,
+        y=source.academic_year_id,
+    )
+    if (
+        dest.capacity is not None
+        and run(
+            ctx,
+            """SELECT count(*) FROM enrollments
+        WHERE class_id=:c AND status IN ('active','pending')""",
+            c=data.class_id,
+        ).scalar()
+        >= dest.capacity
+    ):
+        raise HTTPException(409, "class_full")
+    run(
+        ctx,
+        """UPDATE enrollments SET status='transferred',move_reason=:reason,transfer_digest=NULL,
+        destination=NULL,transfer_until=NULL WHERE id=:id""",
+        reason=data.reason,
+        id=source.id,
+    )
+    run(
+        ctx,
+        """INSERT INTO enrollments(establishment_id,student_id,academic_year_id,class_id,status)
+        VALUES(:e,:s,:y,:c,'active')""",
+        s=sid,
+        y=source.academic_year_id,
+        c=data.class_id,
+    )
+    audit(
+        ctx,
+        "class_changed",
+        sid,
+        {"from": str(source.class_id), "to": str(data.class_id)},
+    )
+    return detail(sid, ctx)
+
+
+@router.post("/students/{sid}/receive")
+def receive(sid: UUID, data: Code, ctx: Write):
+    if not run(
+        ctx, "SELECT receive_transfer(:d,:s)", d=digest(data.code), s=sid
+    ).scalar():
+        raise HTTPException(409, "invalid_link")
+    audit(ctx, "transfer_received", sid, {})
+    return detail(sid, ctx)
+
+
+class Close(Form):
+    year: str
+
+
+@router.post("/school-years/advance")
+def advance(data: Close, ctx: Ctx = Depends(require_roles("direction"))):
+    get(
+        ctx,
+        "SELECT establishment_id FROM establishment_settings WHERE establishment_id=:e FOR UPDATE",
+    )
+    old = get(
+        ctx,
+        "SELECT * FROM academic_years WHERE establishment_id=:e AND is_current FOR UPDATE",
+    )
+    new = get(
+        ctx,
+        """SELECT * FROM academic_years WHERE establishment_id=:e AND start_date>:end
+        AND status='active' ORDER BY start_date LIMIT 1 FOR UPDATE""",
+        end=old.end_date,
+    )
+    if (
+        new.label != data.year
+        or not run(
+            ctx,
+            """SELECT 1 FROM enrollments WHERE academic_year_id=:y
+        AND status='active' LIMIT 1""",
+            y=new.id,
+        ).first()
+    ):
+        raise HTTPException(409, "year_not_ready")
+    if run(
+        ctx,
+        "SELECT 1 FROM enrollments WHERE academic_year_id=:y AND status='pending'",
+        y=old.id,
+    ).first():
+        raise HTTPException(409, "year_not_ready")
+    if not run(
+        ctx, "SELECT 1 FROM academic_periods WHERE academic_year_id=:y", y=new.id
+    ).first():
+        run(
+            ctx,
+            """INSERT INTO academic_periods(establishment_id,academic_year_id,cycle_id,name,
+            period_type,sequence_no,start_date,end_date)
+            SELECT :e,:new,cycle_id,name,period_type,sequence_no,
+             CAST(:start AS date)+((start_date-CAST(:oldstart AS date))*:days/:span),
+             CAST(:start AS date)+((end_date-CAST(:oldstart AS date)+1)*:days/:span)-1
+             FROM academic_periods WHERE academic_year_id=:old""",
+            new=new.id,
+            old=old.id,
+            start=new.start_date,
+            oldstart=old.start_date,
+            days=(new.end_date - new.start_date).days + 1,
+            span=(old.end_date - old.start_date).days + 1,
+        )
+    run(
+        ctx,
+        "UPDATE academic_periods SET is_locked=true WHERE academic_year_id=:y",
+        y=old.id,
+    )
+    run(
+        ctx,
+        "UPDATE enrollments SET status='completed',transfer_digest=NULL WHERE academic_year_id=:y AND status='active'",
+        y=old.id,
+    )
+    run(
+        ctx,
+        "UPDATE academic_years SET is_current=false,status='archived' WHERE id=:y",
+        y=old.id,
+    )
+    run(ctx, "UPDATE academic_years SET is_current=true WHERE id=:y", y=new.id)
+    audit(ctx, "year_closed", old.id, {"next": new.label})
+    return {"year": new.label}
