@@ -1,4 +1,15 @@
 import { useState, useEffect } from "react";
+type Notice = {
+  id: string;
+  school_id: string;
+  child_id: string;
+  day: string;
+  lesson: string | null;
+  state: string;
+  minutes: number | null;
+  decision: string | null;
+  read_at: string | null;
+};
 type Child = {
   school_id: string;
   school_name: string;
@@ -14,11 +25,12 @@ export function FamilyView({
   t,
   logout,
 }: {
-  request: (path: string, method?: string, data?: unknown) => Promise<Child[]>;
+  request: (path: string, method?: string, data?: unknown) => Promise<any>;
   t: (fr: string, en: string, ha: string) => string;
   logout: () => void;
 }) {
   const [children, set] = useState<Child[]>([]),
+    [alerts, notify] = useState<Notice[]>([]),
     [school, pick] = useState(""),
     [error, fail] = useState("");
   async function refresh(code?: string) {
@@ -28,8 +40,13 @@ export function FamilyView({
         code ? "POST" : "GET",
         code ? { code } : undefined,
       );
+      notify(await request("family/alerts"));
       set(rows);
-      pick(rows[0]?.school_id || "");
+      pick((prev) =>
+        rows.some((r: Child) => r.school_id === prev)
+          ? prev
+          : rows[0]?.school_id || "",
+      );
       fail("");
     } catch (e) {
       fail((e as Error).message);
@@ -38,6 +55,15 @@ export function FamilyView({
   useEffect(() => {
     void refresh();
   }, []);
+  const labels: Record<string, string> = {
+    present: t("Présence confirmée", "Present", "Ya zo"),
+    late: t("Retard", "Late", "Ya makara"),
+    absent: t("Absence", "Absent", "Bai zo ba"),
+    excused: t("Excusé", "Excused", "Da uzuri"),
+    pending: t("En attente", "Pending", "Ana jira"),
+    accepted: t("Justificatif accepté", "Reason accepted", "An karɓa"),
+    rejected: t("Justificatif refusé", "Reason rejected", "An ƙi"),
+  };
   return (
     <main
       className="desk"
@@ -45,6 +71,9 @@ export function FamilyView({
     >
       <button onClick={logout}>{t("Déconnexion", "Sign out", "Fita")}</button>
       <h1>{t("Mes enfants", "My children", "’Ya’yana")}</h1>
+      <button onClick={() => void refresh()}>
+        {t("Actualiser les notifications", "Refresh alerts", "Sabunta sanarwa")}
+      </button>
       <section>
         <select
           aria-label={t("École", "School", "Makaranta")}
@@ -55,7 +84,8 @@ export function FamilyView({
             new Map(children.map((c) => [c.school_id, c.school_name])),
           ).map(([id, name]) => (
             <option key={id} value={id}>
-              {name}
+              {name} (
+              {alerts.filter((n) => n.school_id === id && !n.read_at).length})
             </option>
           ))}
         </select>
@@ -67,6 +97,37 @@ export function FamilyView({
                 {c.first_name} {c.last_name}
               </h2>
               {c.matricule} · {c.year_label} · {c.class_name || "—"}
+              {alerts
+                .filter(
+                  (n) => n.school_id === school && n.child_id === c.child_id,
+                )
+                .map((n) => (
+                  <div className="teachrow" key={n.id}>
+                    <span>
+                      {n.day} ·{" "}
+                      {n.lesson?.slice(0, 5) || t("Journée", "Day", "Yini")} ·{" "}
+                      {labels[n.state]} {n.minutes && n.minutes + " min"}{" "}
+                      {n.decision && labels[n.decision]}
+                    </span>
+                    {!n.read_at && (
+                      <button
+                        onClick={async () => {
+                          try {
+                            await request(
+                              "family/alerts/" + n.id + "/read",
+                              "POST",
+                            );
+                            await refresh();
+                          } catch (e) {
+                            fail((e as Error).message);
+                          }
+                        }}
+                      >
+                        {t("Marquer comme lu", "Mark as read", "Na karanta")}
+                      </button>
+                    )}
+                  </div>
+                ))}
             </article>
           ))}
       </section>

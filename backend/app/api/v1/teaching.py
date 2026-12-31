@@ -17,10 +17,17 @@ def restricted(ctx):
     return not ctx.roles.intersection({"direction", "supervisor"})
 
 
-def year(ctx):
+def year(ctx, term=None, reading=False):
+    if term and not ctx.roles.intersection({"direction", "supervisor"}):
+        raise HTTPException(403, "forbidden")
     return get(
         ctx,
-        "SELECT id,start_date,end_date FROM academic_years WHERE establishment_id=:e AND is_current FOR SHARE",
+        """SELECT id,label,start_date,end_date,is_current,status FROM academic_years
+        WHERE establishment_id=:e AND (CASE WHEN CAST(:term AS uuid) IS NULL THEN is_current ELSE id=:term END)
+        AND (is_current OR status='archived' OR :admin) AND (:reading OR status='active') FOR SHARE""",
+        term=term,
+        reading=reading,
+        admin="direction" in ctx.roles,
     )
 
 
@@ -34,14 +41,23 @@ def save(ctx, sql, **args):
 
 
 @router.get("")
-def overview(ctx: Reader):
-    y = year(ctx)
-    args = dict(y=y.id, limited=restricted(ctx), u=ctx.user.id)
+def overview(ctx: Reader, term: UUID | None = None):
+    y = year(ctx, term, True)
+    args = dict(
+        y=y.id, admin="direction" in ctx.roles, limited=restricted(ctx), u=ctx.user.id
+    )
 
     def rows(sql):
         return run(ctx, sql, **args).mappings().all()
 
     result = dict(
+        year=y.id,
+        current=y.is_current,
+        archived=y.status == "archived",
+        years=rows("""SELECT id,label,is_current,status FROM academic_years WHERE establishment_id=:e
+          AND (is_current OR status='archived' OR :admin) ORDER BY start_date DESC""")
+        if not restricted(ctx)
+        else [],
         start=y.start_date,
         end=y.end_date,
         classes=rows("""SELECT id,name FROM school_classes WHERE academic_year_id=:y AND status='active'
@@ -61,9 +77,9 @@ def overview(ctx: Reader):
     if "direction" in ctx.roles:
         result["people"] = (
             rows("""SELECT t.id,'teacher' AS kind,t.employee_number AS number,t.full_name AS name,
-        t.specialty AS title,t.hire_date,u.username FROM teachers t LEFT JOIN users u ON u.id=t.user_id
+        t.specialty AS title,t.hire_date,t.status,u.username FROM teachers t LEFT JOIN users u ON u.id=t.user_id
         WHERE t.establishment_id=:e UNION ALL SELECT t.id,'staff',t.employee_number,t.full_name,t.job_title,
-        t.hire_date,u.username FROM staff t LEFT JOIN users u ON u.id=t.user_id WHERE t.establishment_id=:e ORDER BY number""")
+        t.hire_date,t.status,u.username FROM staff t LEFT JOIN users u ON u.id=t.user_id WHERE t.establishment_id=:e ORDER BY number""")
         )
         result["subjects"] = rows(
             "SELECT id,code,name FROM subjects WHERE establishment_id=:e AND status='active' ORDER BY name"
@@ -96,6 +112,11 @@ def person(data: Person, ctx: Manager):
             teacher=teacher,
         ).id
     if data.id:
+        get(
+            ctx,
+            f"SELECT id FROM {table} WHERE id=:id AND establishment_id=:e AND status='active' FOR UPDATE",
+            id=data.id,
+        )
         sql = f"""UPDATE {table} SET employee_number=:number,full_name=:name,{column}=:title,hire_date=:hire_date,user_id=:uid
         WHERE id=:id AND establishment_id=:e RETURNING id"""
     else:
@@ -133,8 +154,8 @@ class Lesson(Form):
 
 
 @router.post("/lessons")
-def assign(data: Lesson, ctx: Manager):
-    args = data.model_dump() | dict(y=year(ctx).id)
+def assign(data: Lesson, ctx: Manager, term: UUID | None = None):
+    args = data.model_dump() | dict(y=year(ctx, term).id)
     get(
         ctx,
         """SELECT c.id FROM school_classes c JOIN teachers t ON t.establishment_id=c.establishment_id
@@ -161,12 +182,12 @@ def assign(data: Lesson, ctx: Manager):
 
 
 @router.delete("/lessons/{lid}")
-def retire(lid: UUID, ctx: Manager):
+def retire(lid: UUID, ctx: Manager, term: UUID | None = None):
     a = get(
         ctx,
         "SELECT * FROM teaching_assignments WHERE id=:l AND academic_year_id=:y FOR UPDATE",
         l=lid,
-        y=year(ctx).id,
+        y=year(ctx, term).id,
     )
     if run(
         ctx,
@@ -190,13 +211,13 @@ class Slot(Form):
 
 
 @router.post("/slots")
-def schedule(data: Slot, ctx: Manager):
+def schedule(data: Slot, ctx: Manager, term: UUID | None = None):
     if data.start.tzinfo or data.finish.tzinfo or data.start >= data.finish:
         raise HTTPException(422, "invalid_time")
-    args = data.model_dump() | dict(y=year(ctx).id)
+    args = data.model_dump() | dict(y=year(ctx, term).id)
     get(
         ctx,
-        "SELECT id FROM teaching_assignments WHERE id=:lesson AND academic_year_id=:y AND status='active' FOR SHARE",
+        "SELECT a.id FROM teaching_assignments a JOIN teachers t ON t.id=a.teacher_id WHERE a.id=:lesson AND a.academic_year_id=:y AND a.status='active' AND t.status='active' FOR SHARE",
         **args,
     )
     room = save(
@@ -217,12 +238,12 @@ def schedule(data: Slot, ctx: Manager):
 
 
 @router.delete("/slots/{sid}")
-def remove(sid: UUID, ctx: Manager):
+def remove(sid: UUID, ctx: Manager, term: UUID | None = None):
     save(
         ctx,
         "UPDATE timetable_slots SET archived=true WHERE NOT archived AND id=:s AND academic_year_id=:y RETURNING id",
         s=sid,
-        y=year(ctx).id,
+        y=year(ctx, term).id,
     )
     audit(ctx, "slot_removed", sid, {})
     return {"ok": True}
@@ -265,7 +286,7 @@ def roll(group: UUID, day: date, ctx: Reader, slot: UUID | None = None):
     return (
         run(
             ctx,
-            """SELECT s.id,s.matricule,s.first_name,s.last_name,r.status,r.minutes_late AS minutes,
+            """SELECT r.id AS record_id,s.id,s.matricule,s.first_name,s.last_name,r.status,r.minutes_late AS minutes,
       r.justification AS reason,r.justification_status AS decision FROM enrollments e JOIN students s ON s.id=e.student_id
       LEFT JOIN attendance_records r ON r.student_id=s.id AND r.class_id=e.class_id AND r.attendance_date=:d AND r.period_label=:p
       WHERE e.class_id=:c AND e.status='active' ORDER BY s.last_name,s.first_name,s.matricule""",
@@ -368,7 +389,7 @@ def history(
         count(*) FILTER(WHERE r.status='late') AS late,
         count(*) FILTER(WHERE r.status='excused') AS excused,
         coalesce(sum(r.minutes_late),0) AS minutes,
-        json_agg(json_build_object('date',r.attendance_date,'status',r.status,'time',b.start_time,
+        json_agg(json_build_object('record_id',r.id,'date',r.attendance_date,'status',r.status,'time',b.start_time,
             'subject',m.name,'minutes',r.minutes_late,'reason',r.justification,'decision',r.justification_status)
             ORDER BY r.attendance_date DESC,b.start_time) AS events
         FROM attendance_records r JOIN students s ON s.id=r.student_id
@@ -380,3 +401,50 @@ def history(
         .mappings()
         .all()
     )
+
+
+class StaffStatus(Form):
+    kind: Literal["staff", "teacher"]
+    status: Literal["active", "inactive", "archived"]
+
+
+@router.put("/people/{pid}/status")
+def change_status(pid: UUID, data: StaffStatus, ctx: Manager):
+    table = "teachers" if data.kind == "teacher" else "staff"
+    row = get(
+        ctx,
+        f"SELECT status,user_id FROM {table} WHERE id=:id AND establishment_id=:e FOR UPDATE",
+        id=pid,
+    )
+    if row.user_id == ctx.user.id and data.status != "active":
+        raise HTTPException(409, "own_status")
+    if (
+        data.kind == "teacher"
+        and data.status != "active"
+        and run(
+            ctx,
+            """SELECT 1 FROM timetable_slots b JOIN academic_years y ON y.id=b.academic_year_id
+        WHERE b.teacher_id=:id AND NOT b.archived AND y.status='active' LIMIT 1""",
+            id=pid,
+        ).first()
+    ):
+        raise HTTPException(409, "teacher_scheduled")
+    run(
+        ctx,
+        f"UPDATE {table} SET status=:status WHERE id=:id AND establishment_id=:e",
+        id=pid,
+        status=data.status,
+    )
+    if row.user_id and data.status != "active":
+        run(
+            ctx,
+            "UPDATE refresh_tokens SET revoked_at=now() WHERE user_id=:u AND revoked_at IS NULL",
+            u=row.user_id,
+        )
+    audit(
+        ctx,
+        "staff_status",
+        pid,
+        {"kind": data.kind, "before": row.status, "after": data.status},
+    )
+    return {"status": data.status}

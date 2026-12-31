@@ -13,7 +13,7 @@ from app.core.security import (STAFF_EXCLUDED_ROLES, create_access_token, decryp
                                totp_step)
 from app.db.models import LoginEvent, RefreshToken, User, UserMfa
 from app.db.session import get_engine, tenant_session
-from app.deps import Ctx, ctx_any, ctx_ready, load_roles, unauthorized
+from app.deps import Ctx, ctx_any, ctx_ready, load_roles, suspended, unauthorized
 from app.schemas import (ChangePasswordIn, LoginIn, MfaEnableIn, MfaSetupOut, RecoveryCodesOut, RefreshIn,
                          TokenOut)
 
@@ -60,7 +60,7 @@ def _attempt(row, body: LoginIn, mode: str, ip: str | None) -> TokenOut | HTTPEx
             LoginEvent.user_id == row.id, LoginEvent.succeeded.is_(False), LoginEvent.created_at > since))
         if failures >= settings.max_failed_logins:
             return HTTPException(429, "too_many_attempts")
-        if not (verify_password(body.password, row.password_hash) and row.is_active):
+        if not (verify_password(body.password, row.password_hash) and row.is_active and not suspended(s,row.id)):
             s.add(LoginEvent(user_id=row.id, succeeded=False, ip_address=ip))
             return HTTPException(401, INVALID)
         user = s.get(User, row.id)
@@ -116,7 +116,7 @@ def _rotate(est: uuid.UUID, raw: str, request_mode: str) -> TokenOut | HTTPExcep
             s.execute(update(RefreshToken).where(RefreshToken.user_id == rt.user_id, RefreshToken.revoked_at.is_(None)).values(revoked_at=func.now()))
             return unauthorized("refresh_reuse_detected")
         user = s.get(User, rt.user_id)
-        if rt.expires_at < _now() or user is None or not user.is_active:
+        if rt.expires_at < _now() or user is None or not user.is_active or suspended(s,user.id):
             return unauthorized("invalid_token")
         roles = load_roles(s, user.id)
         if "student" in roles and not get_settings().student_access_v2:

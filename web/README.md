@@ -67,7 +67,7 @@ Le format des matricules comprend un préfixe, {YY} ou {YYYY} et un compteur de 
 
 ## Cours et présences
 
-Après une sauvegarde, appliquer la migration 0010 avec `alembic upgrade head`. Les écrans portent sur l’année courante de chaque établissement.
+Après une sauvegarde, installer les dépendances de `backend/requirements.txt` et appliquer les migrations jusqu’à 0011 avec `alembic upgrade head`. Le portail ouvre l’année courante de chaque établissement.
 
 1. **Direction → Personnel**. Créer ou modifier la fiche, la fonction ou spécialité et la date d’embauche. Le compte est facultatif. Pour donner accès aux séances, saisir l’identifiant d’un compte enseignant de l’école créé dans **Utilisateurs**. Retirer cet identifiant dissocie le compte. Dans chaque école de démonstration, ENS-1 possède déjà un compte enseignant.
 2. **Matières → Affectations**. Créer une matière, puis choisir la classe, l’enseignant et la matière. Le coefficient et le volume hebdomadaire sont communs au couple classe et matière. Enregistrer à nouveau cette combinaison permet de les modifier. Le volume sert de référence.
@@ -77,3 +77,17 @@ Après une sauvegarde, appliquer la migration 0010 avec `alembic upgrade head`. 
 6. **Bilan**. La direction et la surveillance sélectionnent une classe puis ouvrent le détail individuel. Les totaux des journées et des séances sont séparés. Une même absence peut être saisie aux deux niveaux.
 
 Les essais utilisent des copies isolées des écoles. Aucun horaire de test ni aucune absence fictive ne sont injectés dans les données initiales.
+
+### Statuts et pièces jointes
+
+Dans **Personnel**, la direction peut rendre une fiche inactive, l’archiver ou la réactiver. Les deux premiers états suspendent l’accès du compte lié et bloquent la modification de la fiche. Le secrétariat et la surveillance ne voient pas les dossiers professionnels. Pour suspendre un enseignant, retirer ses séances en cours et futures. Une direction ne peut pas suspendre sa propre fiche. La réactivation conserve les éventuelles restrictions du compte dans **Utilisateurs**.
+
+Ouvrir **Pièces jointes** sur une fiche professionnelle ou, après enregistrement de l’appel, sur une absence, un retard ou une excuse. La direction et la surveillance peuvent consulter et gérer les justificatifs. Choisir un fichier lance son dépôt. Limite de 4 Mio par fichier, PDF non chiffré de 100 pages maximum ou image PNG/JPEG de 12 mégapixels maximum. Les images sont réencodées sans leurs métadonnées. Les PDF restent dans leur format original. La validation de structure ne remplace pas un antivirus. Les sauvegardes PostgreSQL contiennent les documents et doivent être protégées.
+
+### Alertes dans Mes enfants
+
+Les responsables légaux disposant d’un compte lié et autorisés à recevoir les notifications voient les absences, retards et excuses à la connexion ou via **Actualiser les notifications**. Le sélecteur indique le nombre de messages non lus par école. Les alertes précisent la date, la séance ou la journée, les minutes de retard et la décision éventuelle. Le motif et la pièce restent confidentiels. Une correction met à jour l’alerte sans créer de doublon. **Marquer comme lu** agit uniquement sur la notification du destinataire. En cas de retrait du rattachement, le serveur cesse de fournir ces données. Aucun SMS ni courriel n’est envoyé.
+
+### Années scolaires
+
+Après **Scolarité → Préparer la rentrée**, la direction sélectionne l’année en préparation dans **Cours et présences**, affecte les enseignants puis planifie les créneaux. Chaque année possède ses propres contrôles de conflit. Les enseignants accèdent au nouvel horaire après activation de l’année. Pour consulter un bilan antérieur, la direction ou la surveillance choisit l’année marquée **Archives**, puis la classe et **Afficher le bilan**. Les données archivées et leurs justificatifs sont en lecture seule.

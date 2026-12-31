@@ -108,17 +108,17 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 [Mode opératoire et limites](web/README.md#scolarité) · [Scénario de validation](backend/tests/test_z_completion.py)
 
 
-## Phase 4 — Cours et présences en cours
+## Phase 4 — Cours et présences livrés sur les deux écoles fictives
 
 - [x] Créer et corriger les fiches du personnel, les relier aux comptes existants et gérer les matières.
 - [x] Affecter les enseignants par classe et matière pour l’année courante. Définir le coefficient et les heures hebdomadaires.
 - [x] Planifier les séances, filtrer par classe et jour, bloquer les conflits de salle, d’enseignant et de classe.
 - [x] Saisir les appels par journée ou séance, les retards en minutes et les justificatifs textuels. Consulter le bilan par élève.
-- [ ] Compléter le dossier professionnel avec les pièces jointes et la gestion du statut.
-- [ ] Ajouter les justificatifs en fichier et l’information des responsables avec les modules de communication.
-- [ ] Préparer les horaires des années futures et consulter les bilans des anciennes années depuis le portail.
+- [x] Compléter le dossier professionnel avec les pièces jointes et la gestion du statut.
+- [x] Joindre les justificatifs et notifier les responsables légaux dans le portail parent.
+- [x] Préparer les horaires des années futures et consulter les bilans des anciennes années depuis le portail.
 
-[Guide de prise en main](web/README.md#cours-et-présences) · [Tests sur les deux établissements](backend/tests/test_teaching.py)
+[Guide de prise en main](web/README.md#cours-et-présences) · [Tests sur les deux établissements](backend/tests/test_teaching.py) · [Droits, justificatifs et alertes](backend/tests/test_y_followup.py) · [Bascule et archives](backend/tests/test_z_completion.py)
 
 ## Étapes suivantes
 

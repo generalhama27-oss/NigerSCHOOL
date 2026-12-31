@@ -90,7 +90,22 @@ def test_records(client, demo_accounts):
             code = call(office, access + "invite", {})
             assert len({r["school_id"] for r in call(parent, "family", code)}) == 2
             call(parent, "family", code, 409)
+            call(
+                head,
+                "teaching/roll",
+                dict(
+                    group=a,
+                    day="2026-10-05",
+                    marks=[dict(id=child["id"], status="absent")],
+                ),
+            )
+            assert any(
+                n["child_id"] == child["id"] for n in call(parent, "family/alerts")
+            )
             call(office, access + "invite", method="DELETE")
+            assert not any(
+                n["child_id"] == child["id"] for n in call(parent, "family/alerts")
+            )
             assert len({r["school_id"] for r in call(parent, "family")}) == 1
             call(schools[0][0], path + "/photo", status=404)
         call(office, path + "/photo", data, 422)
@@ -130,7 +145,26 @@ def test_records(client, demo_accounts):
         )
         call(office, "enrollments", dict(student=pupil["id"], class_id=future["id"]))
         call(office, "school-years/advance", dict(year=future["year"]), 403)
+        old = call(head, "teaching")
+        future_id = next(y["id"] for y in old["years"] if y["label"] == future["year"])
+        planned = call(head, "teaching?term=" + future_id)["slots"]
+        call(
+            head,
+            "teaching/roll",
+            dict(
+                group=pupil["class_id"],
+                day="2026-10-07",
+                marks=[dict(id=pupil["id"], status="present")],
+            ),
+        )
         call(head, "school-years/advance", dict(year=future["year"]))
+        assert call(head, "teaching")["slots"] == planned
+        archived = call(head, "teaching?term=" + old["year"])
+        assert archived["archived"]
+        assert any(
+            r["id"] == pupil["id"] and r["present"]
+            for r in call(head, "teaching/history?group=" + pupil["class_id"])
+        )
         assert all(
             c["is_current"] or c["archived"] for c in call(office, "school-classes")
         )

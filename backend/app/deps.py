@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import jwt
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -48,7 +48,7 @@ def ctx_any(request: Request, creds: HTTPAuthorizationCredentials | None = Depen
         raise unauthorized("invalid_token")
     with tenant_session(est, user_id) as session:
         user = session.get(User, user_id)
-        if user is None or not user.is_active or user.establishment_id != est:
+        if user is None or not user.is_active or user.establishment_id != est or suspended(session,user_id):
             raise unauthorized("invalid_token")
         ctx = Ctx(session, user, load_roles(session, user_id), claims.get("acc", "local"))
         if "student" in ctx.roles and not get_settings().student_access_v2:
@@ -72,3 +72,9 @@ def require_roles(*codes: str):
         return ctx
 
     return checker
+
+
+def suspended(session, uid):
+    return session.scalar(text("""SELECT EXISTS(
+        SELECT 1 FROM teachers WHERE user_id=:uid AND status<>'active'
+        UNION ALL SELECT 1 FROM staff WHERE user_id=:uid AND status<>'active')"""), {"uid":uid})

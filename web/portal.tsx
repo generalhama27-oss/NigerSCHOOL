@@ -181,6 +181,16 @@ function Portal() {
     const data = await r.json();
     if (!r.ok) {
       const extra: Record<string, string> = {
+        teacher_scheduled: t(
+          "Retirez d’abord les séances de cet enseignant, y compris celles de la rentrée.",
+          "Remove current and planned sessions first.",
+          "Cire jadawalin malami tukuna.",
+        ),
+        own_status: t(
+          "Vous ne pouvez pas suspendre votre propre compte.",
+          "You cannot suspend yourself.",
+          "Ba za ku iya dakatar da kanku ba.",
+        ),
         overlap: t(
           "Conflit de classe, de salle ou d’enseignant.",
           "Class, room or teacher conflict.",

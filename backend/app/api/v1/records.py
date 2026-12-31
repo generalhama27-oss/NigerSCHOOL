@@ -269,3 +269,15 @@ def advance(data: Close, ctx: Ctx = Depends(require_roles("direction"))):
     run(ctx, "UPDATE academic_years SET is_current=true WHERE id=:y", y=new.id)
     audit(ctx, "year_closed", old.id, {"next": new.label})
     return {"year": new.label}
+
+
+@router.get("/family/alerts")
+def alerts(ctx: Ctx = Depends(require_roles("parent"))):
+    return run(ctx, "SELECT * FROM family_alerts()").mappings().all()
+
+
+@router.post("/family/alerts/{aid}/read")
+def read_alert(aid: UUID,ctx: Ctx = Depends(require_roles("parent"))):
+    if not run(ctx,"SELECT read_family_alert(:id)",id=aid).scalar():
+        raise HTTPException(404,"not_found")
+    return {"ok":True}

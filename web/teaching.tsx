@@ -1,7 +1,9 @@
+import { Attachments } from "./attachments";
 import { useState, useEffect, type FormEvent } from "react";
 import "./teaching.css";
 type Item = { id: string; name: string };
 type Person = Item & {
+  status: string;
   kind: string;
   number: string;
   title: string;
@@ -27,6 +29,10 @@ type Slot = {
   room: string;
 };
 type Overview = {
+  year: string;
+  current: boolean;
+  archived: boolean;
+  years: { id: string; label: string; is_current: boolean; status: string }[];
   classes: Item[];
   people?: Person[];
   subjects?: Subject[];
@@ -36,6 +42,7 @@ type Overview = {
   end: string;
 };
 type Mark = {
+  record_id: string | null;
   id: string;
   first_name: string;
   last_name: string;
@@ -49,6 +56,7 @@ type HistoryRow = Pick<Mark, "id" | "first_name" | "last_name" | "matricule"> &
   Record<"present" | "absent" | "late" | "excused" | "minutes", number> & {
     daily: boolean;
     events: {
+      record_id: string;
       date: string;
       status: string;
       time: string | null;
@@ -103,8 +111,9 @@ export function Teaching({ t, roles, request }: Props) {
     classLabel = t("Classe", "Class", "Aji"),
     subject = t("Matière", "Subject", "Darasi"),
     save = t("Enregistrer", "Save", "Ajiye");
-  async function load() {
-    set(await request("teaching"));
+  const term = info && review ? "?term=" + info.year : "";
+  async function load(param = term) {
+    set(await request("teaching" + param));
   }
   async function task(fn: () => Promise<void>) {
     if (busy) return;
@@ -129,7 +138,10 @@ export function Teaching({ t, roles, request }: Props) {
       Array.from(new FormData(form), ([k, v]) => [k, v || null]),
     );
     void task(async () => {
-      await request("teaching/" + tab, "POST", { ...data, id: edit?.id });
+      await request("teaching/" + tab + term, "POST", {
+        ...data,
+        id: edit?.id,
+      });
       pick(undefined);
       form.reset();
       await load();
@@ -141,7 +153,7 @@ export function Teaching({ t, roles, request }: Props) {
       confirm(t("Retirer cet élément ?", "Remove this item?", "Cire wannan?"))
     )
       void task(async () => {
-        await request("teaching/" + tab + "/" + id, "DELETE");
+        await request("teaching/" + tab + "/" + id + term, "DELETE");
         await load();
       });
   }
@@ -222,9 +234,51 @@ export function Teaching({ t, roles, request }: Props) {
       {message && <p role="status">{message}</p>}
       {info && (
         <fieldset disabled={busy}>
+          {review && (
+            <label className="term">
+              {t("Année scolaire", "School year", "Shekarar makaranta")}
+              <select
+                value={info.year}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  void task(async () => {
+                    await load("?term=" + value);
+                    reset();
+                    choose("");
+                    filter("");
+                    pick(undefined);
+                    open(
+                      info.years.find((y) => y.id === value)?.status ===
+                        "archived"
+                        ? "history"
+                        : "slots",
+                    );
+                  });
+                }}
+              >
+                {info.years.map((y) => (
+                  <option key={y.id} value={y.id}>
+                    {y.label} ·{" "}
+                    {y.is_current
+                      ? t("En cours", "Current", "Yanzu")
+                      : y.status === "archived"
+                        ? t("Archives", "Archive", "Tarihi")
+                        : t("Préparation", "Planning", "Shiri")}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="wrap">
             {Object.keys(tabs)
               .slice(0, admin ? 6 : review ? 3 : 2)
+              .filter(
+                (k) =>
+                  info.current ||
+                  (info.archived
+                    ? k === "history"
+                    : ["slots", "lessons"].includes(k)),
+              )
               .map((k) => (
                 <button
                   key={k}
@@ -243,7 +297,7 @@ export function Teaching({ t, roles, request }: Props) {
             <section>
               <form
                 className="teachform"
-                key={tab + (edit?.id || "")}
+                key={info.year + tab + (edit?.id || "")}
                 onSubmit={submit}
               >
                 {tab === "people" && (
@@ -313,7 +367,9 @@ export function Teaching({ t, roles, request }: Props) {
                       "teacher",
                       teacher,
                       info.people
-                        ?.filter((p) => p.kind === "teacher")
+                        ?.filter(
+                          (p) => p.kind === "teacher" && p.status === "active",
+                        )
                         .map((p) => ({
                           ...p,
                           name:
@@ -519,7 +575,55 @@ export function Teaching({ t, roles, request }: Props) {
               <div className="teachrow" key={p.id}>
                 <b>{"number" in p ? p.number : p.code}</b>
                 {p.name || "—"} {"title" in p && p.title}
+                {"kind" in p && (
+                  <>
+                    <select
+                      aria-label={p.number}
+                      className="staff-status"
+                      value={p.status}
+                      onChange={(e) => {
+                        const status = e.target.value;
+                        if (
+                          status !== "active" &&
+                          !confirm(
+                            t(
+                              "Suspendre aussi l’accès au compte lié ?",
+                              "Also suspend linked account access?",
+                              "Dakatar da asusu?",
+                            ),
+                          )
+                        )
+                          return;
+                        void task(async () => {
+                          await request(
+                            "teaching/people/" + p.id + "/status",
+                            "PUT",
+                            { kind: p.kind, status },
+                          );
+                          pick(undefined);
+                          await load();
+                        });
+                      }}
+                    >
+                      <option value="active">
+                        {t("Actif", "Active", "Yana aiki")}
+                      </option>
+                      <option value="inactive">
+                        {t("Inactif", "Inactive", "Ba ya aiki")}
+                      </option>
+                      <option value="archived">
+                        {t("Archivé", "Archived", "A tarihi")}
+                      </option>
+                    </select>
+                    <Attachments
+                      path={p.kind + "/" + p.id}
+                      request={request}
+                      t={t}
+                    />
+                  </>
+                )}
                 <button
+                  disabled={"status" in p && p.status !== "active"}
                   className="plain"
                   onClick={() => {
                     pick(p);
@@ -586,6 +690,14 @@ export function Teaching({ t, roles, request }: Props) {
                         {e.date} {e.time?.slice(0, 5)} {e.subject} ·{" "}
                         {states[e.status]} {e.minutes && e.minutes + " min"}{" "}
                         {e.reason}{" "}
+                        {e.status !== "present" && (
+                          <Attachments
+                            path={"attendance/" + e.record_id}
+                            readonly={info.archived}
+                            request={request}
+                            t={t}
+                          />
+                        )}
                         {e.decision &&
                           (
                             {
@@ -635,6 +747,14 @@ export function Teaching({ t, roles, request }: Props) {
                       <br />
                       <small>{m.matricule}</small>
                     </strong>
+                    {review && m.record_id && m.status !== "present" && (
+                      <Attachments
+                        key={m.record_id}
+                        path={"attendance/" + m.record_id}
+                        request={request}
+                        t={t}
+                      />
+                    )}
                     <select
                       aria-label={m.matricule}
                       disabled={locked(m)}
