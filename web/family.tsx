@@ -1,3 +1,4 @@
+import { Communications } from "./communications";
 import { Balance, type FamilyBill } from "./billing";
 import { downloadCard } from "./results";
 import { useState, useEffect } from "react";
@@ -118,6 +119,13 @@ export function FamilyView({
                 )}
                 request={request}
                 t={t}
+              />
+              <Communications
+                key={school + c.child_id}
+                request={request}
+                t={t}
+                child={c.child_id}
+                school={school}
               />
               {cards
                 .filter(

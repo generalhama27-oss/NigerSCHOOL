@@ -140,3 +140,13 @@ La caisse fournit des PDF en français. Dans **Mes enfants**, le responsable lé
 ### Rapprochement quotidien
 
 Choisir la journée en heure de Niamey. Le net attendu est la somme des espèces reçues ce jour moins les contre-passations enregistrées ce jour, même si le reçu d’origine est antérieur. Saisir la variation physique de caisse (fin moins début, hors apports et retraits non scolaires). Tout écart exige une justification. L’historique conserve les contrôles datés, le compte utilisateur, le net attendu, le montant déclaré et la différence. Ce contrôle ne bloque pas la caisse. Après une nouvelle opération, refaire le rapprochement.
+
+## Devoirs et échanges
+
+Sauvegarder PostgreSQL et appliquer la migration 0015 avec `alembic upgrade head`. Dans la configuration de chaque école, activer les modules souhaités. Recharger le portail après modification des droits.
+
+- **Devoirs** — Dans **Cours et présences**, la direction affecte un enseignant à une matière et une classe. Avec le compte enseignant, ouvrir **Devoirs et échanges**, choisir la classe, la matière et une échéance entre aujourd’hui et la fin de l’année scolaire (heure de Niamey). Le responsable légal déclare le travail fait dans **Mes enfants**. L’enseignant peut consulter le détail par élève. Cette déclaration ne constitue pas une correction.
+- **Messagerie** — La direction ou un enseignant publie une annonce destinée à sa classe ou choisit un élève et un responsable légal disposant d’un compte pour démarrer un fil privé. Seuls l’auteur et ce responsable peuvent y répondre. Les échanges restent dans le portail. Utiliser **Actualiser** pour relever les réponses.
+- **Documents** — Publier un document pour la classe ou joindre un fichier à une publication. Un seul PDF non chiffré de 100 pages maximum, JPEG ou PNG par envoi, limité à 4 Mio en entrée. Désactiver Documents masque aussi les publications comportant un fichier jusqu’à réactivation.
+
+La liste des élèves est fixée lors de l’envoi. Les nouveaux inscrits ne reçoivent pas les anciens messages. Les accès des familles exigent une inscription encore active dans cette classe pendant l’année courante et un lien légal valide. Les enseignants ne retrouvent que leurs propres publications dans les classes qu’ils enseignent encore. Les annonces et documents de classe atteignent toutes les familles concernées. Choisir un message privé pour une pièce individuelle.

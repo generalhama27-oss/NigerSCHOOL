@@ -1,3 +1,4 @@
+import { Communications } from "./communications";
 import { Finance } from "./finance";
 import { Results } from "./results";
 import { Teaching } from "./teaching";
@@ -9,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import {
   BookOpen,
   Wallet,
+  Mail,
   LayoutDashboard,
   Users,
   ShieldCheck,
@@ -140,6 +142,15 @@ function Portal() {
       icon: GraduationCap,
     },
     {
+      id: "communications",
+      title: t(
+        "Devoirs et échanges",
+        "Homework and communication",
+        "Aikin gida da saƙonni",
+      ),
+      icon: Mail,
+    },
+    {
       id: "finance",
       title: t("Caisse et factures", "Billing", "Kuɗi da takardun biyan kuɗi"),
       icon: Wallet,
@@ -194,6 +205,16 @@ function Portal() {
     const data = await r.json();
     if (!r.ok) {
       const extra: Record<string, string> = {
+        invalid_due: t(
+          "Choisissez une échéance entre aujourd’hui et la fin de l’année scolaire.",
+          "Choose a deadline from today to the end of the school year.",
+          "Zaɓi ranar ƙarshe a wannan shekarar karatu.",
+        ),
+        empty_class: t(
+          "Aucun élève inscrit.",
+          "No enrolled students.",
+          "Babu ɗalibai.",
+        ),
         fee_in_use: t(
           "Cette échéance a déjà été facturée.",
           "Already invoiced.",
@@ -800,6 +821,9 @@ function Portal() {
                 </section>
               </div>
             </>
+          )}
+          {page === "communications" && (
+            <Communications request={request} t={t} />
           )}
           {page === "finance" && (
             <Finance
