@@ -78,3 +78,11 @@ Cette mise à jour complète les essais initiaux ci-dessus. Appliquer `alembic u
 - EF-20. Le droit Statistiques ouvre les bilans par année et classe. Le responsable de cycle conserve son périmètre. Les effectifs comptent les inscriptions actives ou terminées. Chaque relevé d’appel compte, y compris les relevés par séance. Le taux de présence inclut les retards parmi les présences. Les moyennes utilisent les derniers bulletins périodiques publiés, ramenés sur 100, sans appréciations non chiffrées. Les totaux financiers annuels sont réservés à la direction avec le module Finance actif. Ils excluent les brouillons, les factures annulées et les paiements contre-passés.
 - Les exports CSV et XLSX portent sur toute l’année sélectionnée dans la limite des cycles autorisés. Le sélecteur de cycle filtre uniquement le tableau à l’écran. Les libellés des fichiers sont en français. Les exports sont journalisés.
 - La [sauvegarde nocturne](../infrastructure/backup/README.md) nécessite le support indépendant, une clé et l’activation du minuteur sur l’hôte cible. La recette vérifie le script, le dépôt chiffré, les données des deux écoles et un fichier externe témoin.
+
+### Mesures du complément
+
+La campagne locale a réussi les 41 tests serveur. Le dépôt Restic a été intégralement relu. Le fichier externe témoin a été comparé octet par octet et les 71 tables publiques ont été comparées en 20 secondes, démarrage du cluster de secours compris. La copie contenait notamment les deux incidents de démonstration, six paiements et 31 bulletins. Sur 100 lectures après restauration, le 95e centile était de 1,021 s et le maximum de 1,491 s. Ces mesures sur conteneurs jetables ne préjugent pas des délais sur le matériel de l’école.
+
+Les fichiers systemd et le calendrier ont été vérifiés avec systemd-analyze. La recette exécute le script sans attendre le déclenchement nocturne. Le fonctionnement du minuteur sur l’hôte cible reste à confirmer avec le support monté.
+
+[Campagne GitHub Actions du complément](https://github.com/generalhama27-oss/NigerSCHOOL/actions/runs/53184610772) — serveur, restauration, Docker, portail, Android et compilation Firebase validés.
