@@ -180,11 +180,18 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Installation et limites de la version de test](android/README.md)
 
+## Phase 9 — Recette technique sur les deux écoles
+
+- [x] Relier T-01 à T-16 aux contrôles et consigner les limites dans le [procès-verbal technique](docs/RECETTE-V2.1.md).
+- [x] Tester les refus sans résidu, l’audit des corrections et les droits inter-établissements.
+- [x] Restaurer la base chiffrée et ses rôles sur une instance vierge puis mesurer 100 lectures sur cette copie.
+- [ ] Confirmer la reprise sur matériel distinct, la coupure physique, les délais de reprise et la charge du pilote.
+- [ ] Statuer sur EF-19 et EF-20, finir les essais Android sur appareil et faire signer la réception.
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 9 | Recette complète sur les deux écoles | Vérifier les scénarios v2.1, la charge, la coupure Internet et la restauration sur machine vierge. |
 | 10 | Choix d’une école pilote et adaptation | Valider les bulletins anonymisés, les calculs, les permissions et les obligations de confidentialité. |
 | 11 | Déploiement accompagné | Répéter l’import, rapprocher les effectifs et soldes, former les utilisateurs et signer la recette. |
 
