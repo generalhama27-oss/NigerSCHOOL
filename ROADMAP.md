@@ -195,11 +195,18 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 - [x] Intégrer EF-19 et EF-20, les exports et le minuteur de sauvegarde Restic.
 - [ ] Activer les sauvegardes sur support indépendant, valider les profils et indicateurs du pilote, finir les essais Android sur appareil et faire signer la réception.
 
+## Phase 10 — Préparation du pilote en cours
+
+- [x] Préparer le questionnaire de collecte en [Word](docs/pilote/Questionnaire-NigerSCHOOL.docx) et [PDF](docs/pilote/Questionnaire-NigerSCHOOL.pdf).
+- [x] Définir le [plan d’adaptation et le registre des décisions](docs/pilote/PLAN-ADAPTATION.md).
+- [ ] Choisir l’école, confirmer les responsables et collecter les règles et modèles anonymisés hors dépôt.
+- [ ] Valider les écarts, configurer le pilote en préproduction et tester les adaptations sur les trois profils.
+- [ ] Lever les réserves de site et faire signer la décision de passage en phase 11.
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 10 | Choix d’une école pilote et adaptation | Valider les bulletins anonymisés, les calculs, les permissions et les obligations de confidentialité. |
 | 11 | Déploiement accompagné | Répéter l’import, rapprocher les effectifs et soldes, former les utilisateurs et signer la recette. |
 
 Chaque module comprend ses migrations éventuelles, ses règles d’accès, son interface et ses tests sur les deux profils. Toute règle propre au pilote doit rester configurable et préserver les autres établissements.

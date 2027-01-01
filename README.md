@@ -60,3 +60,7 @@ Seul Nginx doit transmettre un unique en-tête `X-Access: local` depuis le rése
 La phase 9 nécessite la migration 0019. Voir la [recette des deux écoles](docs/RECETTE-V2.1.md) et la [sauvegarde nocturne](infrastructure/backup/README.md).
 
 Pour une installation avec archivage continu, utiliser le [guide d’administration](docs/ADMINISTRATION.md) et le [programme d’installation](scripts/install.sh). Les commandes Compose seules ne mettent pas en service la supervision ni les minuteurs.
+
+## Phase 10 — École pilote
+
+Consulter le [plan d’adaptation](docs/pilote/PLAN-ADAPTATION.md) et le questionnaire vierge en [Word](docs/pilote/Questionnaire-NigerSCHOOL.docx) ou [PDF](docs/pilote/Questionnaire-NigerSCHOOL.pdf). Conserver toutes les réponses et pièces de l’école hors du dépôt.
