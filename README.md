@@ -11,7 +11,7 @@ La migration 0009 ajoute les affiliations parentales, les photos et les transfer
 
 Les migrations 0010 et 0011 couvrent la [phase 4](web/README.md#cours-et-présences). La direction gère les fiches professionnelles, les matières et les emplois du temps. Les enseignants et la surveillance disposent de feuilles d’appel selon leurs droits. Les pièces jointes sont conservées dans PostgreSQL et les responsables légaux reçoivent les alertes dans **Mes enfants**.
 
-La migration 0012 ajoute le premier lot de [notes et bulletins](web/README.md#notes-et-bulletins). Le portail distingue les cycles numériques de la maternelle. Les responsables légaux retrouvent les bulletins publiés dans **Mes enfants**. Les règles et le modèle de démonstration restent à confirmer avant un usage réel.
+Les migrations 0012 et 0013 couvrent le module de [notes et bulletins](web/README.md#notes-et-bulletins). Le portail distingue les cycles numériques de la maternelle. Les responsables légaux retrouvent les bulletins publiés dans **Mes enfants**. Les règles et le modèle de démonstration restent à confirmer avant un usage réel.
 
 ## Structure
 - backend/app : API (api/v1, core, db, deps.py, cli.py) ; backend/migrations : Alembic ; backend/tests : tests sur vraie base

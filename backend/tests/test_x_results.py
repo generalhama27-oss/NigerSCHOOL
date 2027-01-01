@@ -155,3 +155,105 @@ def test_results(client, demo_accounts, school, other, scale):
             .extract_text()
         )
         assert "En cours" in text and "Continue ainsi" in text and "Moyenne" not in text
+        for p in board["periods"][1:]:
+            publish(
+                call(
+                    teacher, "results", dict(skill, period=p["id"], day=p["start_date"])
+                )["id"]
+            )
+        mat_url = "classes/" + mat + "/annual"
+        row = next(r for r in call(manager, mat_url)["students"] if r["id"] == kid)
+        assert row["complete"] and row["rank"] is None
+        aid = call(
+            head,
+            mat_url,
+            dict(
+                decisions=[
+                    dict(
+                        student=kid,
+                        sources=row["sources"],
+                        decision="promote",
+                        version=0,
+                    )
+                ]
+            ),
+        )["cards"][0]
+        text = (
+            PdfReader(BytesIO(call(head, "report-cards/" + aid + ".pdf")))
+            .pages[0]
+            .extract_text()
+        )
+        assert "Passage" in text and "Rang" not in text and "Moyenne" not in text
+
+    report = "classes/" + group + "/annual"
+    call(teacher, report, status=403)
+    call(foreign, report, status=404)
+    peers = [s["id"] for s in board["students"] if s["id"] != child][:4]
+    for p in board["periods"][1:]:
+        batch = "classes/" + group + "/publish/" + p["id"]
+        marks = [
+            dict(student=child, score=8),
+            dict(student=peers[0], score=8),
+            dict(student=peers[1], score=6),
+            dict(student=peers[2], exception="absent"),
+            dict(student=peers[3], exception="exempt"),
+        ]
+        for lesson in [lid, second]:
+            result = call(
+                teacher,
+                "results",
+                dict(
+                    make(8, 10, 1, "Bilan", lesson),
+                    period=p["id"],
+                    day=p["start_date"],
+                    marks=marks,
+                ),
+            )
+            step(teacher, result["id"], "submit")
+            call(head, batch, {}, 409, "POST")
+            step(manager, result["id"], "validate")
+        call(manager, batch, {}, 403, "POST")
+        assert call(head, batch, {}, method="POST") == dict(sheets=2, students=5)
+        call(head, batch, {}, 409, "POST")
+        cards = {
+            r["student_id"]: r
+            for r in call(head, "report-cards")
+            if r["academic_period_id"] == p["id"] and r["class_id"] == group
+        }
+        assert [cards[s]["class_rank"] for s in [child, *peers]] == [
+            1,
+            1,
+            3,
+            None,
+            None,
+        ]
+        assert cards[peers[2]]["general_average"] is None
+        for student, label in zip(peers[2:], ["Absent", "Dispensé"]):
+            doc = call(head, "report-cards/" + cards[student]["id"] + ".pdf")
+            assert label in PdfReader(BytesIO(doc)).pages[0].extract_text()
+    rows = {r["id"]: r for r in call(manager, report)["students"]}
+    assert float(rows[child]["total"]) == (15.44 if scale == 20 else 75.84)
+    assert not rows[peers[0]]["complete"]
+    choice = dict(
+        student=child, decision="promote", sources=rows[child]["sources"], version=0
+    )
+    call(head, report, dict(decisions=[choice, dict(choice, student=peers[0])]), 409)
+    assert not any(c["period"] == "Annuel" for c in call(parent, "family/reports"))
+    annual = call(head, report, dict(decisions=[choice]))["cards"][0]
+    call(head, report, dict(decisions=[choice]), 409)
+    doc = call(parent, "family/reports/" + annual + ".pdf")
+    assert "Passage" in PdfReader(BytesIO(doc)).pages[0].extract_text()
+    call(head, report, dict(decisions=[dict(choice, version=1, decision="repeat")]))
+    assert doc == call(parent, "family/reports/" + annual + ".pdf")
+    scopes = call(head, "reviewers")
+    user = next(
+        u for u in scopes["users"] if u["username"] == school + ".cycle_manager"
+    )
+    access = "reviewers/" + user["id"]
+    call(manager, access, dict(cycles=[]), 403, "PUT")
+    call(head, access, dict(cycles=[]), method="PUT")
+    assert not call(manager, "results")
+    assert not call(manager, "students")
+    call(manager, report, status=404)
+    call(manager, "report-cards/" + annual + ".pdf", status=404)
+    call(head, access, dict(cycles=user["cycles"]), method="PUT")

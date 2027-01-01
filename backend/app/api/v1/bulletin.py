@@ -31,34 +31,53 @@ def calculate(rows, scale, places, method):
 
     for entries in groups.values():
         row = entries[0]
-        mean = average(
-            [
-                (
-                    r.score * scale / r.max_score,
-                    1 if method == "simple_average" else r.weight,
-                )
-                for r in entries
-            ]
+        scored = [r for r in entries if r.score is not None]
+        mean = (
+            average(
+                [
+                    (
+                        r.score * scale / r.max_score,
+                        1 if method == "simple_average" else r.weight,
+                    )
+                    for r in scored
+                ]
+            )
+            if scored
+            else None
         )
-        totals.append((mean, 1 if method == "simple_average" else row.coefficient))
+        if scored:
+            totals.append((mean, 1 if method == "simple_average" else row.coefficient))
         detail = "   •   ".join(
-            f"{r.title}   ·   {r.score}/{r.max_score.normalize():f} × {r.weight.normalize():f}"
+            (
+                f"{r.title} · {EXCEPTIONS[r.exception]}"
+                if r.exception
+                else f"{r.title}   ·   {r.score}/{r.max_score.normalize():f} × {r.weight.normalize():f}"
+            )
             + (f"   —   {r.comment}" if r.comment else "")
             for r in entries
         )
         lines.append(
             dict(
                 label=row.subject,
-                average=rounded(mean),
+                average=rounded(mean) if scored else None,
                 coefficient=row.coefficient,
                 level=None,
                 note=detail,
             )
         )
-    return lines, rounded(average(totals))
+    return lines, rounded(average(totals)) if totals else None
 
 
-def render(meta, lines, total, version):
+EXCEPTIONS = {"absent": "Absent", "exempt": "Dispensé"}
+DECISIONS = {
+    "promote": "Passage",
+    "repeat": "Redoublement",
+    "defer": "Décision différée",
+}
+
+
+def render(meta, lines, total, version, rank, count, decision):
+    numeric = meta.scale is not None
     buf = BytesIO()
     doc = Canvas(buf, pagesize=A4)
     doc.setTitle("Bulletin scolaire " + meta.matricule)
@@ -101,13 +120,13 @@ def render(meta, lines, total, version):
         doc.drawString(
             47,
             647,
-            "Matière et évaluations" if total is not None else "Domaine et compétence",
+            "Matière et évaluations" if numeric else "Domaine et compétence",
         )
         doc.drawRightString(
             547,
             647,
             f"Coefficient     /     Note sur {meta.scale.normalize():f}"
-            if total is not None
+            if numeric
             else "Niveau",
         )
         return 611
@@ -117,6 +136,7 @@ def render(meta, lines, total, version):
         "acquired": "Acquis",
         "in_progress": "En cours",
         "not_acquired": "Non acquis",
+        **EXCEPTIONS,
     }
     for item in lines:
         if y < 115:
@@ -128,7 +148,11 @@ def render(meta, lines, total, version):
             y,
             levels[item["level"]]
             if item["level"]
-            else f"{item['coefficient']}      /      {item['average']}",
+            else (
+                f"{item['coefficient']}      /      {item['average']}"
+                if item["average"] is not None
+                else "Non noté"
+            ),
         )
         for value, font, size, width in [
             (item["label"], "Vera-Bold", 11, 350),
@@ -151,33 +175,42 @@ def render(meta, lines, total, version):
         doc.setStrokeColorRGB(0.82, 0.88, 0.87)
         doc.line(36, y + 4, 558, y + 4)
         y -= 19
-    if y < 105:
+    if y < 142:
         doc.showPage()
         y = header()
     doc.setFont("Vera-Bold", 13)
-    doc.drawString(
-        36,
-        y,
+    label = (
         "Bilan des compétences"
-        if total is None
-        else f"Moyenne générale     {total} / {meta.scale.normalize():f}",
+        if not numeric
+        else (
+            "Non classé"
+            if total is None
+            else f"Moyenne générale     {total} / {meta.scale.normalize():f}"
+        )
     )
+    doc.drawString(36, y, label)
+    if rank:
+        doc.drawRightString(558, y, f"Rang   {rank} / {count}")
+    if decision:
+        doc.setFont("Vera-Bold", 11)
+        y -= 24
+        doc.drawString(36, y, "Conseil de classe     /     " + DECISIONS[decision])
     doc.setFont("Vera", 9)
     doc.drawString(
-        36, y - 21, "Résultats publiés par la direction   •   " + str(meta.published)
+        36, y - 22, "Résultats publiés par la direction   •   " + str(meta.published)
     )
     doc.save()
     return buf.getvalue()
 
 
-def issue(ctx, sheet, sid):
-    meta = get(
+def metadata(ctx, sheet, sid):
+    return get(
         ctx,
         """SELECT s.matricule,s.first_name||' '||s.last_name pupil,c.name group_name,
-      y.label AS year,p.name AS period,k.name cycle,a.name school,g.id scheme,g.scale_max AS scale,
+      y.label AS year,coalesce(p.name,'Bilan annuel') AS period,k.name cycle,a.name school,g.id scheme,g.scale_max AS scale,
       g.rounding_decimals places,g.calculation_method AS method,current_date published
       FROM students s JOIN establishments a ON s.establishment_id=a.id JOIN school_classes c ON c.id=:c
-      JOIN academic_years y ON y.id=c.academic_year_id JOIN academic_periods p ON p.id=:p
+      JOIN academic_years y ON y.id=c.academic_year_id LEFT JOIN academic_periods p ON p.id=:p
       JOIN cycles k ON k.id=:k LEFT JOIN grading_schemes g ON g.cycle_id=k.id AND g.is_default AND g.status='active'
       WHERE s.id=:sid FOR UPDATE OF s""",
         sid=sid,
@@ -185,12 +218,15 @@ def issue(ctx, sheet, sid):
         p=sheet.period,
         k=sheet.cycle_id,
     )
+
+
+def period_summary(ctx, sheet, sid, meta):
     args = dict(sid=sid, c=sheet.class_id, p=sheet.period, y=sheet.academic_year_id)
     if sheet.skill:
         lines = (
             run(
                 ctx,
-                """SELECT d.name||' / '||k.label AS label,NULL AS coefficient,NULL AS average,r.level,r.observation note
+                """SELECT d.name||' / '||k.label AS label,NULL AS coefficient,NULL AS average,coalesce(r.exception,r.level) level,r.observation note
             FROM competency_assessments r JOIN competencies k ON k.id=r.competency_id JOIN competency_domains d ON d.id=k.domain_id
             WHERE r.class_id=:c AND r.student_id=:sid AND r.academic_period_id=:p AND r.status='published' ORDER BY d.name,k.label""",
                 **args,
@@ -203,7 +239,7 @@ def issue(ctx, sheet, sid):
         rows = (
             run(
                 ctx,
-                """SELECT s.id subject_id,s.name subject,cs.coefficient,e.title,e.max_score,e.coefficient AS weight,r.score,r.comment
+                """SELECT s.id subject_id,s.name subject,cs.coefficient,e.title,e.max_score,e.coefficient AS weight,r.score,r.comment,r.exception
             FROM grades r JOIN evaluations e ON e.id=r.evaluation_id JOIN teaching_assignments a ON a.id=e.teaching_assignment_id
             JOIN subjects s ON s.id=a.subject_id JOIN class_subjects cs ON cs.subject_id=s.id AND cs.class_id=a.class_id
             WHERE r.student_id=:sid AND a.class_id=:c AND e.academic_period_id=:p AND r.status='published'
@@ -214,20 +250,70 @@ def issue(ctx, sheet, sid):
             .all()
         )
         lines, total = calculate(rows, meta.scale, meta.places, meta.method)
+    return lines, total
+
+
+def ranks(values):
+    ordered = sorted((v for v in values.values() if v is not None), reverse=True)
+    positions = {v: pos for pos, v in reversed(list(enumerate(ordered, 1)))}
+    return {sid: positions.get(v) for sid, v in values.items()}, len(ordered)
+
+
+def issue_class(ctx, sheet, affected):
+    get(ctx, "SELECT id FROM school_classes WHERE id=:c FOR UPDATE", c=sheet.class_id)
+    previous = {
+        r.student_id: r
+        for r in run(
+            ctx,
+            """SELECT DISTINCT ON (student_id) student_id,general_average,class_rank,ranked_count
+        FROM report_cards r WHERE r.class_id=:c AND academic_period_id=:p AND status='published'
+        AND EXISTS(SELECT 1 FROM enrollments e WHERE e.student_id=r.student_id AND e.class_id=r.class_id AND e.status='active')
+        ORDER BY student_id,version DESC""",
+            c=sheet.class_id,
+            p=sheet.period,
+        ).mappings()
+    }
+    summaries = {}
+    values = {sid: r.general_average for sid, r in previous.items()}
+    for sid in sorted(affected):
+        meta = metadata(ctx, sheet, sid)
+        lines, total = period_summary(ctx, sheet, sid, meta)
+        summaries[sid] = (meta, lines, total)
+        values[sid] = total
+    positions, count = ranks(values)
+    for sid in sorted(values):
+        rank = positions[sid]
+        if sid not in summaries:
+            old = previous[sid]
+            if old.class_rank == rank and old.ranked_count == count:
+                continue
+            meta = metadata(ctx, sheet, sid)
+            summaries[sid] = (meta, *period_summary(ctx, sheet, sid, meta))
+        store_card(ctx, sheet, sid, *summaries[sid], rank, count)
+
+
+def store_card(
+    ctx, sheet, sid, meta, lines, total, rank, count, decision=None, sources=None
+):
+    args = dict(sid=sid, c=sheet.class_id, p=sheet.period, y=sheet.academic_year_id)
     version = run(
         ctx,
-        """SELECT coalesce(max(version),0)+1 FROM report_cards WHERE student_id=:sid AND academic_year_id=:y AND academic_period_id=:p""",
+        """SELECT coalesce(max(version),0)+1 FROM report_cards WHERE student_id=:sid AND academic_year_id=:y AND academic_period_id IS NOT DISTINCT FROM :p""",
         **args,
     ).scalar()
     card = run(
         ctx,
         """INSERT INTO report_cards(establishment_id,student_id,class_id,academic_year_id,academic_period_id,grading_scheme_id,
-        general_average,version,generated_at,pdf_data) VALUES(:e,:sid,:c,:y,:p,:scheme,:total,:v,now(),:pdf) RETURNING id""",
+        general_average,version,generated_at,pdf_data,class_rank,ranked_count,decision,source_cards) VALUES(:e,:sid,:c,:y,:p,:scheme,:total,:v,now(),:pdf,:rank,:count,:decision,:sources) RETURNING id""",
         **args,
         scheme=meta.scheme,
         total=total,
         v=version,
-        pdf=render(meta, lines, total, version),
+        pdf=render(meta, lines, total, version, rank, count, decision),
+        rank=rank,
+        count=count,
+        decision=decision,
+        sources=sources,
     ).scalar_one()
     for line in lines:
         run(
@@ -243,3 +329,5 @@ def issue(ctx, sheet, sid):
         id=card,
     )
     audit(ctx, "report_published", card, {"version": version})
+
+    return card

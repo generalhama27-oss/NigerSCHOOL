@@ -120,7 +120,7 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Guide de prise en main](web/README.md#cours-et-présences) · [Tests sur les deux établissements](backend/tests/test_teaching.py) · [Droits, justificatifs et alertes](backend/tests/test_y_followup.py) · [Bascule et archives](backend/tests/test_z_completion.py)
 
-## Phase 5 — Notes et bulletins en cours
+## Phase 5 — Notes et bulletins livrés sur les deux écoles fictives
 
 - [x] Saisir en classe une évaluation numérique ou une compétence de maternelle avec observations.
 - [x] Contrôler l’affectation de l’enseignant, les inscriptions, les périodes et les barèmes.
@@ -128,9 +128,14 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 - [x] Soumettre, renvoyer pour modification, valider et publier avec trois comptes distincts.
 - [x] Générer des bulletins périodiques PDF figés et permettre aux responsables légaux de les télécharger.
 - [x] Tester le circuit de correction motivée et conserver les versions précédentes.
-- [ ] Définir le périmètre individuel des responsables de cycle dans les établissements à plusieurs cycles.
+- [x] Distinguer les absences et dispenses et classer les élèves avec gestion des ex æquo.
+- [x] Publier collectivement les résultats validés et générer les bilans annuels PDF avec décision de passage.
+- [x] Définir le périmètre individuel des responsables de cycle dans les établissements à plusieurs cycles.
+
+### Adaptation à l’école pilote
+
 - [ ] Valider les règles de calcul, absences, dispenses, arrondis, classement et passage avec l’école pilote.
-- [ ] Adapter le modèle de bulletin après examen de modèles réels anonymisés. Ajouter le bilan annuel et la publication groupée de fin de période.
+- [ ] Adapter le modèle de bulletin après examen de modèles réels anonymisés.
 
 [Guide des résultats](web/README.md#notes-et-bulletins) · [Tests sur les deux barèmes et la maternelle](backend/tests/test_x_results.py)
 

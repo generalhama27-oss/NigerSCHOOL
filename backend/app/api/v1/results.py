@@ -9,7 +9,7 @@ from pydantic import Field
 from sqlalchemy.exc import IntegrityError
 
 from .school import Form, Ctx, get, run, audit, require_roles
-from .bulletin import issue
+from .bulletin import issue_class
 
 router = APIRouter(tags=["results"])
 Staff = Annotated[Ctx, Depends(require_roles("teacher", "cycle_manager", "direction"))]
@@ -20,6 +20,7 @@ Weight = Annotated[Decimal, Field(gt=0, max_digits=6, decimal_places=2)]
 
 
 class Mark(Form):
+    exception: Literal["absent", "exempt"] | None = None
     student: UUID
     score: Decimal | None = Field(None, ge=0, max_digits=6, decimal_places=2)
     level: Literal["acquired", "in_progress", "not_acquired"] | None = None
@@ -52,9 +53,7 @@ def check(ok, code="invalid_result", status=422):
 
 
 def params(ctx):
-    return dict(
-        uid=ctx.user.id, manager=bool(ctx.roles & {"cycle_manager", "direction"})
-    )
+    return dict(uid=ctx.user.id, manager="direction" in ctx.roles)
 
 
 LESSON = """SELECT a.id,a.class_id,a.academic_year_id,t.user_id,c.name AS class_name,s.name AS subject,
@@ -66,7 +65,7 @@ LESSON = """SELECT a.id,a.class_id,a.academic_year_id,t.user_id,c.name AS class_
     JOIN class_subjects cs ON cs.subject_id=a.subject_id AND cs.class_id=a.class_id
     LEFT JOIN grading_schemes g ON g.cycle_id=cc.cycle_id AND g.is_default AND g.status='active'
     WHERE a.establishment_id=:e AND y.is_current AND a.status='active' AND t.status='active'
-    AND c.status='active' AND s.status='active' AND (:manager OR t.user_id=:uid)"""
+    AND c.status='active' AND s.status='active' AND (:manager OR reviews_cycle(:uid,cc.cycle_id) OR t.user_id=:uid)"""
 PERIOD = """SELECT p.id,p.name,p.start_date,p.end_date,p.is_locked FROM academic_periods p
     WHERE p.academic_year_id=:y AND (p.cycle_id=:k OR (p.cycle_id IS NULL AND NOT EXISTS
     (SELECT 1 FROM academic_periods q WHERE q.academic_year_id=:y AND q.cycle_id=:k)))"""
@@ -90,9 +89,9 @@ def entries(ctx, row):
     if row.proposal:
         return row.proposal
     if row.skill:
-        sql = "SELECT student_id student,level,observation note FROM competency_assessments WHERE sheet_id=:id"
+        sql = "SELECT student_id student,level,exception,observation note FROM competency_assessments WHERE sheet_id=:id"
     else:
-        sql = "SELECT student_id student,score,comment note FROM grades WHERE evaluation_id=:id"
+        sql = "SELECT student_id student,score,exception,comment note FROM grades WHERE evaluation_id=:id"
     return run(ctx, sql, id=row.evaluation or row.id).mappings().all()
 
 
@@ -163,7 +162,9 @@ def save_marks(ctx, row, a, data):
             c=a.class_id,
             s=m.student,
         )
-        if row.skill:
+        if m.exception:
+            check(m.score is None and m.level is None)
+        elif row.skill:
             check(m.level and m.score is None)
         else:
             check(
@@ -185,13 +186,14 @@ def save_marks(ctx, row, a, data):
             if row.skill:
                 run(
                     ctx,
-                    """INSERT INTO competency_assessments(establishment_id,student_id,competency_id,academic_period_id,class_id,level,observation,entered_by,sheet_id)
-                  VALUES(:e,:s,:skill,:p,:c,:level,:note,:u,:b)""",
+                    """INSERT INTO competency_assessments(establishment_id,student_id,competency_id,academic_period_id,class_id,level,exception,observation,entered_by,sheet_id)
+                  VALUES(:e,:s,:skill,:p,:c,:level,:ex,:note,:u,:b)""",
                     s=m.student,
                     skill=row.skill,
                     p=row.period,
                     c=a.class_id,
                     level=m.level,
+                    ex=m.exception,
                     note=m.note,
                     u=ctx.user.id,
                     b=row.id,
@@ -199,11 +201,12 @@ def save_marks(ctx, row, a, data):
             else:
                 run(
                     ctx,
-                    """INSERT INTO grades(establishment_id,student_id,evaluation_id,score,comment,entered_by)
-                  VALUES(:e,:s,:id,:score,:note,:u)""",
+                    """INSERT INTO grades(establishment_id,student_id,evaluation_id,score,exception,comment,entered_by)
+                  VALUES(:e,:s,:id,:score,:ex,:note,:u)""",
                     s=m.student,
                     id=row.evaluation,
                     score=m.score,
+                    ex=m.exception,
                     note=m.note,
                     u=ctx.user.id,
                 )
@@ -293,6 +296,10 @@ def edit(sid: UUID, data: Batch, ctx: Teacher):
 
 @router.post("/results/{sid}/step")
 def transition(sid: UUID, data: Step, ctx: Staff):
+    return advance(sid, data, ctx, True)
+
+
+def advance(sid, data, ctx, generate):
     row, a = lock(ctx, sid)
     role, before, after = {
         "submit": ("teacher", "draft", "submitted"),
@@ -302,6 +309,12 @@ def transition(sid: UUID, data: Step, ctx: Staff):
     }[data.action]
     uid = ctx.user.id
     check(role in ctx.roles, "forbidden", 403)
+    if role == "cycle_manager":
+        check(
+            run(ctx, "SELECT reviews_cycle(:u,:c)", u=uid, c=a.cycle_id).scalar(),
+            "forbidden",
+            403,
+        )
     check(row.stage == before, "result_state", 409)
     check(
         (uid == row.author == a.user_id)
@@ -340,8 +353,9 @@ def transition(sid: UUID, data: Step, ctx: Staff):
             if row.skill:
                 run(
                     ctx,
-                    "UPDATE competency_assessments SET level=:l,observation=:n WHERE sheet_id=:id AND student_id=:s",
+                    "UPDATE competency_assessments SET level=:l,exception=:ex,observation=:n WHERE sheet_id=:id AND student_id=:s",
                     l=m.level,
+                    ex=m.exception,
                     n=m.note,
                     id=row.id,
                     s=m.student,
@@ -349,8 +363,9 @@ def transition(sid: UUID, data: Step, ctx: Staff):
             else:
                 run(
                     ctx,
-                    "UPDATE grades SET score=:v,comment=:n,validated_by=:u,validated_at=now(),updated_at=now() WHERE evaluation_id=:id AND student_id=:s",
+                    "UPDATE grades SET score=:v,exception=:ex,comment=:n,validated_by=:u,validated_at=now(),updated_at=now() WHERE evaluation_id=:id AND student_id=:s",
                     v=m.score,
+                    ex=m.exception,
                     n=m.note,
                     u=row.reviewer,
                     id=row.evaluation,
@@ -369,8 +384,10 @@ def transition(sid: UUID, data: Step, ctx: Staff):
                 "UPDATE evaluations SET status='published' WHERE id=:id",
                 id=row.evaluation,
             )
-        for m in sorted(marks, key=lambda m: str(m["student"])):
-            issue(ctx, dict_to_sheet(row, a), UUID(str(m["student"])))
+        if generate:
+            issue_class(
+                ctx, dict_to_sheet(row, a), {UUID(str(m["student"])) for m in marks}
+            )
     run(
         ctx,
         """UPDATE result_sheets SET stage=:stage,reviewer=:review,feedback=:feedback,
@@ -407,8 +424,9 @@ def cards(ctx: Reviewer):
     return (
         run(
             ctx,
-            """SELECT id,student_id,academic_period_id,version,class_id,general_average FROM report_cards
-      WHERE establishment_id=:e AND status='published' ORDER BY version DESC""",
+            """SELECT id,student_id,academic_period_id,version,class_id,general_average,class_rank,ranked_count,decision FROM report_cards
+      WHERE establishment_id=:e AND status='published' AND (:manager OR reviews_cycle(:uid,(SELECT cycle_id FROM class_cycle cc WHERE cc.class_id=report_cards.class_id))) ORDER BY version DESC""",
+            **params(ctx),
         )
         .mappings()
         .all()
@@ -432,8 +450,9 @@ def download(rid: UUID, ctx: Reviewer):
     return pdf(
         get(
             ctx,
-            "SELECT pdf_data FROM report_cards WHERE id=:id AND establishment_id=:e AND status='published'",
+            "SELECT pdf_data FROM report_cards WHERE id=:id AND establishment_id=:e AND status='published' AND (:manager OR reviews_cycle(:uid,(SELECT cycle_id FROM class_cycle cc WHERE cc.class_id=report_cards.class_id)))",
             id=rid,
+            **params(ctx),
         ).pdf_data
     )
 

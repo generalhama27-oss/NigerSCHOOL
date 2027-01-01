@@ -73,7 +73,8 @@ def dashboard(ctx: Ctx = Depends(ctx_ready)):
               AND c.academic_year_id IN (SELECT id FROM academic_years WHERE is_current)
             LEFT JOIN enrollments e ON e.class_id=c.id AND e.status='active'
             WHERE y.establishment_id=:e AND y.status='active'
-            GROUP BY y.id ORDER BY y.display_order""").mappings().all()
+            AND (:all_cycles OR reviews_cycle(:uid,y.id))
+            GROUP BY y.id ORDER BY y.display_order""",all_cycles="cycle_manager" not in ctx.roles or "direction" in ctx.roles,uid=ctx.user.id).mappings().all()
         result["teachers"] = run(ctx, "SELECT count(*) FROM teachers WHERE establishment_id=:e AND status='active'").scalar()
     return result
 

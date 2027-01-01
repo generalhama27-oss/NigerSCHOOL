@@ -77,7 +77,7 @@ def get(ctx, sql, **params):
 
 
 def restricted(ctx):
-    return not ctx.roles.intersection(Readers)
+    return not ctx.roles.intersection(Readers - {"cycle_manager"})
 
 
 @router.get("/students")
@@ -86,7 +86,7 @@ def students(ctx: Read):
         e.status,c.name AS class_name,y.label AS year,c.id AS class_id
         FROM students s JOIN enrollments e ON e.student_id=s.id
         JOIN school_classes c ON c.id=e.class_id JOIN academic_years y ON y.id=e.academic_year_id
-        WHERE s.establishment_id=:e AND (e.status IN ('active','completed','pending') OR (e.status='transferred' AND e.destination IS NOT NULL AND NOT :restricted)) AND (NOT :restricted OR teacher_teaches_class(:uid,c.id))
+        WHERE s.establishment_id=:e AND (e.status IN ('active','completed','pending') OR (e.status='transferred' AND e.destination IS NOT NULL AND NOT :restricted)) AND (NOT :restricted OR teacher_teaches_class(:uid,c.id) OR reviews_cycle(:uid,(SELECT cycle_id FROM levels WHERE id=c.level_id)))
         ORDER BY y.start_date DESC,s.last_name,s.first_name,s.matricule""",
         restricted=restricted(ctx), uid=ctx.user.id).mappings().all()
 
@@ -97,7 +97,7 @@ def classes(ctx: Read):
         count(e.id) AS occupied FROM school_classes c JOIN academic_years y ON c.academic_year_id=y.id
         LEFT JOIN enrollments e ON e.class_id=c.id AND e.status IN ('active','pending')
         WHERE c.establishment_id=:e AND c.status='active' AND y.status IN ('active','archived')
-        AND (NOT :restricted OR teacher_teaches_class(:uid,c.id))
+        AND (NOT :restricted OR teacher_teaches_class(:uid,c.id) OR reviews_cycle(:uid,(SELECT cycle_id FROM levels WHERE id=c.level_id)))
         GROUP BY c.id,y.id ORDER BY y.start_date DESC,c.name""",
         restricted=restricted(ctx), uid=ctx.user.id).mappings().all()
 
@@ -124,7 +124,7 @@ def detail(sid: UUID, ctx: Read):
     history = run(ctx, """SELECT e.id AS enrollment_id,e.class_id,y.label AS year,c.name AS class_name,e.status,e.enrollment_date
         FROM enrollments e JOIN school_classes c ON c.id=e.class_id
         JOIN academic_years y ON y.id=e.academic_year_id WHERE e.student_id=:sid
-        AND (NOT :restricted OR teacher_teaches_class(:uid,c.id)) ORDER BY y.start_date DESC,(e.status='active') DESC,e.enrollment_date DESC""",
+        AND (NOT :restricted OR teacher_teaches_class(:uid,c.id) OR reviews_cycle(:uid,(SELECT cycle_id FROM levels WHERE id=c.level_id))) ORDER BY y.start_date DESC,(e.status='active') DESC,e.enrollment_date DESC""",
         sid=sid, restricted=restricted(ctx), uid=ctx.user.id).mappings().all()
     if not history:
         raise HTTPException(404, "not_found")

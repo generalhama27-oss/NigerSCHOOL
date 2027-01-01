@@ -35,6 +35,9 @@ def school_accounts(db, school, prefix, credentials):
     for role, title in STAFF.items():
         db.execute("""INSERT INTO staff(establishment_id,user_id,employee_number,job_title)
                       VALUES (%s,%s,%s,%s)""", (school, create(role), role, title))
+    db.execute("""INSERT INTO cycle_reviewers SELECT c.establishment_id,u.id,c.id FROM cycles c
+        JOIN users u ON u.establishment_id=c.establishment_id WHERE c.establishment_id=%s AND u.username=%s""",
+        (school,prefix+".cycle_manager"))
     teacher = db.execute("""UPDATE teachers SET user_id=%s WHERE establishment_id=%s
                             AND employee_number='ENS-1' AND user_id IS NULL RETURNING id""",
                          (create("teacher"), school)).fetchone()

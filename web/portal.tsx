@@ -187,6 +187,16 @@ function Portal() {
     const data = await r.json();
     if (!r.ok) {
       const extra: Record<string, string> = {
+        validation_required: t(
+          "Toutes les fiches en attente doivent être validées avant publication.",
+          "Validate all pending sheets first.",
+          "Tabbatar da sakamako tukuna.",
+        ),
+        annual_incomplete: t(
+          "Bilan incomplet ou modifié. Rechargez le classement.",
+          "Incomplete or changed report. Refresh rankings.",
+          "Sake buɗe sakamakon.",
+        ),
         coefficient_used: t(
           "Cette matière a déjà des évaluations. Son coefficient est protégé.",
           "Subject weight is locked after the first assessment.",

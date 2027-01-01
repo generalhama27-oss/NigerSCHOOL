@@ -1,3 +1,4 @@
+import { Annual, Permissions } from "./annual";
 import { useEffect, useState, type FormEvent } from "react";
 type RequestFn = (
   path: string,
@@ -19,7 +20,13 @@ type Lesson = {
   scale: number;
   coefficient: number;
 };
-type Mark = { student: string; score?: number; level?: string; note?: string };
+type Mark = {
+  exception?: string;
+  student: string;
+  score?: number;
+  level?: string;
+  note?: string;
+};
 type Sheet = {
   id: string;
   period: string;
@@ -50,6 +57,7 @@ type Card = {
   academic_period_id: string;
   id: string;
   version: number;
+  class_rank: number | null;
   general_average: number | null;
   class_id: string;
 };
@@ -91,6 +99,8 @@ export function Results({ roles, request, t }: Props) {
     published: t("Publié", "Published", "An wallafa"),
   };
   const levels: Record<string, string> = {
+    absent: t("Absent", "Absent", "Bai zo ba"),
+    exempt: t("Dispensé", "Exempt", "An keɓe"),
     acquired: t("Acquis", "Acquired", "Ya iya"),
     in_progress: t("En cours", "In progress", "Yana koya"),
     not_acquired: t("Non acquis", "Not acquired", "Bai iya ba"),
@@ -142,11 +152,17 @@ export function Results({ roles, request, t }: Props) {
     const data = new FormData(e.currentTarget);
     const marks = board!.students.flatMap((s) => {
       const value = data.get(s.id);
-      if (!value) return [];
+      const exception = skill ? value : data.get("exception" + s.id);
+      const skip = exception === "absent" || exception === "exempt";
+      if (!value && !skip) return [];
       return [
         {
           student: s.id,
-          ...(skill ? { level: value } : { score: value }),
+          ...(skip
+            ? { exception }
+            : skill
+              ? { level: value }
+              : { score: value }),
           note: data.get("note" + s.id) || null,
         },
       ];
@@ -213,6 +229,11 @@ export function Results({ roles, request, t }: Props) {
     <div className="desk teaching">
       {error && <p role="alert">{error}</p>}
       {msg && <p role="status">{msg}</p>}
+      {head && (
+        <fieldset disabled={busy}>
+          <Permissions request={request} task={task} t={t} say={say} />
+        </fieldset>
+      )}
       {!busy && !lessons.length && !error && (
         <section>
           {t(
@@ -258,6 +279,20 @@ export function Results({ roles, request, t }: Props) {
               </select>
             </label>
           </section>
+          {(head || reviewer) && !editing && (
+            <Annual
+              key={lid + pid + cards.map((c) => c.id).join()}
+              request={request}
+              task={task}
+              t={t}
+              say={say}
+              head={head}
+              cid={lesson.class_id}
+              pid={pid}
+              refresh={() => load(lid, true)}
+              download={(id, v) => downloadCard(request, "report-cards", id, v)}
+            />
+          )}
           <section>
             <div className="line">
               <h2>
@@ -416,7 +451,7 @@ export function Results({ roles, request, t }: Props) {
                             <select
                               name={s.id}
                               aria-label={s.matricule}
-                              defaultValue={m?.level || ""}
+                              defaultValue={m?.exception || m?.level || ""}
                             >
                               <option value="">—</option>
                               {Object.entries(levels).map(([k, v]) => (
@@ -426,15 +461,40 @@ export function Results({ roles, request, t }: Props) {
                               ))}
                             </select>
                           ) : (
-                            <input
-                              aria-label={s.matricule}
-                              type="number"
-                              min="0"
-                              max={sheet?.maximum || 9999.99}
-                              step=".01"
-                              name={s.id}
-                              defaultValue={m?.score ?? ""}
-                            />
+                            <>
+                              <select
+                                aria-label={
+                                  t("Situation", "Status", "Matsayi") +
+                                  " " +
+                                  s.matricule
+                                }
+                                name={"exception" + s.id}
+                                defaultValue={m?.exception || ""}
+                                onChange={(e) => {
+                                  const input =
+                                    e.currentTarget.form?.elements.namedItem(
+                                      s.id,
+                                    ) as HTMLInputElement;
+                                  input.disabled = !!e.target.value;
+                                }}
+                              >
+                                <option value="">
+                                  {t("Noté", "Graded", "Maki")}
+                                </option>
+                                <option value="absent">{levels.absent}</option>
+                                <option value="exempt">{levels.exempt}</option>
+                              </select>
+                              <input
+                                disabled={!!m?.exception}
+                                aria-label={s.matricule}
+                                type="number"
+                                min="0"
+                                max={sheet?.maximum || 9999.99}
+                                step=".01"
+                                name={s.id}
+                                defaultValue={m?.score ?? ""}
+                              />
+                            </>
                           )}
                           <input
                             name={"note" + s.id}
@@ -445,7 +505,13 @@ export function Results({ roles, request, t }: Props) {
                         </>
                       ) : (
                         <>
-                          <b>{skill ? levels[m?.level || ""] : m?.score}</b>
+                          <b>
+                            {m?.exception
+                              ? levels[m.exception]
+                              : skill
+                                ? levels[m?.level || ""]
+                                : m?.score}
+                          </b>
                           <span>{m?.note}</span>
                         </>
                       )}
@@ -515,7 +581,12 @@ export function Results({ roles, request, t }: Props) {
                   </strong>
                   {r.general_average !== null && (
                     <b>
-                      {r.general_average} / {lesson.scale}
+                      {r.general_average} / {lesson.scale}{" "}
+                      {r.class_rank &&
+                        " · " +
+                          t("Rang", "Rank", "Matsayi") +
+                          " " +
+                          r.class_rank}
                     </b>
                   )}
                   <button
