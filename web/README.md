@@ -114,3 +114,15 @@ Avec 8/10 de coefficient 1 et 12/20 de coefficient 3, la moyenne de mathématiqu
 2. Après validation pédagogique, la direction peut publier les fiches de la classe pour la période en une fois. Une fiche en attente bloque le lot entier.
 3. Avant la clôture de l’année, vérifier les dernières versions publiées de chaque période. Toutes les périodes sont nécessaires pour éditer le bilan annuel. La moyenne annuelle donne le même poids à chaque moyenne périodique arrondie. Une période sans moyenne chiffrée exclut l’élève du classement annuel. Les ex æquo partagent leur rang (1, 1, 3). En maternelle, le bilan reprend les compétences sans classement.
 4. La direction saisit la décision du conseil pour chaque élève puis publie les bilans. Le passage ne déclenche aucune réinscription. Après une correction, contrôler et republier les bilans signalés comme modifiés. Les PDF précédents sont conservés.
+
+## Caisse et factures
+
+La direction active **Finance** dans la configuration de chaque école. La direction et la comptabilité disposent alors de **Caisse et factures**. Utiliser HTTPS ou localhost. Les tables et contrôles PostgreSQL existent déjà dans les migrations 0001 à 0013.
+
+1. Sélectionner une inscription active de l’année courante et saisir le libellé des frais ainsi qu’un montant entier positif en XOF. Confirmer l’émission.
+2. Retrouver la facture par matricule, nom ou numéro. Saisir la somme reçue en espèces. Chaque versement produit un reçu numéroté imprimable. Le solde global inclut les années antérieures.
+3. En cas d’erreur, la direction retrouve le reçu, saisit le motif et confirme la contre-passation. La ligne reste visible et le solde est recalculé. Cette opération comptable ne transfère aucun fonds.
+
+Exemple de contrôle sur les deux écoles fictives : une facture de 25 000 XOF suivie de 10 000 XOF laisse 15 000 XOF à payer. Un versement de 15 001 XOF est refusé. Après règlement du solde, contre-passer le premier versement rétablit une créance de 10 000 XOF.
+
+En cas de coupure après confirmation, vérifier le journal avant une nouvelle saisie. Chaque nouvelle saisie peut créer une opération distincte. Ce premier lot couvre les frais individuels et les espèces.

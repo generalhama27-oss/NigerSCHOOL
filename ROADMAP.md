@@ -139,11 +139,22 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Guide des résultats](web/README.md#notes-et-bulletins) · [Tests sur les deux barèmes et la maternelle](backend/tests/test_x_results.py)
 
+## Phase 6 — Caisse et facturation en cours
+
+- [x] Activer le module Finance par établissement et limiter la caisse à la direction et à la comptabilité.
+- [x] Émettre une facture individuelle en XOF pour un élève inscrit.
+- [x] Encaisser en espèces, imprimer un reçu et recalculer le solde après chaque versement.
+- [x] Refuser un trop-perçu et un double envoi avec le même identifiant.
+- [x] Réserver la contre-passation motivée à la direction et conserver sa trace.
+- [ ] Configurer les grilles tarifaires par niveau et les échéances, puis facturer par classe.
+- [ ] Ajouter les factures et reçus PDF, la consultation familiale et le rapprochement de caisse.
+
+[Guide de caisse](web/README.md#caisse-et-factures) · [Tests](backend/tests/test_finance.py)
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 6 | Frais, factures et reçus en XOF | Tester paiements partiels, refus du trop-perçu et contre-passations motivées. |
 | 7 | Devoirs, annonces, messagerie et documents | Publier les devoirs, suivre leur réalisation et contrôler les destinataires. |
 | 8 | Android pour les parents et consultation hors ligne | Dater les données en cache et protéger les données au changement de compte. |
 | 9 | Recette complète sur les deux écoles | Vérifier les scénarios v2.1, la charge, la coupure Internet et la restauration sur machine vierge. |

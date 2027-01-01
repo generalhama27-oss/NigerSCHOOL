@@ -1,3 +1,4 @@
+import { Finance } from "./finance";
 import { Results } from "./results";
 import { Teaching } from "./teaching";
 import { FamilyView } from "./family";
@@ -7,6 +8,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
+  Wallet,
   LayoutDashboard,
   Users,
   ShieldCheck,
@@ -138,6 +140,11 @@ function Portal() {
       icon: GraduationCap,
     },
     {
+      id: "finance",
+      title: t("Caisse et factures", "Billing", "Kuɗi da takardun biyan kuɗi"),
+      icon: Wallet,
+    },
+    {
       id: "results",
       title: t("Notes et bulletins", "Grades and reports", "Maki da sakamako"),
       icon: BookOpen,
@@ -187,6 +194,16 @@ function Portal() {
     const data = await r.json();
     if (!r.ok) {
       const extra: Record<string, string> = {
+        overpayment: t(
+          "Ce montant dépasse le solde.",
+          "Amount exceeds balance.",
+          "Adadin ya wuce ragowar kuɗi.",
+        ),
+        duplicate: t(
+          "Opération déjà enregistrée.",
+          "Already recorded.",
+          "An riga an adana.",
+        ),
         validation_required: t(
           "Toutes les fiches en attente doivent être validées avant publication.",
           "Validate all pending sheets first.",
@@ -773,6 +790,14 @@ function Portal() {
                 </section>
               </div>
             </>
+          )}
+          {page === "finance" && (
+            <Finance
+              request={request}
+              t={t}
+              roles={profile.roles}
+              school={profile.school}
+            />
           )}
           {page === "results" && (
             <Results request={request} t={t} roles={profile.roles} />

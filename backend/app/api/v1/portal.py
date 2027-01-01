@@ -60,6 +60,8 @@ def dashboard(ctx: Ctx = Depends(ctx_ready)):
     if ctx.roles & {"direction","cycle_manager","teacher"}:
         allowed.add("results")
     prefs = settings(ctx)
+    if ctx.roles & {"direction", "accountant"} and "finance" in prefs.get("modules", []):
+        allowed.add("finance")
     school = run(ctx, """SELECT name,code,city,(SELECT label FROM academic_years
         WHERE establishment_id=:e AND is_current) AS year FROM establishments WHERE id=:e""").mappings().one()
     result = dict(school=school, username=ctx.user.username, id=ctx.user.id, roles=sorted(ctx.roles),
