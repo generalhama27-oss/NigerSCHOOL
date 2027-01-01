@@ -143,10 +143,28 @@ Choisir la journée en heure de Niamey. Le net attendu est la somme des espèces
 
 ## Devoirs et échanges
 
-Sauvegarder PostgreSQL et appliquer la migration 0015 avec `alembic upgrade head`. Dans la configuration de chaque école, activer les modules souhaités. Recharger le portail après modification des droits.
+Sauvegarder PostgreSQL et appliquer les migrations jusqu’à 0016 avec `alembic upgrade head`. Dans la configuration de chaque école, activer les modules souhaités. Recharger le portail après modification des droits.
 
 - **Devoirs** — Dans **Cours et présences**, la direction affecte un enseignant à une matière et une classe. Avec le compte enseignant, ouvrir **Devoirs et échanges**, choisir la classe, la matière et une échéance entre aujourd’hui et la fin de l’année scolaire (heure de Niamey). Le responsable légal déclare le travail fait dans **Mes enfants**. L’enseignant peut consulter le détail par élève. Cette déclaration ne constitue pas une correction.
 - **Messagerie** — La direction ou un enseignant publie une annonce destinée à sa classe ou choisit un élève et un responsable légal disposant d’un compte pour démarrer un fil privé. Seuls l’auteur et ce responsable peuvent y répondre. Les échanges restent dans le portail. Utiliser **Actualiser** pour relever les réponses.
 - **Documents** — Publier un document pour la classe ou joindre un fichier à une publication. Un seul PDF non chiffré de 100 pages maximum, JPEG ou PNG par envoi, limité à 4 Mio en entrée. Désactiver Documents masque aussi les publications comportant un fichier jusqu’à réactivation.
 
 La liste des élèves est fixée lors de l’envoi. Les nouveaux inscrits ne reçoivent pas les anciens messages. Les accès des familles exigent une inscription encore active dans cette classe pendant l’année courante et un lien légal valide. Les enseignants ne retrouvent que leurs propres publications dans les classes qu’ils enseignent encore. Les annonces et documents de classe atteignent toutes les familles concernées. Choisir un message privé pour une pièce individuelle.
+
+### Calendrier et annonces ciblées
+
+Choisir **Contrôle** pour annoncer une évaluation à la classe enseignée. La date doit appartenir à l’année courante et ne pas être passée à Niamey. Dans **Calendrier des devoirs et contrôles**, les devoirs sont classés par échéance et les contrôles par date. La saisie des notes reste dans **Notes et bulletins**. Les filtres se combinent par classe, matière, période scolaire, type et jour. **Tout afficher** les réinitialise.
+
+Pour publier une annonce, la direction choisit une classe de référence puis la classe seule, son cycle ou tout l’établissement. La diffusion produit une publication par classe active non vide. Les pièces jointes restent réservées aux envois par classe ou privés. Les enseignants restent limités aux classes qui leur sont affectées.
+
+### Notifications et accusés
+
+**Notifications** affiche les nouvelles publications et réponses à consulter. Les compteurs se mettent à jour à l’ouverture, au retour sur l’onglet, environ chaque minute si la page reste visible ou avec **Actualiser**. Ce sont des notifications internes au portail. Aucun SMS, courriel ou envoi push ne part de cette version.
+
+**Accuser réception** enregistre la lecture du compte connecté pour cet enfant. L’auteur voit combien d’élèves ont au moins une confirmation familiale et la dernière date de lecture par élève. Une nouvelle réponse de l’autre partie fait réapparaître le fil dans les notifications. Déclarer un devoir réalisé est une action distincte.
+
+### Demandes de documents
+
+Dans **Mes enfants**, ouvrir **Demandes de documents** sous le nom de l’enfant et préciser le document souhaité. La direction et le secrétariat de l’établissement peuvent prendre la demande en charge, refuser avec un motif ou remettre un PDF, JPEG ou PNG de 4 Mio maximum. Vérifier le matricule et le compte demandeur avant de confirmer. Une décision finale verrouille la demande.
+
+Seul le compte familial demandeur peut télécharger la réponse, sous réserve d’un lien légal toujours actif et du module Documents activé. Un changement de statut déclenche un indicateur à consulter. Le parent peut marquer la réponse comme lue ou télécharger le document, ce qui enregistre la lecture.

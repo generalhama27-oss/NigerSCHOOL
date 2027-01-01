@@ -62,6 +62,8 @@ def dashboard(ctx: Ctx = Depends(ctx_ready)):
     prefs = settings(ctx)
     if ctx.roles & {"direction","teacher"} and set(prefs.get("modules", [])) & {"assignments","messages","documents"}:
         allowed.add("communications")
+    if ctx.roles & {"direction", "secretariat"} and "documents" in prefs.get("modules", []):
+        allowed.add("papers")
     if ctx.roles & {"direction", "accountant"} and "finance" in prefs.get("modules", []):
         allowed.add("finance")
     school = run(ctx, """SELECT name,code,city,(SELECT label FROM academic_years

@@ -1,3 +1,4 @@
+import { Papers } from "./papers";
 import { Communications } from "./communications";
 import { Finance } from "./finance";
 import { Results } from "./results";
@@ -11,6 +12,7 @@ import {
   BookOpen,
   Wallet,
   Mail,
+  FileText,
   LayoutDashboard,
   Users,
   ShieldCheck,
@@ -140,6 +142,11 @@ function Portal() {
         "Darussa da halarta",
       ),
       icon: GraduationCap,
+    },
+    {
+      id: "papers",
+      title: t("Demandes de documents", "Document requests", "Buƙatun takardu"),
+      icon: FileText,
     },
     {
       id: "communications",
@@ -822,6 +829,7 @@ function Portal() {
               </div>
             </>
           )}
+          {page === "papers" && <Papers request={request} t={t} />}
           {page === "communications" && (
             <Communications request={request} t={t} />
           )}

@@ -1,0 +1,45 @@
+.comms section,
+.comms article {
+  padding: 16px;
+  margin: 12px 0;
+  border: 1px solid #cbdad9;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.comms label,
+.comms textarea,
+.comms select,
+.comms input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 6px 0 12px;
+}
+.comms textarea {
+  font: inherit;
+  padding: 10px;
+  border-radius: 8px;
+  min-height: 70px;
+}
+.comms p {
+  white-space: pre-line;
+}
+.comms button {
+  margin: 4px;
+  max-width: 100%;
+  white-space: normal;
+}
+.comms summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.comms button[aria-pressed="true"] {
+  outline: 2px solid #0e8978;
+  outline-offset: 2px;
+}
+.comms details {
+  min-width: 0;
+}
+.comms article form {
+  display: block;
+}

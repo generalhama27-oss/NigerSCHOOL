@@ -15,7 +15,7 @@ Les migrations 0012 et 0013 couvrent le module de [notes et bulletins](web/READM
 
 La migration 0014 complète la [caisse et la facturation](web/README.md#caisse-et-factures). Le module Finance doit être activé séparément dans chaque établissement.
 
-La migration 0015 ajoute [Devoirs et échanges](web/README.md#devoirs-et-échanges). Activer les modules Devoirs, Messagerie et Documents dans la configuration de chaque établissement.
+Les migrations 0015 et 0016 ajoutent [Devoirs et échanges](web/README.md#devoirs-et-échanges). Activer les modules Devoirs, Messagerie et Documents dans la configuration de chaque établissement.
 
 ## Structure
 - backend/app : API (api/v1, core, db, deps.py, cli.py) ; backend/migrations : Alembic ; backend/tests : tests sur vraie base

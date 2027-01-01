@@ -23,7 +23,8 @@ def today():
 
 
 class Post(Form):
-    kind: Literal["homework", "notice", "document", "message"]
+    kind: Literal["homework", "test", "notice", "document", "message"]
+    audience: Literal["class", "cycle", "school"] = "class"
     group: UUID
     lesson: UUID | None = None
     child: UUID | None = None
@@ -48,7 +49,7 @@ def modules(ctx):
     )
 
 
-GROUPS = """SELECT c.id,c.name,y.end_date FROM school_classes c JOIN academic_years y
+GROUPS = """SELECT c.id,c.name,y.end_date,y.start_date,l.cycle_id,cy.name AS cycle FROM school_classes c JOIN levels l ON l.id=c.level_id JOIN cycles cy ON cy.id=l.cycle_id JOIN academic_years y
  ON y.id=c.academic_year_id WHERE y.is_current AND c.establishment_id=:e AND c.status='active'
  AND (:admin OR teacher_teaches_class(:u,c.id))"""
 CONTACTS = """SELECT en.class_id, s.id child,p.id guardian,
@@ -91,6 +92,7 @@ def board(ctx: Staff):
         else []
     )
     return dict(
+        director="direction" in ctx.roles,
         groups=groups,
         contacts=contacts,
         lessons=lessons,
@@ -103,13 +105,38 @@ def board(ctx: Staff):
 
 @router.post("/communications")
 def publish(data: Post, ctx: Staff):
-    module = {"homework": "assignments", "document": "documents"}.get(
-        data.kind, "messages"
-    )
+    module = {
+        "homework": "assignments",
+        "test": "assignments",
+        "document": "documents",
+    }.get(data.kind, "messages")
     module_status(module, ctx)
     group = get(
         ctx, GROUPS + " AND c.id=:g FOR SHARE OF c,y", g=data.group, **scope(ctx)
     )
+    if data.audience != "class":
+        if "direction" not in ctx.roles or data.kind != "notice" or data.file:
+            raise HTTPException(403, "forbidden")
+        groups = (
+            run(
+                ctx,
+                GROUPS + """ AND (:school OR l.cycle_id=:cycle)
+            AND EXISTS(SELECT 1 FROM enrollments en WHERE en.class_id=c.id AND en.status='active')
+            ORDER BY c.id FOR SHARE OF c,y""",
+                **scope(ctx),
+                school=data.audience == "school",
+                cycle=group.cycle_id
+            )
+            .mappings()
+            .all()
+        )
+        if not groups:
+            raise HTTPException(409, "empty_class")
+        batches = [
+            publish(data.model_copy(update={"group": g.id, "audience": "class"}), ctx)
+            for g in groups
+        ]
+        return dict(classes=len(batches), students=sum(b["students"] for b in batches))
     if data.kind == "document" and not data.file:
         raise HTTPException(422, "invalid_file")
     if data.file:
@@ -119,8 +146,11 @@ def publish(data: Post, ctx: Staff):
         raise HTTPException(422, "invalid_target")
     item = uuid4()
     args = dict(i=item, u=ctx.user.id, title=data.title, body=data.body)
-    if data.kind == "homework":
-        if not data.due or not today() <= data.due <= group.end_date:
+    if data.kind in ("homework", "test"):
+        if (
+            not data.due
+            or not max(today(), group.start_date) <= data.due <= group.end_date
+        ):
             raise HTTPException(422, "invalid_due")
         get(
             ctx,
@@ -133,10 +163,11 @@ def publish(data: Post, ctx: Staff):
         )
         run(
             ctx,
-            """INSERT INTO assignments(id,establishment_id,teaching_assignment_id,title,instructions,published_at,due_at)
-            VALUES(:i,:e,:l,:title,:body,now(),:due)""",
+            """INSERT INTO assignments(id,establishment_id,teaching_assignment_id,title,instructions,published_at,due_at,is_test)
+            VALUES(:i,:e,:l,:title,:body,now(),:due,:test)""",
             **args,
             l=data.lesson,
+            test=data.kind == "test",
             due=datetime.combine(data.due, datetime.max.time(), niamey)
         )
     elif data.kind == "message":
@@ -175,7 +206,7 @@ def publish(data: Post, ctx: Staff):
         u=ctx.user.id,
         g=group.id,
         m=module,
-        h=item if data.kind == "homework" else None,
+        h=item if data.kind in ("homework", "test") else None,
         n=item if data.kind in ("notice", "document") else None,
         msg=item if data.kind == "message" else None,
         p=data.guardian,
@@ -266,3 +297,24 @@ def staff_file(item: UUID, ctx: Staff):
             i=item,
         )
     )
+
+
+@router.post("/family/communications/{item}/{child}/read")
+def read_family(item: UUID, child: UUID, ctx: Parent):
+    if not run(ctx, "SELECT family_read(:i,:s)", i=item, s=child).scalar_one():
+        raise HTTPException(404, "not_found")
+    return {"ok": True}
+
+
+@router.post("/communications/{item}/read")
+def read_staff(item: UUID, ctx: Staff):
+    row = get(ctx, OWN + " AND v.id=:i AND v.kind='message'", i=item, **scope(ctx))
+    run(
+        ctx,
+        """INSERT INTO dispatch_reads(dispatch,student,reader,establishment_id)
+        VALUES(:i,:s,:u,:e) ON CONFLICT(dispatch,student,reader) DO UPDATE SET read_at=now()""",
+        i=item,
+        s=row.child_id,
+        u=ctx.user.id,
+    )
+    return {"ok": True}

@@ -1,3 +1,4 @@
+import { Papers } from "./papers";
 import { Communications } from "./communications";
 import { Balance, type FamilyBill } from "./billing";
 import { downloadCard } from "./results";
@@ -120,6 +121,7 @@ export function FamilyView({
                 request={request}
                 t={t}
               />
+              <Papers request={request} t={t} child={c.child_id} />
               <Communications
                 key={school + c.child_id}
                 request={request}

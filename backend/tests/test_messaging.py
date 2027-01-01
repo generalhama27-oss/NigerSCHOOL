@@ -94,6 +94,65 @@ def test_communications(client, demo_accounts, school, other, monkeypatch):
     )
 
     sibling_family = auth(school + ".parent2")
+    exam = api(teacher, board, dict(post, kind="test", lesson=lesson, due=due))["id"]
+    event = next(r for r in api(parent, inbox) if r["id"] == exam)
+    assert (
+        event["kind"] == "test"
+        and event["subject"] == "Lecture"
+        and not event["read_at"]
+    )
+    api(parent, f"{inbox}/{exam}/{child}", {}, 404)
+    read = f"{inbox}/{exam}/{child}/read"
+    api(outsider, read, {}, 404)
+    api(sibling_family, read, {}, 404)
+    api(parent, read, {})
+    assert next(
+        r
+        for r in api(teacher, board)["rows"]
+        if r["id"] == exam and r["child_id"] == child
+    )["family_read"]
+    api(teacher, board + "/" + msg + "/read", {})
+    assert next(r for r in api(parent, inbox) if r["id"] == msg)["staff_read"]
+    api(teacher, board, dict(post, audience="cycle"), 403)
+    cycle = api(head, board, dict(post, audience="cycle", title="Cycle"))
+    whole = api(head, board, dict(post, audience="school", title="École"))
+    assert whole["classes"] == len(api(head, board)["groups"])
+    assert 0 < cycle["classes"] <= whole["classes"]
+    if school == "demo-a":
+        assert cycle["classes"] < whole["classes"]
+    assert any(r["title"] == "École" for r in api(parent, inbox))
+    assert all(
+        r["title"] != "École" or r["school_id"] != event["school_id"]
+        for r in api(outsider, inbox)
+    )
+    office = auth(school + ".secretariat")
+    req = "family/papers"
+    ask = dict(description="Certificat de scolarité")
+    api(outsider, req + "/" + child, ask, 404)
+    rid = api(parent, req + "/" + child, ask)["id"]
+    api(teacher, "papers", status=403)
+    foreign = auth(other + ".direction")
+    foreign_cfg = api(foreign, "configuration")
+    if "documents" not in foreign_cfg["modules"]:
+        foreign_cfg.pop("code")
+        foreign_cfg["modules"].append("documents")
+        api(foreign, "configuration", foreign_cfg, method="PUT")
+    api(foreign, "papers/" + rid, dict(status="processing"), 404)
+    assert any(r["id"] == rid for r in api(office, "papers"))
+    api(office, "papers/" + rid, dict(status="processing"))
+    api(office, "papers/" + rid, dict(status="ready"), 422)
+    api(head, "papers/" + rid, dict(status="ready", file=file))
+    api(office, "papers/" + rid, dict(status="refused", note="test"), 409)
+    for who in (outsider, sibling_family):
+        api(who, req + "/" + rid + "/file", status=404)
+    assert api(parent, req + "/" + rid + "/file").startswith(b"\x89PNG")
+    api(parent, req + "/" + rid + "/read", {})
+    assert next(r for r in api(parent, req)["rows"] if r["id"] == rid)["seen"]
+    second = api(parent, req + "/" + child, ask)["id"]
+    api(office, "papers/" + second, dict(status="refused"), 422)
+    api(
+        office, "papers/" + second, dict(status="refused", note="Justificatif manquant")
+    )
     assert all(x["id"] != msg for x in api(sibling_family, inbox))
     api(sibling_family, f"{inbox}/{msg}/{child}", {"reply": "Interdit"}, 404)
     api(sibling_family, f"{inbox}/{task}/{child}", {}, 404)
@@ -102,6 +161,7 @@ def test_communications(client, demo_accounts, school, other, monkeypatch):
     cfg["modules"].remove("documents")
     api(head, "configuration", cfg, method="PUT")
     api(parent, f"{inbox}/{doc}/file", status=404)
+    api(parent, req + "/" + rid + "/file", status=404)
     api(head, board, dict(post, kind="document", file=file), 403)
     assert all(row["id"] != doc for row in api(parent, inbox))
 

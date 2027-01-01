@@ -1,7 +1,15 @@
+import "./communications.css";
 import { useState, useEffect, type FormEvent } from "react";
 
-type Kind = "homework" | "notice" | "document" | "message";
+type Kind = "test" | "homework" | "notice" | "document" | "message";
 type Row = {
+  subject: string;
+  period: string;
+  read_at: string | null;
+  family_read: string | null;
+  staff_read: string | null;
+  staff_reply: string | null;
+  family_reply: string | null;
   id: string;
   kind: Kind;
   child_id: string;
@@ -20,8 +28,9 @@ type Row = {
   replies: { staff: boolean; sent: string; body: string }[];
 };
 type Board = {
+  director?: boolean;
   modules: string[];
-  groups: { id: string; name: string; end_date: string }[];
+  groups: { cycle: string; id: string; name: string; end_date: string }[];
   lessons: { id: string; class_id: string; name: string }[];
   contacts: {
     class_id: string;
@@ -53,6 +62,7 @@ export function Communications({ request, t, child, school }: Tools) {
     [error, fail] = useState("");
   const path = child ? "family/communications" : "communications";
   const labels = {
+    test: t("Contrôle", "Test", "Gwaji"),
     homework: t("Devoir", "Homework", "Aikin gida"),
     notice: t("Annonce", "Announcement", "Sanarwa"),
     document: t("Document", "Document", "Takarda"),
@@ -63,7 +73,7 @@ export function Communications({ request, t, child, school }: Tools) {
   const contacts = data.contacts.filter((c) => c.class_id === group?.id);
   const enabled = (module: string) => data.modules.includes(module);
   const options = (Object.keys(labels) as Kind[]).filter((k) =>
-    k === "homework"
+    k === "homework" || k === "test"
       ? lessons.length
       : k === "document"
         ? enabled("documents")
@@ -98,6 +108,20 @@ export function Communications({ request, t, child, school }: Tools) {
   useEffect(() => {
     void run(load);
   }, []);
+  useEffect(() => {
+    if (busy) return;
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) void run(load);
+    }, 60000);
+    const onFocus = () => {
+      if (!document.hidden) void run(load);
+    };
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [busy, child, school]);
   function send(e: FormEvent<HTMLFormElement>, item?: Row) {
     e.preventDefault();
     const form = e.currentTarget,
@@ -116,10 +140,12 @@ export function Communications({ request, t, child, school }: Tools) {
           title: fields.get("title"),
           body: fields.get("body"),
         };
-        if (kind === "homework") {
+        if (kind === "homework" || kind === "test") {
           payload.lesson = fields.get("lesson");
           payload.due = fields.get("due");
         }
+        if (kind === "notice")
+          payload.audience = fields.get("audience") || "class";
         if (kind === "message") {
           const c = contacts.find(
             (x) => x.child + x.guardian === fields.get("target"),
@@ -146,7 +172,11 @@ export function Communications({ request, t, child, school }: Tools) {
               (kind === "message"
                 ? form.querySelector<HTMLSelectElement>("[name=target]")
                     ?.selectedOptions[0].text
-                : group.name) +
+                : kind === "notice"
+                  ? audienceLabels[
+                      payload.audience as keyof typeof audienceLabels
+                    ]
+                  : group.name) +
               " ?",
           )
         )
@@ -154,6 +184,9 @@ export function Communications({ request, t, child, school }: Tools) {
         await request(path, "POST", payload);
       }
       form.reset();
+      const fileInput =
+        form.querySelector<HTMLInputElement>("input[type=file]");
+      if (fileInput) fileInput.disabled = false;
       await load();
     });
   }
@@ -162,6 +195,47 @@ export function Communications({ request, t, child, school }: Tools) {
     if (!threads.has(row.id)) threads.set(row.id, []);
     threads.get(row.id)!.push(row);
   }
+  const [filters, filter] = useState({
+    class_name: "",
+    subject: "",
+    period: "",
+    kind: "",
+    date: "",
+    view: "",
+  });
+  const fields = ["class_name", "subject", "period", "kind"] as const;
+  const names = {
+    class_name: t("Classe", "Class", "Aji"),
+    subject: t("Matière", "Subject", "Darasi"),
+    period: t("Période", "Period", "Lokaci"),
+    kind: t("Type", "Type", "Nau'i"),
+  };
+  const day = (value: string) =>
+    new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Niamey" }).format(
+      new Date(value),
+    );
+  const unread = (r: Row) => {
+    const last = child ? r.staff_reply || r.published : r.family_reply;
+    return !!last && (!r.read_at || Date.parse(last) > Date.parse(r.read_at));
+  };
+  const all = Array.from(threads.values());
+  const visible = all.filter(
+    ([r]) =>
+      fields.every((k) => !filters[k] || filters[k] === r[k]) &&
+      (!filters.date || day(r.due_at || r.published) === filters.date) &&
+      (filters.view === "calendar"
+        ? !!r.due_at
+        : filters.view === "new"
+          ? unread(r)
+          : true),
+  );
+  if (filters.view === "calendar")
+    visible.sort(([a], [b]) => Date.parse(a.due_at!) - Date.parse(b.due_at!));
+  const audienceLabels = {
+    class: group?.name,
+    cycle: group?.cycle,
+    school: t("Tout l’établissement", "Whole school", "Dukkan makaranta"),
+  };
   const title = t(
     "Devoirs et échanges",
     "Homework and communication",
@@ -169,11 +243,6 @@ export function Communications({ request, t, child, school }: Tools) {
   );
   return (
     <div className="comms">
-      <style>
-        {
-          ".comms section,.comms article{padding:16px;margin:12px 0;border:1px solid #cbdad9;border-radius:12px;overflow-wrap:anywhere}.comms label,.comms textarea,.comms select,.comms input{display:block;width:100%;max-width:100%;margin:6px 0 12px}.comms textarea{font:inherit;padding:10px;border-radius:8px;min-height:70px}.comms p{white-space:pre-line}.comms button{margin:4px;max-width:100%;white-space:normal}"
-        }
-      </style>
       <strong>
         {title} · {threads.size}
       </strong>{" "}
@@ -214,6 +283,30 @@ export function Communications({ request, t, child, school }: Tools) {
                 </select>
               </label>
               <form key={group.id + kind} onSubmit={(e) => send(e)}>
+                {kind === "notice" && data.director && (
+                  <label>
+                    {t("Destinataires", "Audience", "Masu karɓa")}
+                    <select
+                      name="audience"
+                      onChange={(e) => {
+                        const f =
+                          e.target.form?.querySelector<HTMLInputElement>(
+                            "input[type=file]",
+                          );
+                        if (f) {
+                          f.value = "";
+                          f.disabled = e.target.value !== "class";
+                        }
+                      }}
+                    >
+                      <option value="class">{group.name}</option>
+                      <option value="cycle">
+                        {t("Cycle", "Cycle", "Mataki")} · {group.cycle}
+                      </option>
+                      <option value="school">{audienceLabels.school}</option>
+                    </select>
+                  </label>
+                )}
                 {kind === "message" && (
                   <label>
                     {t(
@@ -234,7 +327,7 @@ export function Communications({ request, t, child, school }: Tools) {
                     </select>
                   </label>
                 )}
-                {kind === "homework" && (
+                {(kind === "homework" || kind === "test") && (
                   <>
                     <label>
                       {t("Matière", "Subject", "Darasi")}
@@ -247,7 +340,9 @@ export function Communications({ request, t, child, school }: Tools) {
                       </select>
                     </label>
                     <label>
-                      {t("À faire pour", "Due date", "Ranar ƙarshe")}
+                      {kind === "test"
+                        ? t("Date du contrôle", "Test date", "Ranar gwaji")
+                        : t("À faire pour", "Due date", "Ranar ƙarshe")}
                       <input
                         type="date"
                         name="due"
@@ -290,15 +385,166 @@ export function Communications({ request, t, child, school }: Tools) {
           )}
         </section>
       )}
-      {Array.from(threads.values()).map((rows) => {
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+        <button
+          aria-pressed={filters.view === ""}
+          onClick={() =>
+            filter({
+              class_name: "",
+              subject: "",
+              period: "",
+              kind: "",
+              date: "",
+              view: "",
+            })
+          }
+        >
+          {t("Tout afficher", "Show all", "Duka")}
+        </button>
+        <button
+          aria-pressed={filters.view === "calendar"}
+          onClick={() => filter({ ...filters, view: "calendar", kind: "" })}
+        >
+          {t(
+            "Calendrier des devoirs et contrôles",
+            "Homework and tests calendar",
+            "Jadawalin aiki da gwaji",
+          )}
+        </button>
+        <button
+          aria-pressed={filters.view === "new"}
+          onClick={() =>
+            filter({
+              class_name: "",
+              subject: "",
+              period: "",
+              kind: "",
+              date: "",
+              view: "new",
+            })
+          }
+        >
+          {t("Notifications", "Notifications", "Sanarwa")} ·{" "}
+          {all.filter(([r]) => unread(r)).length}
+        </button>
+      </div>
+      <details>
+        <summary>
+          {t("Filtres", "Filters", "Zaɓi")} · {visible.length}
+        </summary>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(min(140px,100%),1fr))",
+            gap: 8,
+          }}
+        >
+          {fields.map((k) => (
+            <label key={k}>
+              {names[k]}
+              <select
+                value={filters[k]}
+                onChange={(e) => filter({ ...filters, [k]: e.target.value })}
+              >
+                <option value="">—</option>
+                {Array.from(
+                  new Set(data.rows.map((r) => r[k]).filter(Boolean)),
+                ).map((v) => (
+                  <option key={v} value={v}>
+                    {k === "kind" ? labels[v as Kind] : v}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <label>
+            Date
+            <input
+              type="date"
+              value={filters.date}
+              onChange={(e) => filter({ ...filters, date: e.target.value })}
+            />
+          </label>
+        </div>
+      </details>
+      {filters.view === "calendar" && (
+        <h3>
+          {t("Calendrier · Niamey", "Calendar · Niamey", "Jadawali · Niamey")}
+        </h3>
+      )}
+      {!visible.length && !busy && (
+        <p>{t("Aucun résultat", "No results", "Babu sakamako")}</p>
+      )}
+      {visible.map((rows, i) => {
         const r = rows[0];
         return (
           <article key={r.id}>
+            {filters.view === "calendar" &&
+              (!i || day(visible[i - 1][0].due_at!) !== day(r.due_at!)) && (
+                <h2>{stamp(r.due_at!)}</h2>
+              )}
             <small>
               {labels[r.kind]} · {r.class_name} · {stamp(r.published)} ·{" "}
               {r.username}
             </small>
             <h3>{r.title}</h3>
+            {r.subject && (
+              <p>
+                {r.subject} · {r.period}
+              </p>
+            )}
+            {unread(r) ? (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    await request(
+                      path + "/" + r.id + (child ? "/" + child : "") + "/read",
+                      "POST",
+                      {},
+                    );
+                    await load();
+                  })
+                }
+              >
+                {t("Accuser réception", "Mark as read", "An karanta")}
+              </button>
+            ) : (
+              r.read_at && (
+                <small>✓ {new Date(r.read_at).toLocaleString()}</small>
+              )
+            )}
+            {!child && (
+              <details>
+                <summary>
+                  {t(
+                    "Lectures par élève",
+                    "Read by student household",
+                    "Karatu ga ɗalibi",
+                  )}{" "}
+                  · {rows.filter((x) => x.family_read).length}/{rows.length}
+                </summary>
+                {rows.map((x) => (
+                  <p key={x.child_id}>
+                    {x.first_name} {x.last_name} ·{" "}
+                    {x.family_read
+                      ? new Date(x.family_read).toLocaleString()
+                      : "—"}
+                  </p>
+                ))}
+              </details>
+            )}
+            {child && r.staff_read && (
+              <p>
+                {t(
+                  "Lu par l’établissement",
+                  "Read by school",
+                  "Makaranta ta karanta",
+                )}{" "}
+                · {new Date(r.staff_read).toLocaleString()}
+              </p>
+            )}
+
             {!child && r.kind === "message" && (
               <strong>
                 {data.contacts.find(
@@ -327,8 +573,10 @@ export function Communications({ request, t, child, school }: Tools) {
             )}
             {r.due_at && (
               <p>
-                {t("À faire pour", "Due date", "Ranar ƙarshe")} ·{" "}
-                {stamp(r.due_at)}
+                {r.kind === "test"
+                  ? t("Date du contrôle", "Test date", "Ranar gwaji")
+                  : t("À faire pour", "Due date", "Ranar ƙarshe")}{" "}
+                · {stamp(r.due_at)}
               </p>
             )}
             {r.kind === "homework" &&

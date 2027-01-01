@@ -151,15 +151,15 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Guide de caisse](web/README.md#caisse-et-factures) · [Tests](backend/tests/test_finance.py)
 
-## Phase 7 — Devoirs et échanges en cours
+## Phase 7 — Devoirs et échanges livrés sur les deux écoles fictives
 
 - [x] Publier un devoir pour une matière enseignée et suivre la réalisation déclarée par élève.
 - [x] Diffuser une annonce de classe et échanger avec un responsable légal déterminé.
 - [x] Distribuer des documents PDF, JPEG et PNG et contrôler leur accès.
 - [x] Tester les droits de deux familles, les accès entre écoles et la désactivation des documents.
-- [ ] Ajouter le calendrier des contrôles et les filtres par matière et période.
-- [ ] Étendre le ciblage des annonces, les accusés de lecture et les notifications.
-- [ ] Traiter les demandes de documents administratifs initiées par les familles.
+- [x] Afficher les devoirs et contrôles par date, classe, matière, période et type.
+- [x] Cibler une classe, un cycle ou toute l’école et suivre les lectures et notifications du portail.
+- [x] Traiter les demandes de documents administratifs initiées par les familles.
 
 [Guide de publication](web/README.md#devoirs-et-échanges) · [Tests des deux écoles](backend/tests/test_messaging.py)
 
