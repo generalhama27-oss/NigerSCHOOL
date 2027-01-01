@@ -1,3 +1,4 @@
+import { downloadCard } from "./results";
 import { useState, useEffect } from "react";
 type Notice = {
   id: string;
@@ -30,6 +31,16 @@ export function FamilyView({
   logout: () => void;
 }) {
   const [children, set] = useState<Child[]>([]),
+    [cards, setCards] = useState<
+      {
+        id: string;
+        child_id: string;
+        school_id: string;
+        year: string;
+        period: string;
+        version: number;
+      }[]
+    >([]),
     [alerts, notify] = useState<Notice[]>([]),
     [school, pick] = useState(""),
     [error, fail] = useState("");
@@ -41,6 +52,7 @@ export function FamilyView({
         code ? { code } : undefined,
       );
       notify(await request("family/alerts"));
+      setCards(await request("family/reports"));
       set(rows);
       pick((prev) =>
         rows.some((r: Child) => r.school_id === prev)
@@ -97,6 +109,28 @@ export function FamilyView({
                 {c.first_name} {c.last_name}
               </h2>
               {c.matricule} · {c.year_label} · {c.class_name || "—"}
+              {cards
+                .filter(
+                  (r) => r.school_id === school && r.child_id === c.child_id,
+                )
+                .map((r) => (
+                  <div key={r.id}>
+                    <button
+                      className="plain"
+                      onClick={() =>
+                        void downloadCard(
+                          request,
+                          "family/reports",
+                          r.id,
+                          r.version,
+                        ).catch((e) => fail(e.message))
+                      }
+                    >
+                      {t("Bulletin PDF", "Report PDF", "Sakamako PDF")} ·{" "}
+                      {r.year} · {r.period} · V{r.version}
+                    </button>
+                  </div>
+                ))}
               {alerts
                 .filter(
                   (n) => n.school_id === school && n.child_id === c.child_id,

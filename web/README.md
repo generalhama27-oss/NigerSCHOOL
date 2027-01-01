@@ -91,3 +91,19 @@ Les responsables légaux disposant d’un compte lié et autorisés à recevoir 
 ### Années scolaires
 
 Après **Scolarité → Préparer la rentrée**, la direction sélectionne l’année en préparation dans **Cours et présences**, affecte les enseignants puis planifie les créneaux. Chaque année possède ses propres contrôles de conflit. Les enseignants accèdent au nouvel horaire après activation de l’année. Pour consulter un bilan antérieur, la direction ou la surveillance choisit l’année marquée **Archives**, puis la classe et **Afficher le bilan**. Les données archivées et leurs justificatifs sont en lecture seule.
+
+## Notes et bulletins
+
+Sauvegarder PostgreSQL et appliquer la migration 0012 avec `alembic upgrade head`. Les données de test sont produites sur une base isolée. Pour essayer le module, créer une matière et affecter ENS-1 à une classe dans **Cours et présences**. Choisir le coefficient de matière avant la première évaluation. Les périodes et le barème du cycle sont protégés dès qu’une évaluation les utilise sur l’année courante.
+
+1. **Enseignant** — Choisir son affectation et la période. Créer un contrôle avec son intitulé, sa date, son maximum et son coefficient, puis renseigner un ou plusieurs élèves. Une cellule vide est ignorée et un zéro compte. En maternelle, saisir le domaine, la compétence, le niveau et l’observation. Enregistrer le brouillon puis le soumettre.
+2. **Responsable de cycle** — Ouvrir la fiche soumise pour la vérifier. La renvoyer à l’enseignant avec un motif ou la valider. Dans cette première version, ce rôle couvre tous les cycles de son établissement.
+3. **Direction** — Contrôler la fiche validée puis confirmer la publication. Chaque élève concerné reçoit une nouvelle version du bulletin de période. Le PDF regroupe les seuls résultats déjà publiés pour sa classe et sa période. Une publication en cours de période produit donc un bilan partiel. Les enseignants, validateurs et signataires doivent utiliser des comptes distincts.
+4. **Parent** — Ouvrir **Mes enfants**, sélectionner l’école et télécharger la version souhaitée. Le serveur vérifie le rattachement légal à chaque téléchargement.
+5. **Correction** — L’enseignant ouvre la fiche publiée, choisit **Corriger**, conserve les élèves de la fiche et indique le motif. La proposition suit le même circuit. Les anciens PDF restent figés et la dernière version publiée demeure disponible pendant la révision.
+
+### Calcul de démonstration
+
+Les notes sont converties sur l’échelle du cycle puis pondérées par les coefficients des évaluations. Les moyennes de matière non arrondies sont pondérées par les coefficients des matières. L’affichage utilise la précision du cycle et l’arrondi au plus proche, avec les demis arrondis vers le haut. La méthode simple donne un poids identique à chaque résultat puis à chaque matière. Une formule personnalisée non prise en charge bloque la publication.
+
+Avec 8/10 de coefficient 1 et 12/20 de coefficient 3, la moyenne de mathématiques est de 13/20. Avec 20/20 en sciences, des coefficients de matière de 2 et 1 donnent 15,33/20 à l’école A et 76,67/100 à l’école B. La maternelle ne comporte ni note ni moyenne. Les absences ne sont pas converties automatiquement en notes. Les règles de l’établissement pilote et la présentation officielle restent à valider.

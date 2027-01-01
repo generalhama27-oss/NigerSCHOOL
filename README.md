@@ -7,9 +7,11 @@
 La migration 0006 rétablit le schéma des devoirs et ajoute leur suivi. Voir le [périmètre V2.1](docs/ALIGNEMENT-V2.1.md).
 
 Backend FastAPI + PostgreSQL 16 : migrations Alembic, isolation par établissement, authentification (Argon2id, JWT court, jetons de renouvellement à rotation), code à usage unique du personnel à distance, réinitialisation de mot de passe par le secrétariat.
-La migration 0009 ajoute les affiliations parentales, les photos et les transferts. Le [guide de scolarité](web/README.md#scolarité) couvre aussi les échanges Excel, les PDF et la clôture d’année. Le secrétariat peut inscrire et réinscrire les élèves, consulter leur historique et gérer les responsables. Les notes, la finance et les annonces restent à développer. Le [portail Web](web/README.md) propose la connexion du personnel, les indicateurs, la gestion des accès et l’assistant de configuration. L’application Android reste à créer.
+La migration 0009 ajoute les affiliations parentales, les photos et les transferts. Le [guide de scolarité](web/README.md#scolarité) couvre aussi les échanges Excel, les PDF et la clôture d’année. Le secrétariat peut inscrire et réinscrire les élèves, consulter leur historique et gérer les responsables. La finance et les annonces restent à développer. Le [portail Web](web/README.md) propose la connexion du personnel, les indicateurs, la gestion des accès et l’assistant de configuration. L’application Android reste à créer.
 
 Les migrations 0010 et 0011 couvrent la [phase 4](web/README.md#cours-et-présences). La direction gère les fiches professionnelles, les matières et les emplois du temps. Les enseignants et la surveillance disposent de feuilles d’appel selon leurs droits. Les pièces jointes sont conservées dans PostgreSQL et les responsables légaux reçoivent les alertes dans **Mes enfants**.
+
+La migration 0012 ajoute le premier lot de [notes et bulletins](web/README.md#notes-et-bulletins). Le portail distingue les cycles numériques de la maternelle. Les responsables légaux retrouvent les bulletins publiés dans **Mes enfants**. Les règles et le modèle de démonstration restent à confirmer avant un usage réel.
 
 ## Structure
 - backend/app : API (api/v1, core, db, deps.py, cli.py) ; backend/migrations : Alembic ; backend/tests : tests sur vraie base

@@ -163,6 +163,23 @@ def assign(data: Lesson, ctx: Manager, term: UUID | None = None):
       AND t.id=:teacher AND s.id=:subject AND c.status='active' AND t.status='active' AND s.status='active'""",
         **args,
     )
+    existing = run(
+        ctx,
+        """SELECT coefficient FROM class_subjects
+        WHERE class_id=:group AND subject_id=:subject FOR UPDATE""",
+        **args,
+    ).scalar()
+    if (
+        existing is not None
+        and float(existing) != data.coefficient
+        and run(
+            ctx,
+            """SELECT 1 FROM result_sheets b JOIN teaching_assignments a ON a.id=b.lesson
+        WHERE a.class_id=:group AND a.subject_id=:subject LIMIT 1""",
+            **args,
+        ).first()
+    ):
+        raise HTTPException(409, "coefficient_used")
     run(
         ctx,
         """INSERT INTO class_subjects(establishment_id,class_id,subject_id,coefficient,weekly_hours)

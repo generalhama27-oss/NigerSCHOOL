@@ -122,6 +122,12 @@ def save_structure(ctx, data, old):
             VALUES (:e,:code,:name,:rank,:mode) ON CONFLICT (establishment_id,code)
             DO UPDATE SET name=excluded.name,display_order=excluded.display_order RETURNING id""",
             code=cycle.code, name=cycle.name, rank=rank, mode="numeric" if cycle.scale else "competency").scalar_one()
+        if before and (before["periods"],before["scale"]) != (cycle.periods,cycle.scale):
+            if run(ctx, """SELECT 1 FROM result_sheets r JOIN teaching_assignments a ON a.id=r.lesson
+                JOIN class_cycle cc ON cc.class_id=a.class_id
+                WHERE cc.cycle_id=:cycle AND cc.academic_year_id=:year LIMIT 1""",
+                cycle=cid, year=year).first():
+                raise HTTPException(409, "Des évaluations utilisent déjà les périodes et le barème de ce cycle.")
         for position, level in enumerate(cycle.levels, 1):
             run(ctx, """INSERT INTO levels(establishment_id,cycle_id,code,name,display_order)
                 VALUES (:e,:cid,:level,:level,:position) ON CONFLICT (cycle_id,code)

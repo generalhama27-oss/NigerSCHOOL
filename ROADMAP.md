@@ -120,11 +120,24 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Guide de prise en main](web/README.md#cours-et-présences) · [Tests sur les deux établissements](backend/tests/test_teaching.py) · [Droits, justificatifs et alertes](backend/tests/test_y_followup.py) · [Bascule et archives](backend/tests/test_z_completion.py)
 
+## Phase 5 — Notes et bulletins en cours
+
+- [x] Saisir en classe une évaluation numérique ou une compétence de maternelle avec observations.
+- [x] Contrôler l’affectation de l’enseignant, les inscriptions, les périodes et les barèmes.
+- [x] Normaliser les scores, pondérer les évaluations et les matières, arrondir le résultat final.
+- [x] Soumettre, renvoyer pour modification, valider et publier avec trois comptes distincts.
+- [x] Générer des bulletins périodiques PDF figés et permettre aux responsables légaux de les télécharger.
+- [x] Tester le circuit de correction motivée et conserver les versions précédentes.
+- [ ] Définir le périmètre individuel des responsables de cycle dans les établissements à plusieurs cycles.
+- [ ] Valider les règles de calcul, absences, dispenses, arrondis, classement et passage avec l’école pilote.
+- [ ] Adapter le modèle de bulletin après examen de modèles réels anonymisés. Ajouter le bilan annuel et la publication groupée de fin de période.
+
+[Guide des résultats](web/README.md#notes-et-bulletins) · [Tests sur les deux barèmes et la maternelle](backend/tests/test_x_results.py)
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 5 | Évaluations et bulletins PDF | Tester les compétences, les deux barèmes, la validation, la publication et les corrections tracées. |
 | 6 | Frais, factures et reçus en XOF | Tester paiements partiels, refus du trop-perçu et contre-passations motivées. |
 | 7 | Devoirs, annonces, messagerie et documents | Publier les devoirs, suivre leur réalisation et contrôler les destinataires. |
 | 8 | Android pour les parents et consultation hors ligne | Dater les données en cache et protéger les données au changement de compte. |

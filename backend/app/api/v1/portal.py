@@ -57,6 +57,8 @@ def dashboard(ctx: Ctx = Depends(ctx_ready)):
         allowed.add("school")
     if ctx.roles & {"direction", "teacher", "supervisor"}:
         allowed.add("teaching")
+    if ctx.roles & {"direction","cycle_manager","teacher"}:
+        allowed.add("results")
     prefs = settings(ctx)
     school = run(ctx, """SELECT name,code,city,(SELECT label FROM academic_years
         WHERE establishment_id=:e AND is_current) AS year FROM establishments WHERE id=:e""").mappings().one()

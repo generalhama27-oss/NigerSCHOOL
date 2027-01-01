@@ -1,3 +1,4 @@
+import { Results } from "./results";
 import { Teaching } from "./teaching";
 import { FamilyView } from "./family";
 import { SchoolDesk } from "./school";
@@ -137,6 +138,11 @@ function Portal() {
       icon: GraduationCap,
     },
     {
+      id: "results",
+      title: t("Notes et bulletins", "Grades and reports", "Maki da sakamako"),
+      icon: BookOpen,
+    },
+    {
       id: "directory",
       title: t("Utilisateurs", "Users", "Masu amfani"),
       icon: Users,
@@ -181,6 +187,36 @@ function Portal() {
     const data = await r.json();
     if (!r.ok) {
       const extra: Record<string, string> = {
+        coefficient_used: t(
+          "Cette matière a déjà des évaluations. Son coefficient est protégé.",
+          "Subject weight is locked after the first assessment.",
+          "An riga an yi jarrabawa.",
+        ),
+        result_state: t(
+          "Cette étape est déjà terminée ou indisponible.",
+          "Invalid workflow step.",
+          "Ba a yarda da wannan mataki ba.",
+        ),
+        score_range: t(
+          "Une note dépasse le barème.",
+          "Score exceeds maximum.",
+          "Maki sun wuce iyaka.",
+        ),
+        invalid_result: t(
+          "Vérifiez la période, les résultats et le motif.",
+          "Check period, results and reason.",
+          "Duba lokaci, maki da dalili.",
+        ),
+        period_locked: t(
+          "Période verrouillée.",
+          "Period locked.",
+          "An kulle lokaci.",
+        ),
+        unsupported_method: t(
+          "Méthode de calcul non prise en charge.",
+          "Unsupported grading method.",
+          "Ba a tallafa wa wannan lissafi ba.",
+        ),
         teacher_scheduled: t(
           "Retirez d’abord les séances de cet enseignant, y compris celles de la rentrée.",
           "Remove current and planned sessions first.",
@@ -727,6 +763,9 @@ function Portal() {
                 </section>
               </div>
             </>
+          )}
+          {page === "results" && (
+            <Results request={request} t={t} roles={profile.roles} />
           )}
           {page === "teaching" && (
             <Teaching request={request} t={t} roles={profile.roles} />
