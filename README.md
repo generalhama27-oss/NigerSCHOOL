@@ -58,3 +58,5 @@ Seul Nginx doit transmettre un unique en-tête `X-Access: local` depuis le rése
 [GitHub Actions](.github/workflows/phase0.yml) exécute les tests Python et le contrôle Compose à chaque envoi et demande de fusion. Les rôles métier détaillés, la restauration chronométrée et la recette sur site font partie des prochaines étapes.
 
 La phase 9 nécessite la migration 0019. Voir la [recette des deux écoles](docs/RECETTE-V2.1.md) et la [sauvegarde nocturne](infrastructure/backup/README.md).
+
+Pour une installation avec archivage continu, utiliser le [guide d’administration](docs/ADMINISTRATION.md) et le [programme d’installation](scripts/install.sh). Les commandes Compose seules ne mettent pas en service la supervision ni les minuteurs.

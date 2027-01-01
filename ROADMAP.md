@@ -182,6 +182,12 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 ## Phase 9 — Recette technique sur les deux écoles
 
+Livraison technique en environnement fictif. La réception sur site reste conditionnée aux essais du pilote et au procès-verbal signé.
+
+- [x] Vérifier la reprise à un point nommé par copie physique et rejeu des journaux PostgreSQL.
+- [x] Ajouter le [programme d’installation](scripts/install.sh), les sondes, les alertes et le [guide d’administration](docs/ADMINISTRATION.md).
+- [x] Mesurer 300 lectures aux paliers de 8, 16 et 24 fils sur les deux écoles.
+
 - [x] Relier T-01 à T-16 aux contrôles et consigner les limites dans le [procès-verbal technique](docs/RECETTE-V2.1.md).
 - [x] Tester les refus sans résidu, l’audit des corrections et les droits inter-établissements.
 - [x] Restaurer la base chiffrée et ses rôles sur une instance vierge puis mesurer 100 lectures sur cette copie.

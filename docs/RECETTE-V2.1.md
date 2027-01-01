@@ -86,3 +86,23 @@ La campagne locale a réussi les 41 tests serveur. Le dépôt Restic a été int
 Les fichiers systemd et le calendrier ont été vérifiés avec systemd-analyze. La recette exécute le script sans attendre le déclenchement nocturne. Le fonctionnement du minuteur sur l’hôte cible reste à confirmer avec le support monté.
 
 [Campagne GitHub Actions du complément](https://github.com/generalhama27-oss/NigerSCHOOL/actions/runs/53184610772) — serveur, restauration, Docker, portail, Android et compilation Firebase validés.
+
+## Clôture technique en environnement fictif
+
+Les 41 tests serveur et les deux tests unitaires de supervision passent. Sur l’hôte de recette, la restauration logique et la comparaison des 71 tables ont pris 21 s. La reprise physique est un second exercice distinct. Après la copie de base contrôlée par pg_verifybackup, le test inscrit un marqueur par établissement, pose un point de restauration nommé, supprime les deux marqueurs et force la rotation du journal. Une instance isolée relit le WAL archivé et retrouve exactement DEMO-A et DEMO-B avant la suppression.
+
+### Charge sur la base restaurée
+
+Chaque palier exécute 50 lectures du registre et 50 consultations familiales avec quatre comptes fictifs. Les requêtes sont exécutées en processus avec PostgreSQL et les contrôles d’autorisation. Le nombre de fils représente la concurrence maximale demandée, pas un nombre de personnes distinctes.
+
+| Fils | Lectures réussies | 95e centile | Maximum | Débit |
+|---:|---:|---:|---:|---:|
+| 8 | 100 | 1,104 s | 1,369 s | 16,4 req/s |
+| 16 | 100 | 0,950 s | 1,052 s | 25,1 req/s |
+| 24 | 100 | 1,236 s | 1,417 s | 23,6 req/s |
+
+Ces 300 lectures sont sous le seuil de trois secondes. Le premier palier comprend le démarrage à froid. Le débit ne progresse plus entre 16 et 24 fils. Cet essai court ne permet pas de dimensionner le serveur du pilote.
+
+Le [guide d’administration](ADMINISTRATION.md) décrit l’activation sur site. Les essais locaux ont vérifié la syntaxe des unités systemd, la création de secrets et le refus d’écraser une configuration. La notification distante a été simulée sans envoi à un tiers. Les contrôles physiques, juridiques, Android sur appareils, le test de délai en conditions réelles et les signatures listées plus haut restent ouverts.
+
+[Campagne finale GitHub Actions](https://github.com/generalhama27-oss/NigerSCHOOL/actions/runs/53186051180) réussie. Le démarrage Docker par le mode de recette de l’installateur, les accès HTTPS des deux écoles, la détection de l’arrêt de l’API, l’absence de doublon au second contrôle et le rétablissement après redémarrage ont été vérifiés. Le portail, Android sur émulateur et la compilation Firebase avec paramètres fictifs sont validés.
