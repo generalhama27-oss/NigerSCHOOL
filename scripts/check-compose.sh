@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
 # Tests sur un projet Compose jetable, sans lire le .env de développement.
 set -euo pipefail
+umask 077
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 project="nscheck-${tmp##*.}"
 project=${project,,}
-dc=(docker compose -p "$project" --env-file /dev/null -f docker-compose.yml)
+# Seul le proxy dispose d'une interface vers l'hôte.
+cat > "$tmp/lan.yml" <<'YAML'
+services:
+  nginx:
+    networks: [front]
+networks:
+  internal:
+    internal: true
+  front: {}
+YAML
+dc=(docker compose -p "$project" --env-file /dev/null -f docker-compose.yml -f "$tmp/lan.yml")
 cleanup() {
   "${dc[@]}" down -v --remove-orphans >/dev/null
   rm -rf "$tmp"
@@ -35,10 +46,18 @@ curl "${curlargs[@]}" "$lan/api/v1/health" | grep -q '"ok"'
 curl "${curlargs[@]}" --haproxy-protocol "$wan/api/v1/health" | grep -q '"ok"'
 "${dc[@]}" run --rm --no-deps -T migrate python -m app.demo
 "${dc[@]}" run --rm --no-deps -T migrate python -m app.demo_accounts > "$tmp/accounts"
+"${dc[@]}" exec -T api python -c 'assert not any(row.split()[1]=="00000000" for row in open("/proc/net/route").readlines()[1:])'
 for school in demo-a demo-b; do
   awk -v user="$school.direction" '$1==user {printf "{\"username\":\"%s\",\"password\":\"%s\"}",$1,$2}' "$tmp/accounts" > "$tmp/login"
   post=(-sS --cacert "$tmp/certs/fullchain.pem" -H 'Content-Type: application/json' --data-binary "@$tmp/login")
-  curl "${post[@]}" -f -H 'X-Access: remote' "$lan/api/v1/auth/login" | grep -q access_token
+  curl "${post[@]}" -f -H 'X-Access: remote' "$lan/api/v1/auth/login" > "$tmp/session"
+  python -c 'import json,sys; print("Authorization: Bearer "+json.load(sys.stdin)["access_token"])' < "$tmp/session" > "$tmp/auth"
+  curl "${curlargs[@]}" -H "@$tmp/auth" -X PUT "$lan/api/v1/portal/language/ha" > /dev/null
+  curl "${curlargs[@]}" -H "@$tmp/auth" "$lan/api/v1/portal" | python -c 'import json,sys; assert json.load(sys.stdin)["language"]=="ha"'
+  awk -v user="$school.parent" '$1==user {printf "{\"username\":\"%s\",\"password\":\"%s\"}",$1,$2}' "$tmp/accounts" > "$tmp/parent"
+  curl "${curlargs[@]}" -H 'Content-Type: application/json' --data-binary "@$tmp/parent" "$lan/api/v1/auth/login" |
+    python -c 'import json,sys; print("Authorization: Bearer "+json.load(sys.stdin)["access_token"])' > "$tmp/auth"
+  curl "${curlargs[@]}" -H "@$tmp/auth" "$lan/api/v1/family/snapshot" | python -c 'import json,sys; assert json.load(sys.stdin)["children"]'
   curl "${post[@]}" --haproxy-protocol -H 'X-Access: local' "$wan/api/v1/auth/login" | grep -q mfa_enrollment_required
 done
 echo "HTTPS local et distant, migrations et accès des deux directions validés"

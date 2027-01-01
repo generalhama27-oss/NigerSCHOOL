@@ -8,7 +8,7 @@ from tests.conftest import bearer, login
 @pytest.mark.parametrize(
     "school,other,scale", [("demo-a", "demo-b", 20), ("demo-b", "demo-a", 100)]
 )
-def test_results(client, demo_accounts, school, other, scale):
+def test_results(client, owner, demo_accounts, school, other, scale):
     def auth(name):
         return bearer(login(client, name, demo_accounts[name]))
 
@@ -126,6 +126,11 @@ def test_results(client, demo_accounts, school, other, scale):
         dict(correction, reason="Erreur de saisie"),
         method="PUT",
     )
+    from sqlalchemy import text as sql_text
+    with owner.connect() as db:
+        assert db.scalar(sql_text("""SELECT count(*) FROM audit_logs
+            WHERE action='results_saved' AND entity_id=:sheet
+            AND after_data->>'reason'='Erreur de saisie'"""), {"sheet": sid}) == 1
     assert latest()["version"] == 3
     publish(sid)
     assert latest()["version"] == 4 and float(

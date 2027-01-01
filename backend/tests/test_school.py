@@ -59,7 +59,13 @@ def test_school(client, owner, demo_accounts, school, other, prefix):
     assert client.post(url, headers=office, json=body).status_code == 409
     with owner.begin() as db:
         db.execute(text("UPDATE school_classes SET capacity=3 WHERE id=:c"), {"c":future})
+    def totals():
+        with owner.connect() as db:
+            return tuple(db.scalar(text(f"SELECT count(*) FROM {table}"))
+                         for table in ("students", "parents", "enrollments"))
+    before_refusal = totals()
     assert client.post(url, headers=office, json=dict(student=record,class_id=future)).json()["detail"] == "class_full"
+    assert totals() == before_refusal
     # Deux demandes distinctes se présentent pour la dernière place.
     from concurrent.futures import ThreadPoolExecutor
     with owner.begin() as db:

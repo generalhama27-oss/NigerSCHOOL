@@ -6,14 +6,6 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: ci-only
-        ports:
-          - 5432/tcp
-        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 15
     steps:
       - uses: actions/checkout@v5
         with:
@@ -22,10 +14,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r backend/requirements-dev.txt
-      - run: python -m pytest -q
-        working-directory: backend
-        env:
-          NS_TEST_ADMIN_DSN: postgresql+psycopg://postgres:ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+      - name: Installer Restic pour la recette
+        run: sudo apt-get update -qq && sudo apt-get install -y restic
+      - name: Tester les deux écoles, restaurer et mesurer les lectures
+        run: bash scripts/recette.sh
       - run: bash scripts/check-compose.sh
   web:
     runs-on: ubuntu-latest
@@ -52,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -82,7 +74,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
