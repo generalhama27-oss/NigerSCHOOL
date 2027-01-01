@@ -13,7 +13,8 @@ class RehearsalTest {
         if (button.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsProperties.Selected)) {
             button.performScrollTo()
         }
-        button.assertIsDisplayed().performClick()
+        if (!button.isDisplayed()) throw AssertionError("Button outside viewport [$label]")
+        button.performClick()
     }
 
     private fun visible(label:String) {
@@ -23,34 +24,50 @@ class RehearsalTest {
         } catch (e: ComposeTimeoutException) {
             throw AssertionError("Missing demonstration text [$label]",e)
         }
-        ui.onAllNodesWithText(label, substring=true).onFirst().assertIsDisplayed()
+        if (!ui.onAllNodesWithText(label, substring=true).onFirst().isDisplayed())
+            throw AssertionError("Text outside viewport [$label]")
+    }
+
+    private fun scroll(index:Int) {
+        ui.onNode(hasScrollToIndexAction()).performScrollToIndex(index)
+        ui.waitForIdle()
     }
 
     @Test fun twoSchoolsThreeChildren() {
         click(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))
+        scroll(2)
         visible("Fractions")
         click("Exercice.pdf")
         visible("1 / 2")
         click("›")
         visible("2 / 2")
         click(t("Fermer","Close","Rufe"))
+        scroll(0)
         val fees=t("Frais","Fees","Kuɗi")
         val feed=t("Actualités","Updates","Labari")
         click(fees)
         visible("· 22000 XOF")
         click("Ibrahim Démo")
         click(feed)
+        scroll(2)
         visible("Atelier de dessin")
+        scroll(0)
         ui.onNodeWithText("Fractions").assertDoesNotExist()
         click("Collège Horizon Démo")
+        scroll(2)
         visible("Compréhension de texte")
+        scroll(0)
         ui.onNodeWithText("Exercice.pdf").assertDoesNotExist()
         click(t("Présences","Attendance","Halarta"))
+        scroll(2)
         visible("5 min")
+        scroll(0)
         click(fees)
         visible("· 0 XOF")
         click(t("Bulletins","Reports","Sakamako"))
+        scroll(2)
         visible("69.17 / 100")
+        scroll(0)
         click(t("Quitter","Exit","Fita"))
         visible(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))
     }
