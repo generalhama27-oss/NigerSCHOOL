@@ -31,7 +31,12 @@ export NS_JWT_SECRET=$(openssl rand -hex 48)
 export NS_MFA_KEY=$(openssl rand -base64 32 | tr '+/' '-_')
 trap cleanup EXIT
 mkdir "$tmp/web" "$tmp/certs"
-echo NigerSCHOOL > "$tmp/web/index.html"
+if [[ ${NS_REHEARSE:-0} == 1 ]]; then
+  cp -R web/dist/. "$tmp/web/"
+  chmod -R a+rX "$tmp/web"
+else
+  echo NigerSCHOOL > "$tmp/web/index.html"
+fi
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
   -addext subjectAltName=IP:127.0.0.1 -keyout "$tmp/certs/privkey.pem" -out "$tmp/certs/fullchain.pem" 2>/dev/null
 "${dc[@]}" config -q
@@ -50,6 +55,9 @@ curl "${curlargs[@]}" --haproxy-protocol "$wan/api/v1/health" | grep -q '"ok"'
 "${dc[@]}" run --rm --no-deps -T migrate python -m app.demo
 "${dc[@]}" run --rm --no-deps -T migrate python -m app.demo_accounts > "$tmp/accounts"
 "${dc[@]}" exec -T api python -c 'assert not any(row.split()[1]=="00000000" for row in open("/proc/net/route").readlines()[1:])'
+if [[ ${NS_REHEARSE:-0} == 1 ]]; then
+  python scripts/rehearse.py "$lan" "$tmp/accounts"
+fi
 for school in demo-a demo-b; do
   awk -v user="$school.direction" '$1==user {printf "{\"username\":\"%s\",\"password\":\"%s\"}",$1,$2}' "$tmp/accounts" > "$tmp/login"
   post=(-sS --cacert "$tmp/certs/fullchain.pem" -H 'Content-Type: application/json' --data-binary "@$tmp/login")

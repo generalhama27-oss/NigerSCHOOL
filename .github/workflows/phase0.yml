@@ -19,7 +19,13 @@ jobs:
       - name: Tester les deux écoles, restaurer et mesurer les lectures
         run: bash scripts/recette.sh
       - run: python -m unittest infrastructure.ops.test_monitor
-      - run: bash scripts/check-compose.sh
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm ci && npm run build
+        working-directory: web
+      - run: python -m pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - run: NS_REHEARSE=1 bash scripts/check-compose.sh
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -68,7 +74,10 @@ jobs:
           api-level: 34
           arch: x86_64
           disable-animations: true
-          script: cd android && ./gradlew :app:connectedDebugAndroidTest
+          script: |
+            adb shell svc wifi disable
+            adb shell svc data disable
+            cd android && ./gradlew :app:connectedDebugAndroidTest
   push-bundle:
     runs-on: ubuntu-latest
     steps:

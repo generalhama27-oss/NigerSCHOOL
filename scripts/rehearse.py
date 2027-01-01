@@ -1,0 +1,55 @@
+"""Parcours Chromium des deux directions sur une instance jetable en boucle locale."""
+import csv
+import os
+from pathlib import Path
+import sys
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+url, credentials = sys.argv[1:]
+origin = urlsplit(url)
+if origin.hostname != "127.0.0.1" or origin.scheme != "https":
+    raise SystemExit("Instance locale de démonstration requise")
+accounts = dict(line.split() for line in Path(credentials).read_text().splitlines() if line.strip())
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    contexts = []
+    for code, count, classes, teachers, college in [
+        ("demo-a", 500, 20, 35, 200), ("demo-b", 80, 4, 8, 80)
+    ]:
+        context = browser.new_context(locale="fr-FR", viewport={"width":1280,"height":720},
+                                      ignore_https_errors=True)
+        contexts.append(context)
+        page = context.new_page()
+        page.set_default_timeout(12000)
+        name = code+".direction"
+        page.goto(url)
+        page.locator('[name=username]').fill(name)
+        page.locator('[name=password]').fill(accounts[name])
+        page.get_by_role("button", name="Se connecter").click()
+        expect(page.locator(".stats b")).to_have_text(list(map(str, [count, classes, teachers])))
+        expect(page.locator(".bar").filter(has_text="Collège").locator("strong").last).to_have_text(str(college))
+        print(code, count, classes, teachers, "navigation",page.locator("nav").evaluate(
+            "n=>[n.clientHeight,n.scrollHeight,getComputedStyle(n).overflowY]"))
+        page.locator("nav").get_by_text("Statistiques", exact=True).click()
+        page.get_by_label("Cycle affiché").select_option(label="Collège")
+        expect(page.locator("tbody tr")).to_have_count(college//(25 if code=="demo-a" else 20))
+        assert sum(int(c) for c in page.locator("tbody td:nth-child(2)").all_inner_texts()) == college
+        with page.expect_download() as download:
+            page.get_by_role("button", name="CSV",exact=True).click()
+        with download.value.path().open(encoding="utf-8-sig") as f:
+            rows=list(csv.reader(f,delimiter=";"))[1:classes+1]
+        assert len(rows)==classes and sum(int(r[4]) for r in rows)==count
+        print(code, "collège",college,"export annuel",count)
+    for context in contexts:
+        page=context.pages[0]
+        page.set_viewport_size({"width":390,"height":560})
+        page.get_by_role("button",name="Menu",exact=True).click()
+        nav=page.locator("nav")
+        print("mobile",nav.evaluate("n=>[n.clientHeight,n.scrollHeight,getComputedStyle(n).overflowY]"))
+        assert nav.evaluate("n=>n.scrollHeight<=n.clientHeight || getComputedStyle(n).overflowY==='auto'")
+        nav.get_by_text("Déconnexion",exact=True).click(timeout=4000)
+        expect(page.locator('[name=username]')).to_be_visible()
+        context.close()
+    browser.close()

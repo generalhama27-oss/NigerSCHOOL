@@ -82,6 +82,8 @@ summary {
   background: #f4f7f6;
 }
 .portal nav {
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   padding: 34px 16px;
@@ -98,6 +100,7 @@ summary {
   margin: 56px 16px 14px;
 }
 .portal nav button {
+  flex-shrink: 0;
   justify-content: flex-start;
   background: transparent;
   font-weight: 500;

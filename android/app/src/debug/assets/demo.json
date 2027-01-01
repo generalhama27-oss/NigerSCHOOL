@@ -6,9 +6,9 @@
     {"school_id":"b","school_name":"Collège Horizon Démo","child_id":"3","first_name":"Amina","last_name":"Démo","year_label":"2026-2027","class_name":"6e A","matricule":"HOR/26/0001"}
   ],
   "posts":[
-    {"school_id":"a","child_id":"1","id":"sample","filename":"Exercice.pdf","kind":"homework","title":"Fractions","subject":"Mathématiques","published":"2027-01-01","due_at":"2027-01-06","body":"Faire les exercices 1 à 4 de la page 12.","replies":[]},
+    {"school_id":"a","child_id":"1","id":"sample","filename":"Exercice.pdf","kind":"homework","title":"Fractions","subject":"Mathématiques","published":"2027-01-01","due_at":"2027-01-06","body":"Répondre aux deux questions sur le jardin de la classe, puis vérifier la correction en page 2.","replies":[]},
     {"school_id":"a","child_id":"2","kind":"notice","title":"Atelier de dessin","published":"2027-01-01","body":"Apporter une boîte de crayons de couleur lundi.","replies":[]},
-    {"school_id":"b","child_id":"3","id":"sample-b","filename":"Exercice.pdf","kind":"test","title":"Compréhension de texte","subject":"Français","published":"2026-12-30","due_at":"2027-01-08","body":"Relire le chapitre 3.","replies":[]}
+    {"school_id":"b","child_id":"3","id":"sample-b","kind":"test","title":"Compréhension de texte","subject":"Français","published":"2026-12-30","due_at":"2027-01-08","body":"Relire le chapitre 3.","replies":[]}
   ],
   "bills":[
     {"school_id":"a","child_id":"1","balance":22000,"total_amount":30000,"label":"Scolarité","invoice_number":"F-DEMO-A","due_date":"2027-01-15"},
