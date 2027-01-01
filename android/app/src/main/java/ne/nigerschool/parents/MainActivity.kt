@@ -158,6 +158,11 @@ private fun Choices(values: List<String>, index: Int, select: (Int)->Unit) {
 
 @Composable
 private fun Dashboard(model: ParentModel, data: Family) {
+    var leaving by remember { mutableStateOf(false) }
+    if(leaving) AlertDialog(onDismissRequest={leaving=false},
+        title={Text(t("Effacer les envois en attente ?","Discard pending messages?","A goge saƙonnin da ke jira?"))},
+        confirmButton={TextButton(onClick={leaving=false; model.logout()}) { Text(t("Effacer","Discard","Goge")) }},
+        dismissButton={TextButton(onClick={leaving=false}) { Text(t("Annuler","Cancel","Soke")) }})
     var campus by remember { mutableStateOf("") }
     var pupil by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
@@ -172,13 +177,17 @@ private fun Dashboard(model: ParentModel, data: Family) {
         t("Bulletins","Reports","Sakamako"),t("Frais","Fees","Kuɗi"),t("Demandes","Requests","Buƙatu"))
     val entries = child?.let { data.entries(it,keys[tab]) }.orEmpty()
     model.opened?.let { Reader(it,model::closeFile) }
+    if(model.pending>0) Text(t("En attente · envoi automatique","Queued · automatic delivery","Jiran aikawa")+" · "+model.pending)
+    if(model.rejected>0) TextButton(onClick=model::dismissRejected,enabled=!model.busy) {
+        Text(t("Envois refusés · compris","Rejected · dismiss","An ƙi · rufe")+" · "+model.rejected)
+    }
     Notice(model.status)
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                 if (model.demo) Text(t("Données fictives","Sample data","Misali"),color=teal)
                 else TextButton(onClick={model.sync()},enabled=!model.busy){Text(t("Actualiser","Refresh","Sabunta"))}
-                TextButton(onClick=model::logout,enabled=!model.busy){Text(if(model.demo) t("Quitter","Exit","Fita") else t("Déconnexion","Sign out","Fita"))}
+                TextButton(onClick={if(model.pending>0) leaving=true else model.logout()},enabled=!model.busy){Text(if(model.demo) t("Quitter","Exit","Fita") else t("Déconnexion","Sign out","Fita"))}
             }
             if(!model.demo) NotificationOptIn()
             Text(model.username+" · "+date.format(data.synced)+" · Niamey",style=MaterialTheme.typography.bodySmall)

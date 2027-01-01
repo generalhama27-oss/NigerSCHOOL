@@ -10,8 +10,8 @@ android {
         applicationId 'ne.nigerschool.parents'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '0.8.1'
+        versionCode 3
+        versionName '0.8.2'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     buildFeatures { compose true }
@@ -31,4 +31,25 @@ dependencies {
     testImplementation 'org.json:json:20240303'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'
+}
+
+def push = providers.gradleProperty('push').orNull == 'true'
+android.sourceSets.main.java.srcDir(push ? 'src/push/java' : 'src/local/java')
+if (push) {
+    dependencies { implementation 'com.google.firebase:firebase-messaging:24.1.2' }
+    android.sourceSets.main.manifest.srcFile 'src/main/AndroidManifest.xml'
+    ['debug','release'].each { android.sourceSets[it].manifest.srcFile 'src/push/AndroidManifest.xml' }
+    ['google_app_id','google_api_key','gcm_defaultSenderId','project_id'].each { key ->
+        android.defaultConfig.resValue 'string', key, System.getenv(key) ?: { throw new GradleException('Missing '+key) }()
+    }
+}
+
+if (System.getenv('NS_UPLOAD_STORE')) {
+    android.signingConfigs.create('upload') {
+        storeFile file(System.getenv('NS_UPLOAD_STORE'))
+        storePassword System.getenv('NS_UPLOAD_PASSWORD')
+        keyAlias System.getenv('NS_UPLOAD_ALIAS')
+        keyPassword System.getenv('NS_UPLOAD_KEY_PASSWORD')
+    }
+    android.buildTypes.release.signingConfig = android.signingConfigs.upload
 }

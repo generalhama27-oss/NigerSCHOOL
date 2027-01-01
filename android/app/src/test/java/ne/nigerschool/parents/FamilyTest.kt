@@ -65,4 +65,26 @@ class FamilyTest {
             assertTrue(runCatching { server(url) }.isFailure)
         }
     }
+
+    @Test fun resumeAfterLostResponse() = kotlinx.coroutines.runBlocking {
+        val record=JSONObject()
+        val box=Outbox(record)
+        Family(sample()).children.forEach { box.add("family/papers/"+it.id,JSONObject().put("description","Test")) }
+        val first=record.rows("queue").first().getString("id")
+        try {
+            box.drain({ fail() }) { throw java.io.IOException() }
+            fail()
+        } catch(_:java.io.IOException) {}
+        val restored=JSONObject(record.toString())
+        val sent=mutableListOf<String>()
+        val retry=Outbox(restored)
+        retry.drain({}) {
+            sent.add(it.getString("id"))
+            if(sent.size==1) throw ServerError(410)
+        }
+        assertEquals(first,sent.first())
+        assertEquals(2,sent.toSet().size)
+        assertEquals(0,retry.size)
+        assertEquals(1,restored.getInt("rejected"))
+    }
 }

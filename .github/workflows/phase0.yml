@@ -76,3 +76,25 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: cd android && ./gradlew :app:connectedDebugAndroidTest
+  push-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Vérifier la compilation Firebase avec des valeurs fictives
+        working-directory: android
+        env:
+          google_app_id: '1:123456789:android:123456789abcdef0'
+          google_api_key: 'fake-key-for-compilation-only'
+          gcm_defaultSenderId: '123456789'
+          project_id: 'demo-nigerschool'
+        run: |
+          ./gradlew -Ppush=true :app:bundleRelease
+          unzip -Z1 app/build/outputs/bundle/release/app-release.aab > /tmp/contents
+          ! grep -E 'assets/(demo.json|sample.pdf)' /tmp/contents

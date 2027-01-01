@@ -6,3 +6,6 @@ local.properties
 *.jks
 *.keystore
 *.apk
+*.aab
+google-services.json
+*firebase-adminsdk*.json

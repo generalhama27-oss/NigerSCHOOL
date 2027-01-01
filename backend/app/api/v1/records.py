@@ -305,3 +305,64 @@ def snapshot(response: Response, ctx: Ctx = Depends(require_roles("parent"))):
             (SELECT id,establishment_id school_id,student child_id,description,created,status,note,updated,seen
              FROM family_papers()) d),'[]'))
     """,uid=ctx.user.id).scalar_one()
+
+
+class Deferred(Form):
+    id: UUID
+    path: str = Field(max_length=150)
+    body: dict[str, str]
+
+
+@router.post("/family/outbox")
+def deliver(data: Deferred, ctx: Ctx = Depends(require_roles("parent"))):
+    """Réserver et appliquer dans la même transaction, y compris après perte de réponse."""
+    import json
+    from pydantic import ValidationError
+    from . import communications as posts, papers
+
+    fingerprint = digest(json.dumps(data.model_dump(mode="json"), sort_keys=True))
+    params = dict(u=ctx.user.id, a=data.id)
+    inserted = run(ctx, """INSERT INTO mobile_actions VALUES (:u,:a,:f)
+        ON CONFLICT DO NOTHING RETURNING action""", **params, f=fingerprint).scalar()
+    if not inserted:
+        if run(ctx, """SELECT fingerprint FROM mobile_actions
+                WHERE parent=:u AND action=:a""", **params).scalar() != fingerprint:
+            raise HTTPException(409, "action_conflict")
+        return {"ok": True}
+    try:
+        match data.path.split("/"):
+            case ["family", "communications", item, child]:
+                posts.respond(UUID(item), UUID(child), posts.Action(**data.body), ctx)
+            case ["family", "communications", item, child, "read"] if not data.body:
+                posts.read_family(UUID(item), UUID(child), ctx)
+            case ["family", "alerts", item, "read"] if not data.body:
+                read_alert(UUID(item), ctx)
+            case ["family", "papers", item, "read"] if not data.body:
+                papers.seen(UUID(item), ctx)
+            case ["family", "papers", child]:
+                papers.ask(UUID(child), papers.Request(**data.body), ctx)
+            case _:
+                raise HTTPException(422, "unknown_action")
+    except HTTPException as error:
+        if error.status_code == 404:
+            raise HTTPException(410, "target_unavailable") from None
+        raise
+    except (ValueError, ValidationError):
+        raise HTTPException(422, "invalid_action") from None
+    return {"ok": True}
+
+
+class Device(Form):
+    token: str = Field(min_length=30, max_length=4096)
+
+
+@router.post("/family/device")
+def register(data: Device, ctx: Ctx = Depends(require_roles("parent"))):
+    from app.core.security import encrypt_secret
+    from app.push import stamp
+
+    run(ctx, """INSERT INTO mobile_devices(establishment_id,parent,device,encrypted_token,stamp)
+        VALUES(:e,:u,:d,:t,:s) ON CONFLICT(parent,device) DO UPDATE
+        SET expires=excluded.expires,stamp=excluded.stamp""", u=ctx.user.id,
+        d=digest(data.token), t=encrypt_secret(data.token), s=stamp(snapshot(Response(), ctx)))
+    return {"ok": True}

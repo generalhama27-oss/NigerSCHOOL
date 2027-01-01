@@ -131,7 +131,26 @@ def test_communications(client, demo_accounts, school, other, monkeypatch):
     req = "family/papers"
     ask = dict(description="Certificat de scolarité")
     api(outsider, req + "/" + child, ask, 404)
-    rid = api(parent, req + "/" + child, ask)["id"]
+    from app.push import dispatch
+    from uuid import uuid4, UUID
+    token = str(uuid4())
+    api(parent, "family/device", dict(token=token))
+    school_id = UUID(api(parent, "family")[0]["school_id"])
+    sent = []
+    def send(value):
+        sent.append(value)
+        return True
+    assert dispatch(school_id, send) == 0 and not sent
+    action = dict(id=str(uuid4()), path=req + "/" + child, body=ask)
+    api(outsider, "family/outbox", action, 410)
+    api(parent, "family/outbox", action)
+    api(parent, "family/outbox", action)
+    api(parent, "family/outbox", dict(action, body=dict(description="Autre")), 409)
+    matching = [x for x in api(parent, req)["rows"] if x["description"] == ask["description"]]
+    assert len(matching) == 1
+    rid = matching[0]["id"]
+    assert dispatch(school_id, send) == 0
+    assert dispatch(school_id, send) == 0 and sent == [token]
     api(teacher, "papers", status=403)
     foreign = auth(other + ".direction")
     foreign_cfg = api(foreign, "configuration")

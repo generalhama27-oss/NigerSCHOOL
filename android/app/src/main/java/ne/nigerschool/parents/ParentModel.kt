@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
+import kotlinx.coroutines.sync.withLock
 
 enum class Status { IDLE, ONLINE, OFFLINE, INVALID, CHANGE, CODE, ERROR, DENIED, SLOW, SENT, UNCERTAIN, SAVED, MISSING }
 
@@ -43,6 +44,24 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
         private set
     fun closeFile() { opened=null }
 
+    var pending by mutableStateOf(0)
+        private set
+    var rejected by mutableStateOf(0)
+        private set
+
+    private fun counts(record:JSONObject) {
+        pending=Outbox(record).size
+        rejected=record.optInt("rejected")
+    }
+
+    internal suspend fun refreshInBackground() {
+        if(!vault.exists()) return
+        val record=io { vault.read() }
+        session=record
+        family=Family(record.getJSONObject("snapshot"))
+        try { fetch("") } catch(_:Denied) { wipe() }
+    }
+
     private var stopped = false
 
     fun background() {
@@ -57,6 +76,9 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
     private suspend fun wipe() {
         closeFile()
         cancelNotice(getApplication())
+        pending=0
+        rejected=0
+        getApplication<Application>().getSystemService(android.app.job.JobScheduler::class.java).cancelAll()
         session = null
         access = null
         family = null
@@ -69,7 +91,15 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
         if (busy) return
         busy = true
         viewModelScope.launch {
+            sessionLock.withLock {
             try {
+                if(session!=null && !locked) {
+                    if(!vault.exists()) throw Denied()
+                    val latest=io { vault.read() }
+                    family=checkNotNull(family).update(latest.getJSONObject("snapshot"))
+                    session=latest
+                    counts(latest)
+                }
                 action()
             } catch (_: Denied) {
                 val hadCache = family != null
@@ -88,6 +118,7 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 if (stopped && !demo && family != null) { closeFile(); locked = true }
                 busy = false
+            }
             }
         }
     }
@@ -120,6 +151,8 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
         username = user.trim()
         access = key
         family = next
+        schedule(getApplication(),true)
+        schedule(getApplication())
         status = Status.ONLINE
     }
 
@@ -130,6 +163,8 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
         session = record
         username = record.getString("user")
         family = restored
+        counts(record)
+        schedule(getApplication(),true)
         locked = false
         status = Status.OFFLINE
         fetch("")
@@ -142,7 +177,7 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
     private suspend fun <T> authorized(block:(Api,String)->T):T {
         val record = checkNotNull(session)
         val api = Api(record.getString("origin"))
-        suspend fun renew() {
+        suspend fun renew() = withContext(kotlinx.coroutines.NonCancellable) {
             val tokens = io { api.call("auth/refresh",JSONObject().put("refresh_token",record.getString("refresh_token"))) }
             checkTokens(tokens)
             if (tokens.getBoolean("must_change_password")) throw Denied()
@@ -162,6 +197,10 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
     private suspend fun fetch(code:String) {
         val record=checkNotNull(session)
         if(code.isNotBlank()) authorized { api,key -> api.call("family",JSONObject().put("code",code),key) }
+        Outbox(record).drain({
+            io { vault.save(record) }
+            counts(record)
+        }) { action -> authorized { api,key -> api.call("family/outbox",action,key) } }
         val previous=checkNotNull(family)
         val next=previous.update(authorized { api,key -> api.call("family/snapshot",token=key) })
         record.put("snapshot",next.raw)
@@ -172,6 +211,13 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
             throw e
         }
         family=next
+        val token=io { pushToken(getApplication()) }
+        if(token!=null && (token!=record.field("device") ||
+                System.currentTimeMillis()-record.optLong("registered")>86400000L)) {
+            authorized { api,key -> api.call("family/device",JSONObject().put("token",token),key) }
+            record.put("device",token).put("registered",System.currentTimeMillis())
+            io { vault.save(record) }
+        }
         status=Status.ONLINE
         val count=(next.updates()-previous.updates()).size
         if(count>0) runCatching { notifyChanges(getApplication(),count) }
@@ -202,24 +248,24 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
 
     fun submit(path:String, body:JSONObject, accepted:()->Unit) = task {
         if(locked || family==null || demo) return@task
-        try {
-            authorized { api,key -> api.call(path,body,key) }
-        } catch(e:IOException) {
-            status=Status.UNCERTAIN
-            return@task
-        } catch(e:ServerError) {
-            status=if(e.status==404) Status.MISSING else Status.ERROR
-            return@task
-        }
+        val record=checkNotNull(session)
+        Outbox(record).add(path,body)
+        io { vault.save(record) }
+        counts(record)
         accepted()
         try {
             fetch("")
-            status=Status.SENT
-        } catch(e:Denied) {
-            throw e
-        } catch(_:Exception) {
-            status=Status.SAVED
+            status=if(rejected>0) Status.MISSING else Status.SENT
+        } finally {
+            if(pending>0) schedule(getApplication())
         }
+    }
+
+    fun dismissRejected() = task {
+        val record=checkNotNull(session)
+        record.remove("rejected")
+        io { vault.save(record) }
+        counts(record)
     }
 
     fun logout() = task {
@@ -229,7 +275,7 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
             username = ""
             return@task
         }
-        val old = session ?: if (vault.exists()) runCatching { io { vault.read() } }.getOrNull() else null
+        val old = if (vault.exists()) runCatching { io { vault.read() } }.getOrNull() else null
         wipe()
         status = Status.IDLE
         if (old != null) runCatching {

@@ -74,10 +74,14 @@ class DeviceTest {
                 "children":[{"school_id":"a","child_id":"1","school_name":"DEMO-A","first_name":"A","last_name":"Démo"},
                 {"school_id":"b","child_id":"2","school_name":"DEMO-B","first_name":"B","last_name":"Démo"}],
                 "bills":[],"reports":[],"posts":[],"alerts":[],"papers":[]}""")
-            vault.save(JSONObject().put("snapshot",raw).put("user","demo-parent")
+            val record=JSONObject()
+            Outbox(record).add("family/papers/1",JSONObject().put("description","secret-document"))
+            vault.save(record.put("snapshot",raw).put("user","demo-parent")
                 .put("origin","https://127.0.0.1:1").put("refresh_token","offline-test"))
             val file = File(ctx.noBackupFilesDir,"family.cache")
             assertFalse(file.readText().contains("demo-parent"))
+            assertFalse(file.readText().contains("secret-document"))
+            assertEquals(1,Outbox(Vault(ctx).read()).size)
             assertEquals(2,Family(Vault(ctx).read().getJSONObject("snapshot")).schools.size)
             ActivityScenario.launch(MainActivity::class.java).use { activity ->
                 activity.onActivity {
@@ -100,6 +104,7 @@ class DeviceTest {
                 activity.onActivity {
                     val vm = androidx.lifecycle.ViewModelProvider(it)[ParentModel::class.java]
                     assertEquals(Status.OFFLINE,vm.status)
+                    assertEquals(1,vm.pending)
                     assertEquals(2,vm.family!!.schools.size)
                     assertFalse(vm.locked)
                     vm.background()

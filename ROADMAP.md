@@ -163,7 +163,7 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Guide de publication](web/README.md#devoirs-et-échanges) · [Tests des deux écoles](backend/tests/test_messaging.py)
 
-## Phase 8 — Application Android parents en cours
+## Phase 8 — Application Android parents · livraison technique 0.8.2
 
 - [x] Connecter un parent, changer le mot de passe initial et rattacher une école par invitation.
 - [x] Séparer les enfants et les établissements et afficher la date de la dernière synchronisation.
@@ -173,8 +173,10 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 - [x] Lire les PDF et images dans l’application et conserver une copie chiffrée après ouverture.
 - [x] Répondre aux fils privés, déclarer un devoir réalisé, accuser réception et demander un document en ligne.
 - [x] Afficher des notifications locales discrètes à la synchronisation.
-- [ ] Configurer les notifications push en arrière-plan avec le service retenu pour le déploiement.
-- [ ] Vérifier les interruptions réseau sur téléphones physiques et préparer la signature de publication.
+- [x] Synchroniser en arrière-plan et rejouer les actions hors ligne sans doublon.
+- [x] Intégrer Firebase Cloud Messaging en option et préparer le bundle de publication.
+- [ ] Valider les push sur le projet Firebase du pilote.
+- [ ] Vérifier les interruptions réseau sur téléphones physiques et signer avec la clé de publication.
 
 [Installation et limites de la version de test](android/README.md)
 
