@@ -9,12 +9,20 @@ class RehearsalTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     private fun click(label:String) {
-        ui.onNode(hasText(label) and hasClickAction()).performClick()
+        val button = ui.onNode(hasText(label) and hasClickAction())
+        if (button.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsProperties.Selected)) {
+            button.performScrollTo()
+        }
+        button.assertIsDisplayed().performClick()
     }
 
     private fun visible(label:String) {
-        ui.waitUntil(15000) { ui.onAllNodesWithText(label, substring=true)
+        try {
+            ui.waitUntil(15000) { ui.onAllNodesWithText(label, substring=true)
             .fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("Missing demonstration text [$label]",e)
+        }
         ui.onAllNodesWithText(label, substring=true).onFirst().assertIsDisplayed()
     }
 
