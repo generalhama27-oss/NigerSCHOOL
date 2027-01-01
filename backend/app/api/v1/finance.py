@@ -37,7 +37,7 @@ class Reversal(Form):
 
 @router.get("")
 def ledger(ctx: Cashier):
-    return run(ctx, """SELECT i.id,i.invoice_number,i.total_amount,i.issued_at,
+    return run(ctx, """SELECT i.id,i.invoice_number,i.total_amount,i.issued_at,i.due_date,
         s.first_name,s.last_name,s.matricule,y.label AS year,
         (SELECT string_agg(description, ', ') FROM invoice_lines WHERE invoice_id=i.id) AS label,
         i.total_amount-coalesce(sum(p.amount) FILTER (WHERE p.status='confirmed'),0) AS balance,

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
-from app.api.v1 import auth, me, users, configuration, portal, school, records, files, teaching, attachments, results, finance, annual
+from app.api.v1 import auth, me, users, configuration, portal, school, records, files, teaching, attachments, results, finance, billing, annual
 from app.core.config import get_settings
 from app.db.session import get_engine
 
@@ -13,7 +13,7 @@ app = FastAPI(
     docs_url="/api/v1/docs" if settings.docs_enabled else None,
     redoc_url=None,
 )
-for module in (auth, me, users, configuration, portal, school, records, files, teaching, attachments, results, finance, annual):
+for module in (auth, me, users, configuration, portal, school, records, files, teaching, attachments, results, finance, billing, annual):
     app.include_router(module.router, prefix="/api/v1")
 
 

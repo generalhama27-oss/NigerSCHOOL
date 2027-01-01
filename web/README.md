@@ -117,7 +117,7 @@ Avec 8/10 de coefficient 1 et 12/20 de coefficient 3, la moyenne de mathématiqu
 
 ## Caisse et factures
 
-La direction active **Finance** dans la configuration de chaque école. La direction et la comptabilité disposent alors de **Caisse et factures**. Utiliser HTTPS ou localhost. Les tables et contrôles PostgreSQL existent déjà dans les migrations 0001 à 0013.
+La direction active **Finance** dans la configuration de chaque école. La direction et la comptabilité disposent alors de **Caisse et factures**. Utiliser HTTPS ou localhost. Sauvegarder la base et appliquer la migration 0014 avec `alembic upgrade head` avant de démarrer cette version.
 
 1. Sélectionner une inscription active de l’année courante et saisir le libellé des frais ainsi qu’un montant entier positif en XOF. Confirmer l’émission.
 2. Retrouver la facture par matricule, nom ou numéro. Saisir la somme reçue en espèces. Chaque versement produit un reçu numéroté imprimable. Le solde global inclut les années antérieures.
@@ -125,4 +125,18 @@ La direction active **Finance** dans la configuration de chaque école. La direc
 
 Exemple de contrôle sur les deux écoles fictives : une facture de 25 000 XOF suivie de 10 000 XOF laisse 15 000 XOF à payer. Un versement de 15 001 XOF est refusé. Après règlement du solde, contre-passer le premier versement rétablit une créance de 10 000 XOF.
 
-En cas de coupure après confirmation, vérifier le journal avant une nouvelle saisie. Chaque nouvelle saisie peut créer une opération distincte. Ce premier lot couvre les frais individuels et les espèces.
+En cas de coupure après confirmation, vérifier le journal avant une nouvelle saisie. Chaque nouvelle saisie peut créer une opération distincte. Seules les espèces sont encaissées depuis ce portail.
+
+### Grilles et échéances
+
+Dans **Tarifs, échéances et facturation par classe**, sélectionner une classe. La direction définit pour son niveau une ligne par échéance de l’année scolaire courante. Par exemple, saisir trois lignes de 30 000 XOF à trois dates différentes pour une scolarité de 90 000 XOF. Le total affiché est celui du niveau par élève. Pour corriger une ligne avant utilisation, la retirer et la recréer.
+
+La direction ou la comptabilité lance **Facturer** pour la classe et l’échéance voulues. Chaque inscription active donne lieu à une facture. Une seconde exécution inclut les nouveaux inscrits et ignore les élèves déjà facturés pour cette échéance, même après un changement de classe. L’émission est manuelle. Les échéances utilisées sont verrouillées. Les factures individuelles saisies séparément ne sont pas déduites automatiquement de la grille.
+
+### Documents et accès familial
+
+La caisse fournit des PDF en français. Dans **Mes enfants**, le responsable légal choisit l’école puis développe le solde de l’enfant pour voir les montants par facture et télécharger les documents. Le solde inclut les échéances futures déjà facturées. La facture indique le solde à la date du téléchargement. Un reçu contre-passé reste dans le journal interne et ne peut plus être téléchargé.
+
+### Rapprochement quotidien
+
+Choisir la journée en heure de Niamey. Le net attendu est la somme des espèces reçues ce jour moins les contre-passations enregistrées ce jour, même si le reçu d’origine est antérieur. Saisir la variation physique de caisse (fin moins début, hors apports et retraits non scolaires). Tout écart exige une justification. L’historique conserve les contrôles datés, le compte utilisateur, le net attendu, le montant déclaré et la différence. Ce contrôle ne bloque pas la caisse. Après une nouvelle opération, refaire le rapprochement.

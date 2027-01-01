@@ -194,6 +194,16 @@ function Portal() {
     const data = await r.json();
     if (!r.ok) {
       const extra: Record<string, string> = {
+        fee_in_use: t(
+          "Cette échéance a déjà été facturée.",
+          "Already invoiced.",
+          "An riga an yi caji.",
+        ),
+        count_invalid: t(
+          "Vérifiez la date et justifiez tout écart.",
+          "Check date and explain any discrepancy.",
+          "Duba rana da dalilin bambanci.",
+        ),
         overpayment: t(
           "Ce montant dépasse le solde.",
           "Amount exceeds balance.",

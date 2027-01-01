@@ -13,6 +13,8 @@ Les migrations 0010 et 0011 couvrent la [phase 4](web/README.md#cours-et-présen
 
 Les migrations 0012 et 0013 couvrent le module de [notes et bulletins](web/README.md#notes-et-bulletins). Le portail distingue les cycles numériques de la maternelle. Les responsables légaux retrouvent les bulletins publiés dans **Mes enfants**. Les règles et le modèle de démonstration restent à confirmer avant un usage réel.
 
+La migration 0014 complète la [caisse et la facturation](web/README.md#caisse-et-factures). Le module Finance doit être activé séparément dans chaque établissement.
+
 ## Structure
 - backend/app : API (api/v1, core, db, deps.py, cli.py) ; backend/migrations : Alembic ; backend/tests : tests sur vraie base
 - infrastructure : Nginx, WireGuard, sauvegardes ; docker-compose.yml ; docs

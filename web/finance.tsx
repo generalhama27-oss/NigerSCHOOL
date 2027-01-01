@@ -1,3 +1,4 @@
+import { Doc, Billing } from "./billing";
 import { useState, useEffect, type FormEvent } from "react";
 type Student = {
   id: string;
@@ -14,6 +15,7 @@ type Bill = Pick<
 > & {
   invoice_number: string;
   issued_at: string;
+  due_date: string | null;
   label: string;
   total_amount: number;
   balance: number;
@@ -95,6 +97,13 @@ export function Finance({ request, t, roles, school }: Props) {
     <div className="cash">
       <style>{`.cash section{margin-bottom:16px;overflow-wrap:anywhere}.cash form{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.cash label{flex:1;min-width:min(200px,100%)}.cash input,.cash select{width:100%}.cash article{border-top:1px solid #ccd;padding:12px 0}.cash [role=alert]{position:sticky;top:0;background:#fff1eb;padding:12px;color:#902000;z-index:3}@media print{body *{visibility:hidden}.cash article.printable,.cash article.printable *{visibility:visible}.cash article.printable{position:absolute;inset:0;background:white}.cash article.printable form,.cash article.printable button{display:none}}`}</style>
       {error && <p role="alert">{error}</p>}
+      <Billing
+        request={request}
+        t={t}
+        director={roles.includes("direction")}
+        refresh={load}
+        version={rows}
+      />
       <section>
         <h2>
           {t("Nouvelle facture", "New invoice", "Sabuwar takardar kuɗi")} ·{" "}
@@ -170,6 +179,12 @@ export function Finance({ request, t, roles, school }: Props) {
                 {t("Reste", "Balance", "Ragowa")} {money(b.balance)}
               </strong>
             </p>
+            {b.due_date && (
+              <p>
+                {t("Échéance", "Due date", "Ranar biya")} · {b.due_date}
+              </p>
+            )}
+            <Doc request={request} t={t} id={b.id} />
             {b.balance > 0 && (
               <form onSubmit={(e) => submit(e, "invoices/" + b.id + "/cash")}>
                 <label>
@@ -215,6 +230,7 @@ export function Finance({ request, t, roles, school }: Props) {
                       >
                         {t("Imprimer le reçu", "Print receipt", "Buga rasit")}
                       </button>
+                      <Doc request={request} t={t} id={b.id} receipt={r.id} />
                       {roles.includes("direction") && (
                         <form
                           onSubmit={(e) =>

@@ -1,3 +1,4 @@
+import { Balance, type FamilyBill } from "./billing";
 import { downloadCard } from "./results";
 import { useState, useEffect } from "react";
 type Notice = {
@@ -30,6 +31,7 @@ export function FamilyView({
   t: (fr: string, en: string, ha: string) => string;
   logout: () => void;
 }) {
+  const [bills, setBills] = useState<FamilyBill[]>([]);
   const [children, set] = useState<Child[]>([]),
     [cards, setCards] = useState<
       {
@@ -53,6 +55,7 @@ export function FamilyView({
       );
       notify(await request("family/alerts"));
       setCards(await request("family/reports"));
+      setBills(await request("family/billing"));
       set(rows);
       pick((prev) =>
         rows.some((r: Child) => r.school_id === prev)
@@ -109,6 +112,13 @@ export function FamilyView({
                 {c.first_name} {c.last_name}
               </h2>
               {c.matricule} · {c.year_label} · {c.class_name || "—"}
+              <Balance
+                rows={bills.filter(
+                  (b) => b.school_id === school && b.child_id === c.child_id,
+                )}
+                request={request}
+                t={t}
+              />
               {cards
                 .filter(
                   (r) => r.school_id === school && r.child_id === c.child_id,

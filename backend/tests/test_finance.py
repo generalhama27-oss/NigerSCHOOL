@@ -57,3 +57,47 @@ def test_cash(client, demo_accounts, school, other):
     row = ledger()[0]
     assert row["balance"] == 10000
     assert row["receipts"][0]["reason"] == body["reason"]
+
+    parent = auth(school+".parent")
+    child = client.get("/api/v1/family",headers=parent).json()[0]["child_id"]
+    group = next(s["class_id"] for s in client.get("/api/v1/students",headers=head).json() if s["id"]==child)
+    groups = client.get(base+"/rates",headers=head).json()["groups"]
+    g = next(x for x in groups if x["id"]==group)
+    rate = dict(level=g["level_id"],label="Tranche",amount=30000,due=g["start_date"])
+    post("/rates",rate,403)
+    post("/rates",rate,404,foreign)
+    fee = post("/rates",rate,200,head)["id"]
+    post("/rates",rate,409,head)
+    spare = post("/rates",dict(rate,due=g["end_date"]),200,head)["id"]
+    post("/rates/"+spare+"/withdraw",{},200,head)
+    batch = "/batch/"+group+"/"+fee
+    post(batch,{},404,foreign)
+    assert post(batch,{})["created"] > 1
+    assert post(batch,{})["created"] == 0
+    post("/rates/"+fee+"/withdraw",{},409,head)
+    family = "/api/v1/family/billing"
+    bills = client.get(family,headers=parent).json()
+    mine = next(b for b in bills if b["child_id"]==child and b["label"]=="Tranche")
+    key = mine["id"]
+    other_id = next(b["id"] for b in ledger() if b["id"] not in {x["id"] for x in bills})
+    assert client.get(family+"/"+other_id+".pdf",headers=parent).status_code==404
+    assert client.get(base+"/documents/"+key+".pdf",headers=foreign).status_code==404
+    rid = post("/invoices/"+key+"/cash",dict(amount=8000,token=str(uuid4())))["id"]
+    assert next(b for b in client.get(family,headers=parent).json() if b["id"]==key)["balance"]==22000
+    from io import BytesIO
+    from pypdf import PdfReader
+    for suffix,amount in [("", "22 000 XOF"),("?receipt="+rid,"8 000 XOF")]:
+        for url,headers in [(family,parent),(base+"/documents",cashier)]:
+            doc = client.get(url+"/"+key+".pdf"+suffix,headers=headers)
+            assert doc.status_code==200,doc.text[:100]
+            assert amount in PdfReader(BytesIO(doc.content)).pages[0].extract_text()
+    post("/receipts/"+rid+"/reverse",body,200,head)
+    assert client.get(family+"/"+key+".pdf?receipt="+rid,headers=parent).status_code==404
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    day = datetime.now(ZoneInfo("Africa/Niamey")).date().isoformat()
+    url = base+"/cashbook/"+day
+    assert client.get(url,headers=head).json()["expected"]==15000
+    post("/counts",dict(day=day,counted=14900),422)
+    assert post("/counts",dict(day=day,counted=14900,note="À vérifier"))["gap"]==-100
+    assert client.get(url,headers=head).json()["history"][0]["data"]["counted"]==14900
