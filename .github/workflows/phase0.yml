@@ -18,6 +18,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y restic
       - name: Tester les deux écoles, restaurer et mesurer les lectures
         run: bash scripts/recette.sh
+      - run: python -m unittest infrastructure.ops.test_monitor
       - run: bash scripts/check-compose.sh
   web:
     runs-on: ubuntu-latest

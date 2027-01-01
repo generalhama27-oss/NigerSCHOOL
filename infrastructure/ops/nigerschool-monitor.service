@@ -1,0 +1,11 @@
+[Unit]
+Description=Contrôle de disponibilité NigerSCHOOL
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/NigerSCHOOL
+EnvironmentFile=/etc/nigerschool/monitor.env
+StateDirectory=nigerschool
+UMask=0077
+ExecStart=/usr/bin/python3 infrastructure/ops/monitor.py

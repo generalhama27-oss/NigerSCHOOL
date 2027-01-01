@@ -11,6 +11,8 @@ EnvironmentFile=/etc/nigerschool/backup.env
 Environment=NS_BACKUP_MODE=compose
 ExecStartPre=/usr/bin/mountpoint -q /mnt/nigerschool-backup
 ExecStart=/usr/bin/bash /opt/NigerSCHOOL/infrastructure/backup/backup.sh
+StateDirectory=nigerschool
+ExecStartPost=/usr/bin/touch /var/lib/nigerschool/backup-ok
 UMask=0077
 PrivateTmp=true
 TimeoutStartSec=4h

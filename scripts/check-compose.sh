@@ -16,9 +16,12 @@ networks:
     internal: true
   front: {}
 YAML
-dc=(docker compose -p "$project" --env-file /dev/null -f docker-compose.yml -f "$tmp/lan.yml")
+export NS_ARCHIVE_DIR="$tmp/archive"
+mkdir "$NS_ARCHIVE_DIR"
+dc=(docker compose -p "$project" --env-file /dev/null -f docker-compose.yml -f infrastructure/ops/wal.yml -f "$tmp/lan.yml")
 cleanup() {
   "${dc[@]}" down -v --remove-orphans >/dev/null
+  docker run --rm -v "$tmp/archive:/archive" postgres:16 chown -R "$(id -u):$(id -g)" /archive
   rm -rf "$tmp"
 }
 export NS_DB_NAME=ns_demo_check NS_CERT_DIR="$tmp/certs" NS_WEB_DIR="$tmp/web"
@@ -37,7 +40,7 @@ if [[ -n ${NS_BUILD_CA:-} ]]; then
   args+=(--secret "id=pip_ca,src=$NS_BUILD_CA")
 fi
 docker build "${args[@]}" -t "$project-api" -t "$project-migrate" backend
-"${dc[@]}" up --no-build -d
+bash scripts/install.sh drill "$project" "$tmp"
 "${dc[@]}" exec -T nginx nginx -t
 lan=https://$("${dc[@]}" port nginx 443)
 wan=https://$("${dc[@]}" port nginx 8443)
@@ -61,3 +64,17 @@ for school in demo-a demo-b; do
   curl "${post[@]}" --haproxy-protocol -H 'X-Access: local' "$wan/api/v1/auth/login" | grep -q mfa_enrollment_required
 done
 echo "HTTPS local et distant, migrations et accès des deux directions validés"
+export NS_HEALTH_URL="$lan/api/v1/health" NS_CA_FILE="$tmp/certs/fullchain.pem"
+export NS_REMOTE_ONLY=1 NS_STATE="$tmp/state" NS_ALERT_URL=""
+python -c 'import sys; from infrastructure.ops.monitor import sql; assert sql(sys.argv[1:])' "${dc[@]}"
+monitor() { python infrastructure/ops/monitor.py; }
+monitor
+"${dc[@]}" stop api
+if monitor > "$tmp/alert"; then exit 1; fi
+grep -q incident "$tmp/alert"
+if monitor > "$tmp/repeat"; then exit 1; fi
+test ! -s "$tmp/repeat"
+"${dc[@]}" start api
+curl "${curlargs[@]}" "$NS_HEALTH_URL" >/dev/null
+monitor | grep -q recovered
+echo "Panne, déduplication et rétablissement validés"

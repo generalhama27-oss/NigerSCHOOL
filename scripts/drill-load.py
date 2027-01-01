@@ -35,11 +35,17 @@ def main():
         headers = {"Authorization": "Bearer " + token, "X-Access": "local"}
         tasks.append((name, uid, school, route, headers))
     assert len(tasks) == 4
-    with TestClient(app) as client, ThreadPoolExecutor(max_workers=8) as pool:
-        times = sorted(pool.map(lambda task: measure(client, task), tasks * 25))
-    print(f"100 lectures, 8 fils, p95 {times[94]:.3f} s, maximum {times[-1]:.3f} s")
-    assert times[-1] < 3
-
+    with TestClient(app) as client:
+        for workers in (8, 16, 24):
+            start = perf_counter()
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                times = sorted(pool.map(lambda task: measure(client, task), tasks * 25))
+            throughput = 100 / (perf_counter() - start)
+            print(f"100 lectures, {workers} fils, p95 {times[94]:.3f} s, max {times[-1]:.3f} s, {throughput:.1f} req/s")
+            if workers == 8:
+                assert times[-1] < 3
+            elif times[-1] >= 3:
+                print("Seuil de 3 secondes dépassé sous charge renforcée")
 
 if __name__ == "__main__":
     main()

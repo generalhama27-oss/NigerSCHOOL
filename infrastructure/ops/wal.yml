@@ -1,0 +1,18 @@
+services:
+  db:
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_library=basic_archive
+      - -c
+      - basic_archive.archive_directory=/archive/wal
+      - -c
+      - archive_timeout=300
+    volumes:
+      - type: bind
+        source: ${NS_ARCHIVE_DIR:?répertoire WAL requis}
+        target: /archive
+        bind:
+          create_host_path: false

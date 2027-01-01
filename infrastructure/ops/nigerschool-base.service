@@ -1,0 +1,12 @@
+[Unit]
+Description=Copie physique PostgreSQL avec contrôle du manifeste
+After=docker.service
+Requires=docker.service
+RequiresMountsFor=/mnt/nigerschool-backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/NigerSCHOOL
+ExecStartPre=/usr/bin/mountpoint -q /mnt/nigerschool-backup
+ExecStart=/bin/bash -ec 'docker compose exec -T -u postgres db sh < infrastructure/ops/base.sh'
+TimeoutStartSec=4h

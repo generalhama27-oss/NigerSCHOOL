@@ -1,0 +1,10 @@
+[Unit]
+Description=Copie physique NigerSCHOOL
+
+[Timer]
+OnCalendar=*-*-* 00:15:00 Africa/Niamey
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target
