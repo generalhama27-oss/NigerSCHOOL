@@ -1,11 +1,29 @@
 #!/usr/bin/env bash
-# Sauvegarde chiffrée : base + documents. Variables : PGDATABASE, DOCS_DIR, RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE
+# Une instance par dépôt Restic. Le dépôt doit être initialisé sur un support indépendant.
 set -euo pipefail
-: "${PGDATABASE:?}" "${DOCS_DIR:?}" "${RESTIC_REPOSITORY:?}" "${RESTIC_PASSWORD_FILE:?}"
-tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-pg_dump -Fc -f "$tmp/db.dump"
-pg_dumpall --roles-only -f "$tmp/roles.sql"
-restic backup --quiet --tag niger-school "$tmp/db.dump" "$tmp/roles.sql" "$DOCS_DIR"
-restic forget --quiet --tag niger-school --group-by host,tags --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune
+umask 077
+: "${PGDATABASE:?}" "${RESTIC_REPOSITORY:?}" "${RESTIC_PASSWORD_FILE:?}"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+exec 9>"${NS_BACKUP_LOCK:-/run/nigerschool-backup.lock}"
+flock -n 9 || { echo "Sauvegarde déjà en cours" >&2; exit 1; }
+cmd=()
+case "${NS_BACKUP_MODE:-postgres}" in
+  postgres) ;;
+  compose) cmd=(docker compose exec -T db) ;;
+  drill) cmd=(docker exec "${NS_DRILL_SOURCE:?}") ;;
+  *) exit 2 ;;
+esac
+user=()
+if [[ -n ${PGUSER:-} ]]; then user=(-U "$PGUSER"); fi
+"${cmd[@]}" pg_dump "${user[@]}" -Fc -d "$PGDATABASE" > "$tmp/db.dump"
+"${cmd[@]}" pg_dumpall "${user[@]}" --roles-only > "$tmp/roles.sql"
+test -s "$tmp/db.dump" && test -s "$tmp/roles.sql" || exit 1
+if [[ -n ${DOCS_DIR:-} ]]; then
+  tar -C "$DOCS_DIR" -cf "$tmp/documents.tar" .
+fi
+# Les chemins du dépôt et du fichier de clé doivent être absolus.
+(cd "$tmp" && restic backup --quiet --tag niger-school .)
 restic check --quiet
+restic forget --quiet --tag niger-school --group-by host,tags --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune
 echo "Sauvegarde OK $(date -Is)"

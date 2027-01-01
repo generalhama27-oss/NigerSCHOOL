@@ -136,6 +136,9 @@ def test_results(client, owner, demo_accounts, school, other, scale):
     assert latest()["version"] == 4 and float(
         latest()["general_average"]
     ) == pytest.approx(round(scale * 43 / 60, 2))
+    summary = next(row for row in call(head, "statistics")["rows"] if row["id"] == group)
+    assert summary["cards"] == 1
+    assert abs(float(summary["mean_pct"]) - float(latest()["general_average"])*100/scale) < 0.01
     assert call(parent, url) == original
     assert "Moyenne générale" in PdfReader(BytesIO(original)).pages[0].extract_text()
     if school == "demo-a":

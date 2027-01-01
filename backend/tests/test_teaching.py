@@ -72,6 +72,10 @@ def test_teaching(client, demo_accounts, school, other):
     marks[2]["minutes"] = 15
     call(teacher, "/roll", body)
     assert call(monitor, url)[2]["minutes"] == 15
+    snapshot = client.get("/api/v1/statistics", headers=head).json()
+    summary = next(row for row in snapshot["rows"] if row["id"] == a)
+    assert (summary["calls"], summary["late"], summary["absent"]) == (3, 1, 1)
+    assert float(summary["attendance"]) == 66.67
     marks[1].update(status="excused", reason="Maladie")
     call(teacher, "/roll", body, 403)
     call(monitor, "/roll", body)

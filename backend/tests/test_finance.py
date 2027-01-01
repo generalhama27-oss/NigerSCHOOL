@@ -56,6 +56,8 @@ def test_cash(client, demo_accounts, school, other):
     post(reverse,body,409,head)
     row = ledger()[0]
     assert row["balance"] == 10000
+    money = client.get("/api/v1/statistics", headers=head).json()["money"]
+    assert [int(money[k]) for k in ("billed","paid","balance")] == [25000,15000,10000]
     assert row["receipts"][0]["reason"] == body["reason"]
 
     parent = auth(school+".parent")

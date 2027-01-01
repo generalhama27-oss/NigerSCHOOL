@@ -56,3 +56,5 @@ Pour une installation durable, préparer les secrets de `.env.example` dans `.en
 Seul Nginx doit transmettre un unique en-tête `X-Access: local` depuis le réseau local. En son absence ou en cas d’ambiguïté, le traitement distant s’applique. Après activation du second facteur, attendre le code suivant. Les comptes élèves restent bloqués en V1. Le réglage `NS_STUDENT_ACCESS_V2=true` est réservé aux essais isolés du backend.
 
 [GitHub Actions](.github/workflows/phase0.yml) exécute les tests Python et le contrôle Compose à chaque envoi et demande de fusion. Les rôles métier détaillés, la restauration chronométrée et la recette sur site font partie des prochaines étapes.
+
+La phase 9 nécessite la migration 0019. Voir la [recette des deux écoles](docs/RECETTE-V2.1.md) et la [sauvegarde nocturne](infrastructure/backup/README.md).

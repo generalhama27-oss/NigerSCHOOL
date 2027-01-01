@@ -186,7 +186,8 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 - [x] Tester les refus sans résidu, l’audit des corrections et les droits inter-établissements.
 - [x] Restaurer la base chiffrée et ses rôles sur une instance vierge puis mesurer 100 lectures sur cette copie.
 - [ ] Confirmer la reprise sur matériel distinct, la coupure physique, les délais de reprise et la charge du pilote.
-- [ ] Statuer sur EF-19 et EF-20, finir les essais Android sur appareil et faire signer la réception.
+- [x] Intégrer EF-19 et EF-20, les exports et le minuteur de sauvegarde Restic.
+- [ ] Activer les sauvegardes sur support indépendant, valider les profils et indicateurs du pilote, finir les essais Android sur appareil et faire signer la réception.
 
 ## Étapes suivantes
 

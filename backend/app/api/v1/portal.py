@@ -60,6 +60,8 @@ def dashboard(ctx: Ctx = Depends(ctx_ready)):
     if ctx.roles & {"direction","cycle_manager","teacher"}:
         allowed.add("results")
     prefs = settings(ctx)
+    if ctx.roles & {"direction", "supervisor"} and "discipline" in prefs.get("modules", []):
+        allowed.add("discipline")
     if ctx.roles & {"direction","teacher"} and set(prefs.get("modules", [])) & {"assignments","messages","documents"}:
         allowed.add("communications")
     if ctx.roles & {"direction", "secretariat"} and "documents" in prefs.get("modules", []):

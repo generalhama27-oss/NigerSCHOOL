@@ -61,7 +61,7 @@ La seconde commande construit un projet Compose éphémère avec certificats de 
 
 - Refaire T-14 à T-16 sur le réseau, la machine de secours et les effectifs simultanés du pilote, y compris les écritures et PDF. Mesurer la disponibilité sur un mois.
 - Organiser les sauvegardes indépendantes, les clés hors serveur et l’exercice mensuel. Vérifier la reprise des secrets MFA, des documents externes éventuels et de la configuration. La copie logique seule ne démontre ni une perte maximale de 15 minutes ni la reprise de tout le site en quatre heures.
-- Confirmer le périmètre de priorité 2. EF-19 reste à développer pour les incidents disciplinaires à accès restreint. Le paramètre de configuration existe. Pour EF-20, comparer statistiques et exports aux besoins du pilote.
+- Confirmer le périmètre de priorité 2. Pour EF-19, valider les profils autorisés avec la direction. Pour EF-20, comparer statistiques et exports aux besoins du pilote.
 - Terminer la recette sur téléphones physiques avec Firebase actif et signature de publication. Faire valider la confidentialité et les transferts éventuels par le référent juridique.
 - Consigner les anomalies, leurs corrections et les résultats de contre-test avant décision. Aucune signature n’est présumée.
 
@@ -69,3 +69,12 @@ La seconde commande construit un projet Compose éphémère avec certificats de 
 |---|---|---|
 | Validation technique du site | À désigner | En attente |
 | Réception par la direction | À désigner | En attente |
+
+## Complément de phase 9 — migration 0019
+
+Cette mise à jour complète les essais initiaux ci-dessus. Appliquer `alembic upgrade head` avant le déploiement conjoint du serveur et du portail.
+
+- EF-19. Activer Discipline dans la configuration. La direction et les surveillants voient les dossiers de leur école. Un incident concerne un élève inscrit et une date de l’année courante au plus tard aujourd’hui à Niamey. La consultation, la déclaration et la clôture sont journalisées sans recopier les récits. La clôture avec mesure prise est définitive. Aucun dossier dans les exports ou les vues familiales.
+- EF-20. Le droit Statistiques ouvre les bilans par année et classe. Le responsable de cycle conserve son périmètre. Les effectifs comptent les inscriptions actives ou terminées. Chaque relevé d’appel compte, y compris les relevés par séance. Le taux de présence inclut les retards parmi les présences. Les moyennes utilisent les derniers bulletins périodiques publiés, ramenés sur 100, sans appréciations non chiffrées. Les totaux financiers annuels sont réservés à la direction avec le module Finance actif. Ils excluent les brouillons, les factures annulées et les paiements contre-passés.
+- Les exports CSV et XLSX portent sur toute l’année sélectionnée dans la limite des cycles autorisés. Le sélecteur de cycle filtre uniquement le tableau à l’écran. Les libellés des fichiers sont en français. Les exports sont journalisés.
+- La [sauvegarde nocturne](../infrastructure/backup/README.md) nécessite le support indépendant, une clé et l’activation du minuteur sur l’hôte cible. La recette vérifie le script, le dépôt chiffré, les données des deux écoles et un fichier externe témoin.

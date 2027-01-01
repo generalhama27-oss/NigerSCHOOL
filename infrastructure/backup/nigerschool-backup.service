@@ -1,0 +1,16 @@
+[Unit]
+Description=Sauvegarde chiffrée NigerSCHOOL
+After=docker.service
+Requires=docker.service
+RequiresMountsFor=/mnt/nigerschool-backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/NigerSCHOOL
+EnvironmentFile=/etc/nigerschool/backup.env
+Environment=NS_BACKUP_MODE=compose
+ExecStartPre=/usr/bin/mountpoint -q /mnt/nigerschool-backup
+ExecStart=/usr/bin/bash /opt/NigerSCHOOL/infrastructure/backup/backup.sh
+UMask=0077
+PrivateTmp=true
+TimeoutStartSec=4h

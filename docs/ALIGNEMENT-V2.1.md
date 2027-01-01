@@ -28,5 +28,5 @@ Le [cahier des charges v2.1](NIGER_SCHOOL_Cahier_des_charges_v2.1.docx) fait foi
 | EF-12 et EF-13 | 1 | Phase 6 testée sur les deux écoles. Grilles par niveau, échéances, facturation individuelle et collective en XOF, PDF, soldes familiaux et rapprochement des espèces avec contre-passations motivées. |
 | EF-14 | 1 | Phases 7 et 8. Consultation parentale des présences, devoirs, résultats publiés et soldes. |
 | EF-15 à EF-17 | 2 | Phases 4 et 7. Horaires sans conflit, devoirs, annonces de classe, fils privés et pièces jointes disponibles. Calendrier, filtres, annonces par cycle et établissement, notifications du portail et accusés de lecture testés sur les deux écoles. |
-| EF-18 à EF-20 | 2 | Demandes de documents livrées en phase 7 avec traitement par la direction et le secrétariat. Discipline, statistiques et exports à vérifier en recette. |
+| EF-18 à EF-20 | 2 | Demandes de documents livrées en phase 7 avec traitement par la direction et le secrétariat. Incidents réservés à la direction et aux surveillants, indicateurs par classe et exports CSV et XLSX en phase 9. |
 | EF-21 | 1 | Dès la phase 2 puis Android. Français, anglais et haoussa. |

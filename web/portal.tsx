@@ -1,3 +1,4 @@
+import { Oversight } from "./oversight";
 import { Papers } from "./papers";
 import { Communications } from "./communications";
 import { Finance } from "./finance";
@@ -142,6 +143,12 @@ function Portal() {
         "Darussa da halarta",
       ),
       icon: GraduationCap,
+    },
+    {
+      id: "discipline", title: t("Incidents", "Incidents", "Laifukan ɗalibai"), icon: FileText,
+    },
+    {
+      id: "statistics", title: t("Statistiques", "Statistics", "Ƙididdiga"), icon: LayoutDashboard,
     },
     {
       id: "papers",
@@ -829,6 +836,7 @@ function Portal() {
               </div>
             </>
           )}
+          {(page === "discipline" || page === "statistics") && <Oversight key={page} page={page} request={request} t={t} />}
           {page === "papers" && <Papers request={request} t={t} />}
           {page === "communications" && (
             <Communications request={request} t={t} />
