@@ -66,3 +66,4 @@ Pour une installation avec archivage continu, utiliser le [guide d’administrat
 Consulter le [plan d’adaptation](docs/pilote/PLAN-ADAPTATION.md) et le questionnaire vierge en [Word](docs/pilote/Questionnaire-NigerSCHOOL.docx) ou [PDF](docs/pilote/Questionnaire-NigerSCHOOL.pdf). Conserver toutes les réponses et pièces de l’école hors du dépôt.
 
 Pour la réunion de direction, utiliser la [présentation de NigerSCHOOL](docs/pilote/Presentation-NigerSCHOOL.pdf) et le [scénario de démonstration avec DEMO-A et DEMO-B](docs/pilote/DEMONSTRATION.md).
+Consultez le [compte rendu de la répétition technique](docs/pilote/REPETITION.md) pour retrouver les chiffres vérifiés et les limites de la démonstration hors connexion.

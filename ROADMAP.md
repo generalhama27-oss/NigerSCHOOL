@@ -200,6 +200,7 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 - [x] Préparer le questionnaire de collecte en [Word](docs/pilote/Questionnaire-NigerSCHOOL.docx) et [PDF](docs/pilote/Questionnaire-NigerSCHOOL.pdf).
 - [x] Définir le [plan d’adaptation et le registre des décisions](docs/pilote/PLAN-ADAPTATION.md).
 - [x] Préparer la [présentation à la direction](docs/pilote/Presentation-NigerSCHOOL.pdf) et le [scénario de 30 minutes](docs/pilote/DEMONSTRATION.md).
+- [x] Répéter le scénario avec les deux écoles fictives et préparer les captures de secours. Voir le [compte rendu](docs/pilote/REPETITION.md).
 - [ ] Présenter les deux écoles fictives et consigner le premier essai retenu avec la direction.
 - [ ] Choisir l’école, confirmer les responsables et collecter les règles et modèles anonymisés hors dépôt.
 - [ ] Valider les écarts, configurer le pilote en préproduction et tester les adaptations sur les trois profils.
