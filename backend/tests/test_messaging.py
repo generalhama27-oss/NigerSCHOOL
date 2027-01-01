@@ -72,6 +72,8 @@ def test_communications(client, demo_accounts, school, other, monkeypatch):
     api(head, board, dict(post, kind="document", file=dict(file, data="bad")), 422)
     doc = api(head, board, dict(post, kind="document", file=file))["id"]
     rows = api(parent, inbox)
+    mobile=api(parent,"family/snapshot")
+    assert next(r for r in mobile["posts"] if r["id"]==doc)["filename"]=="plan.png"
     assert {"notice", "homework", "document", "message"} <= {r["kind"] for r in rows}
     assert not any(r["id"] in (task, msg, doc) for r in api(outsider, inbox))
     for who in (outsider, parent):
@@ -142,6 +144,8 @@ def test_communications(client, demo_accounts, school, other, monkeypatch):
     api(office, "papers/" + rid, dict(status="processing"))
     api(office, "papers/" + rid, dict(status="ready"), 422)
     api(head, "papers/" + rid, dict(status="ready", file=file))
+    assert any(r["id"]==rid and r["status"]=="ready" for r in api(parent,"family/snapshot")["papers"])
+    assert not any(r["id"]==rid for r in api(sibling_family,"family/snapshot")["papers"])
     api(office, "papers/" + rid, dict(status="refused", note="test"), 409)
     for who in (outsider, sibling_family):
         api(who, req + "/" + rid + "/file", status=404)

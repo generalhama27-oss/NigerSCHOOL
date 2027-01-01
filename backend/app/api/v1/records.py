@@ -295,12 +295,13 @@ def snapshot(response: Response, ctx: Ctx = Depends(require_roles("parent"))):
           'reports',coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY school_year DESC,version DESC)
             FROM family_marks() r),'[]'),
           'bills',coalesce((SELECT jsonb_agg(to_jsonb(b) ORDER BY due_date) FROM
-            (SELECT school_id,child_id,label,due_date,total_amount,balance,invoice_number
+            (SELECT id,school_id,child_id,label,due_date,total_amount,balance,invoice_number,receipts
              FROM family_billing()) b),'[]'),
           'posts',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY published DESC) FROM
             (SELECT id,school_id,child_id,kind,title,body,published,due_at,completed_at,
-                    subject,read_at,replies FROM family_feed()) p),'[]'),
+                    subject,filename,read_at,staff_reply,staff_read,replies FROM family_feed()) p),'[]'),
+          'paper_children',coalesce((SELECT jsonb_agg(child_id) FROM paper_children()),'[]'),
           'papers',coalesce((SELECT jsonb_agg(to_jsonb(d) ORDER BY created DESC) FROM
-            (SELECT establishment_id school_id,student child_id,description,created,status,note
+            (SELECT id,establishment_id school_id,student child_id,description,created,status,note,updated,seen
              FROM family_papers()) d),'[]'))
     """,uid=ctx.user.id).scalar_one()

@@ -41,6 +41,24 @@ class FamilyTest {
         assertEquals(2,current.children.size)
     }
 
+    @Test fun claimAcceptsFamilyArray() {
+        val roster=sample().getJSONArray("children").toString().toByteArray()
+        assertEquals(2,responseObject("family",roster).rows("children").size)
+        assertTrue(runCatching { responseObject("family/snapshot",roster) }.isFailure)
+    }
+
+    @Test fun documentsFollowBalancesAndRevocations() {
+        val json=sample()
+        val bill=json.getJSONArray("bills").getJSONObject(0).put("id","invoice")
+        bill.put("receipts",org.json.JSONArray().put(JSONObject().put("id","receipt")))
+        val first=Family(json).documents()
+        assertEquals(setOf(Document("family/billing/invoice.pdf","22000"),
+            Document("family/billing/invoice.pdf?receipt=receipt")),first)
+        bill.put("balance",30000).remove("receipts")
+        assertTrue(first.intersect(Family(json).documents()).isEmpty())
+        assertTrue(files("papers",JSONObject().put("id","pending").put("status","processing")).isEmpty())
+    }
+
     @Test fun onlyHttpsOrigins() {
         assertEquals("https://school.example:8443",server("https://school.example:8443/"))
         for (url in listOf("http://example.org","https://x@y","https://x/path","https://x?y","https://x#y")) {

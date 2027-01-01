@@ -83,6 +83,8 @@ def test_cash(client, demo_accounts, school, other):
     assert client.get(family+"/"+other_id+".pdf",headers=parent).status_code==404
     assert client.get(base+"/documents/"+key+".pdf",headers=foreign).status_code==404
     rid = post("/invoices/"+key+"/cash",dict(amount=8000,token=str(uuid4())))["id"]
+    mobile = client.get("/api/v1/family/snapshot",headers=parent).json()
+    assert next(b for b in mobile["bills"] if b["id"]==key)["receipts"][0]["id"]==rid
     assert next(b for b in client.get(family,headers=parent).json() if b["id"]==key)["balance"]==22000
     from io import BytesIO
     from pypdf import PdfReader

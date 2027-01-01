@@ -1,10 +1,10 @@
 # NigerSCHOOL Parents · phase 8
 
-Première version Android native en Kotlin et Jetpack Compose. Android 8 (API 26) ou version plus récente, avec verrouillage sécurisé de l’écran. L’interface suit la langue du téléphone en français, anglais ou haoussa. Les textes saisis par l’établissement gardent leur langue.
+Version 0.8.1 de développement, application Android native en Kotlin et Jetpack Compose. Android 8 (API 26) ou version plus récente, avec verrouillage sécurisé de l’écran. L’interface suit la langue du téléphone en français, anglais ou haoussa. Les textes saisis par l’établissement gardent leur langue.
 
 ## Démonstration sans serveur
 
-Dans l’APK de développement, toucher **Essayer les deux écoles**. La démo embarque trois élèves fictifs répartis entre le complexe NigerSCHOOL et le collège Horizon. Les données datées sont des exemples, sans identifiants ni lien avec une caisse réelle. Ce mode ne contacte pas le serveur, ne remplace aucun cache et disparaît de la version de publication. Choisir **Quitter** pour retrouver la connexion.
+Dans l’APK de développement, toucher **Essayer les deux écoles**. La démo embarque trois élèves fictifs répartis entre le complexe NigerSCHOOL et le collège Horizon. Les données datées sont des exemples, sans identifiants ni lien avec une caisse réelle. Ce mode ne contacte pas le serveur, ne remplace aucun cache et disparaît de la version de publication. Ouvrir **Exercice.pdf** depuis les actualités pour essayer la visionneuse. La démo est en lecture seule. Choisir **Quitter** pour retrouver la connexion.
 
 ## Essayer l’application
 
@@ -19,7 +19,13 @@ Dans l’APK de développement, toucher **Essayer les deux écoles**. La démo e
 
 `GET /api/v1/family/snapshot` utilise un jeton parent et une seule lecture PostgreSQL. Les fonctions familiales filtrent les données par lien légal. Les clés de sélection sont l’établissement et l’enfant. Une réponse complète remplace la copie précédente et retire les affiliations révoquées. Toute réponse incomplète ou attribuée à un autre compte est refusée.
 
-Les mises à jour sont descendantes, à l’ouverture après déverrouillage, au retour du réseau avec l’application visible ou sur demande. Aucun envoi différé. Une erreur réseau laisse la dernière copie consultable. Une révocation ne peut être détectée qu’en ligne. Après refus définitif de la session par le serveur, l’application supprime le cache. Les PDF, les fichiers joints et les actions du portail comme les réponses aux messages ne sont pas inclus dans cette version.
+Les mises à jour sont descendantes, à l’ouverture après déverrouillage, au retour du réseau avec l’application visible ou sur demande. Aucun envoi différé. Une erreur réseau laisse la dernière copie consultable. Une révocation ne peut être détectée qu’en ligne. Après refus définitif de la session par le serveur, l’application supprime le cache. La version 0.8.1 utilise les champs supplémentaires de l’API de la même version. Mettre le serveur à jour avant de tester les nouvelles fonctions. La migration reste 0017.
+
+## Documents et échanges
+
+- Ouvrir un bulletin, une facture, un reçu, une pièce jointe ou un document remis par le secrétariat avec une connexion active. Les PDF, JPEG et PNG sont consultables dans l’application. Les boutons de la visionneuse permettent de changer de page et de zoomer. Les fichiers ouverts restent disponibles hors ligne, chiffrés dans le stockage privé. La synchronisation supprime les copies devenues inaccessibles et invalide une facture si son solde change.
+- Dans **Actualités**, répondre à un message privé, accuser réception ou marquer un devoir comme fait. Dans **Présences**, accuser réception d’une alerte. Dans **Demandes**, décrire le justificatif souhaité et confirmer son envoi. Ces actions exigent le réseau. Après une interruption, actualiser avant de renvoyer un texte pour éviter un doublon.
+- Les notifications Android locales indiquent uniquement le nombre de mises à jour lors de la synchronisation. À partir d’Android 13, autoriser les alertes via **Alertes à la synchronisation**. L’application ne reçoit pas encore de notifications push quand elle est fermée.
 
 Le cache et le jeton de renouvellement sont stockés dans un fichier privé, sans sauvegarde Android, chiffré en AES-GCM avec une clé Android Keystore. Le mot de passe n’est pas conservé. Le déverrouillage est celui du téléphone, partagé par toute personne qui en connaît le code. Sur un appareil partagé, choisir **Déconnexion** avant de le rendre. La suppression de la clé et de la copie locale fonctionne hors ligne. La révocation du jeton distant exige le réseau. Un seul compte actif par installation.
 

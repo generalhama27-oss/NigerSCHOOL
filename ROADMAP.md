@@ -170,7 +170,10 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 - [x] Consulter hors ligne les communications, alertes de présence, résultats publiés, soldes et états des demandes.
 - [x] Chiffrer les données locales, les protéger au retour dans l’application et les effacer au changement de compte.
 - [x] Remplacer la copie au retour du réseau et retirer les affiliations révoquées.
-- [ ] Ajouter les pièces jointes et bulletins PDF, les réponses, les confirmations et les notifications push.
+- [x] Lire les PDF et images dans l’application et conserver une copie chiffrée après ouverture.
+- [x] Répondre aux fils privés, déclarer un devoir réalisé, accuser réception et demander un document en ligne.
+- [x] Afficher des notifications locales discrètes à la synchronisation.
+- [ ] Configurer les notifications push en arrière-plan avec le service retenu pour le déploiement.
 - [ ] Vérifier les interruptions réseau sur téléphones physiques et préparer la signature de publication.
 
 [Installation et limites de la version de test](android/README.md)

@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
 
-enum class Status { IDLE, ONLINE, OFFLINE, INVALID, CHANGE, CODE, ERROR, DENIED, SLOW }
+enum class Status { IDLE, ONLINE, OFFLINE, INVALID, CHANGE, CODE, ERROR, DENIED, SLOW, SENT, UNCERTAIN, SAVED, MISSING }
 
 class ParentModel(app: Application) : AndroidViewModel(app) {
     private val vault = Vault(app)
@@ -39,10 +39,15 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
         status = Status.IDLE
         family = Family(JSONObject(json))
     }
+    var opened by mutableStateOf<ByteArray?>(null)
+        private set
+    fun closeFile() { opened=null }
+
     private var stopped = false
 
     fun background() {
         stopped = true
+        closeFile()
         if (!demo && family != null) locked = true
     }
     fun foreground() { stopped = false }
@@ -50,6 +55,8 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
     private suspend fun <T> io(block: () -> T) = withContext(Dispatchers.IO) { block() }
 
     private suspend fun wipe() {
+        closeFile()
+        cancelNotice(getApplication())
         session = null
         access = null
         family = null
@@ -79,7 +86,7 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Exception) {
                 status = Status.ERROR
             } finally {
-                if (stopped && family != null) locked = true
+                if (stopped && !demo && family != null) { closeFile(); locked = true }
                 busy = false
             }
         }
@@ -129,10 +136,10 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun sync(code: String = "") = task {
-        if (!demo && !locked && family != null) fetch(code.trim())
+        if (!demo && !locked && family != null && opened==null) fetch(code.trim())
     }
 
-    private suspend fun fetch(code: String) {
+    private suspend fun <T> authorized(block:(Api,String)->T):T {
         val record = checkNotNull(session)
         val api = Api(record.getString("origin"))
         suspend fun renew() {
@@ -143,26 +150,76 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
             access = tokens.getString("access_token")
             io { vault.save(record) }
         }
-        suspend fun request(path: String, body: JSONObject? = null): JSONObject {
-            if (access == null) renew()
-            return try {
-                io { api.call(path,body,access) }
-            } catch (_: Denied) {
-                renew()
-                io { api.call(path,body,access) }
-            }
+        if (access == null) renew()
+        return try {
+            io { block(api,checkNotNull(access)) }
+        } catch (_: Denied) {
+            renew()
+            io { block(api,checkNotNull(access)) }
         }
-        if (code.isNotBlank()) request("family",JSONObject().put("code",code))
-        val next = checkNotNull(family).update(request("family/snapshot"))
+    }
+
+    private suspend fun fetch(code:String) {
+        val record=checkNotNull(session)
+        if(code.isNotBlank()) authorized { api,key -> api.call("family",JSONObject().put("code",code),key) }
+        val previous=checkNotNull(family)
+        val next=previous.update(authorized { api,key -> api.call("family/snapshot",token=key) })
         record.put("snapshot",next.raw)
         try {
-            io { vault.save(record) }
-        } catch (e: Exception) {
+            io { vault.prune(next); vault.save(record) }
+        } catch(e:Exception) {
             wipe()
             throw e
         }
-        family = next
-        status = Status.ONLINE
+        family=next
+        status=Status.ONLINE
+        val count=(next.updates()-previous.updates()).size
+        if(count>0) runCatching { notifyChanges(getApplication(),count) }
+    }
+
+    fun open(doc:Document) = task {
+        val current=family ?: return@task
+        if(locked || doc !in current.documents()) return@task
+        if(demo) {
+            opened=io { getApplication<Application>().assets.open("sample.pdf").use { it.readBytes() } }
+            return@task
+        }
+        val cached=io { vault.cached(current.account,doc) }
+        if(cached!=null) {
+            opened=cached
+            return@task
+        }
+        try {
+            val bytes=authorized { api,key -> api.download(doc,key) }
+            io { vault.keep(current.account,doc,bytes) }
+            opened=bytes
+        } catch(e:ServerError) {
+            if(e.status!=404) throw e
+            fetch("")
+            status=Status.MISSING
+        }
+    }
+
+    fun submit(path:String, body:JSONObject, accepted:()->Unit) = task {
+        if(locked || family==null || demo) return@task
+        try {
+            authorized { api,key -> api.call(path,body,key) }
+        } catch(e:IOException) {
+            status=Status.UNCERTAIN
+            return@task
+        } catch(e:ServerError) {
+            status=if(e.status==404) Status.MISSING else Status.ERROR
+            return@task
+        }
+        accepted()
+        try {
+            fetch("")
+            status=Status.SENT
+        } catch(e:Denied) {
+            throw e
+        } catch(_:Exception) {
+            status=Status.SAVED
+        }
     }
 
     fun logout() = task {

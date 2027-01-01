@@ -37,6 +37,34 @@ class DeviceTest {
         }
     }
 
+    @Test fun encryptedDocumentsSurviveOfflineAndRespectScope() {
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val vault=Vault(ctx)
+        vault.clear()
+        val raw=JSONObject(ctx.assets.open("demo.json").bufferedReader().use { it.readText() })
+        val family=Family(raw)
+        val doc=family.documents().first()
+        val pdf=ctx.assets.open("sample.pdf").use { it.readBytes() }
+        try {
+            vault.keep(family.account,doc,pdf)
+            assertNull(vault.cached("another-parent",doc))
+            val restored=checkNotNull(Vault(ctx).cached(family.account,doc))
+            assertArrayEquals(pdf,restored)
+            val rendered=pageOf(ctx,restored,0)
+            assertEquals(2,rendered.second)
+            pageOf(ctx,restored,1).first.recycle()
+            assertTrue(rendered.first.width>0)
+            rendered.first.recycle()
+            val dir=File(ctx.noBackupFilesDir,"attachments")
+            assertFalse(dir.listFiles()!!.single().readText().contains("%PDF"))
+            raw.put("posts",org.json.JSONArray())
+            vault.prune(Family(raw))
+            assertNull(vault.cached(family.account,doc))
+            vault.keep(family.account,doc,pdf)
+        } finally { vault.clear() }
+        assertNull(vault.cached(family.account,doc))
+    }
+
     @Test fun protectedCacheAndOfflineLaunch() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val vault = Vault(ctx)

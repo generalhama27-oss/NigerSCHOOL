@@ -2,6 +2,7 @@ package ne.nigerschool.parents
 
 import org.json.JSONObject
 import java.net.URI
+import java.io.ByteArrayOutputStream
 import java.time.Instant
 
 fun server(input: String): String {
@@ -17,7 +18,7 @@ fun JSONObject.rows(key: String): List<JSONObject> {
     return List(array.length()) { array.getJSONObject(it) }
 }
 
-fun JSONObject.field(key: String) = if (isNull(key)) "" else getString(key)
+fun JSONObject.field(key: String) = if (isNull(key)) "" else get(key).toString()
 
 data class Child(val school: String, val id: String, val campus: String, val name: String, val grade: String)
 
@@ -43,14 +44,62 @@ class Family(val raw: JSONObject) {
     fun entries(child: Child, key: String) = sections.getValue(key).filter {
         it.getString("school_id") == child.school && it.getString("child_id") == child.id
     }
+    fun documents() = sections.flatMap { (section, entries) ->
+        entries.flatMap { files(section, it) }
+    }.toSet()
+
+    fun updates() = sections.flatMap { (section, entries) ->
+        entries.mapNotNull {
+            val change = when(section) {
+                "posts" -> it.field("staff_reply")
+                "papers" -> it.field("updated")
+                "alerts" -> it.field("changed_at")
+                "bills" -> it.field("balance")
+                else -> it.field("version")
+            }
+            it.field("id").takeIf(String::isNotEmpty)?.let { id -> "$section/$id/$change" }
+        }
+    }.toSet()
+
     fun update(next: JSONObject) = Family(next).also { require(it.account == account) }
 }
 
 class Denied : Exception()
 class ServerError(val status: Int) : Exception()
 
+data class Document(val path:String, val version:String = "")
+
+fun files(section:String, row:JSONObject): List<Document> {
+    val id=row.field("id")
+    if (id.isBlank()) return emptyList()
+    return when(section) {
+        "reports" -> listOf(Document("family/reports/$id.pdf"))
+        "posts" -> if (row.field("filename").isNotBlank()) listOf(Document("family/communications/$id/file")) else emptyList()
+        "papers" -> if (row.field("status")=="ready") listOf(Document("family/papers/$id/file")) else emptyList()
+        "bills" -> listOf(Document("family/billing/$id.pdf",row.field("balance"))) +
+            (if(row.isNull("receipts")) emptyList() else row.rows("receipts").map {
+                Document("family/billing/$id.pdf?receipt="+it.getString("id"))
+            })
+        else -> emptyList()
+    }
+}
+
+internal fun responseObject(path:String,bytes:ByteArray):JSONObject {
+    if(bytes.isEmpty()) return JSONObject()
+    val text=String(bytes,Charsets.UTF_8)
+    // POST /family renvoie la liste des enfants, puis on recharge le snapshot complet.
+    return if(path=="family") JSONObject().put("children",org.json.JSONArray(text)) else JSONObject(text)
+}
+
 class Api(val origin: String) {
     fun call(path: String, body: JSONObject? = null, token: String? = null): JSONObject {
+        val result = exchange(path,body,token,false)
+        return responseObject(path,result)
+    }
+
+    fun download(doc:Document,token:String) = exchange(doc.path,null,token,true)
+
+    private fun exchange(path:String,body:JSONObject?,token:String?,binary:Boolean):ByteArray {
         val url = URI(server(origin) + "/api/v1/" + path).toURL()
         val c = url.openConnection() as javax.net.ssl.HttpsURLConnection
         try {
@@ -58,19 +107,32 @@ class Api(val origin: String) {
             c.readTimeout = 25000
             c.instanceFollowRedirects = false
             c.useCaches = false
-            c.setRequestProperty("Accept", "application/json")
+            c.setRequestProperty("Accept", if(binary) "application/pdf,image/jpeg,image/png" else "application/json")
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             if (body != null) {
                 c.requestMethod = "POST"
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json")
-                c.outputStream.use { it.write(body.toString().toByteArray()) }
+                val bytes = body.toString().toByteArray()
+                c.setFixedLengthStreamingMode(bytes.size)
+                c.outputStream.use { it.write(bytes) }
             }
             val status = c.responseCode
             if (status in listOf(401,403)) throw Denied()
             if (status !in 200..299) throw ServerError(status)
-            if (status == 204) return JSONObject()
-            return JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+            if (status == 204) return ByteArray(0)
+            if(binary) require(c.contentType?.substringBefore(';') in setOf("application/pdf","image/jpeg","image/png"))
+            return c.inputStream.use { stream ->
+                val out = ByteArrayOutputStream()
+                val buffer=ByteArray(16384)
+                while(true) {
+                    val n=stream.read(buffer)
+                    if(n<0) break
+                    require(out.size()+n<=16*1024*1024)
+                    out.write(buffer,0,n)
+                }
+                out.toByteArray()
+            }
         } finally {
             c.disconnect()
         }

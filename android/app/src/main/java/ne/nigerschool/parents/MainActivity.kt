@@ -32,7 +32,7 @@ private val mint = Color(0xffddf3e9)
 private val page = Color(0xfff2f6f5)
 private val zone = ZoneId.of("Africa/Niamey")
 private val date = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(zone)
-private fun t(fr: String, en: String, ha: String) = when (Locale.getDefault().language) {
+internal fun t(fr: String, en: String, ha: String) = when (Locale.getDefault().language) {
     "en" -> en
     "ha" -> ha
     else -> fr
@@ -97,6 +97,10 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Notice(status: Status) {
     val text = when(status) {
+        Status.SENT -> t("Envoi confirmé","Sent","An aika")
+        Status.SAVED -> t("Envoi confirmé. Actualisez pour le voir.","Sent. Refresh to see changes.","An aika. Sabunta.")
+        Status.UNCERTAIN -> t("Envoi non confirmé. Actualisez avant de réessayer.","Unconfirmed. Refresh before retrying.","Sabunta kafin sake aikawa.")
+        Status.MISSING -> t("Élément indisponible. Actualisez.","Item unavailable. Refresh.","Babu wannan abu. Sabunta.")
         Status.IDLE -> return
         Status.ONLINE -> t("Synchronisation réussie","Synced","An sabunta")
         Status.OFFLINE -> t("Serveur inaccessible · hors ligne","Server unavailable · offline","Ba a haɗe da uwar garke ba")
@@ -107,7 +111,7 @@ private fun Notice(status: Status) {
         Status.SLOW -> t("Réessayez plus tard.","Try later.","Sake gwadawa daga baya.")
         Status.ERROR -> t("Échec. Vérifiez le serveur et réessayez.","Check the server and try again.","Duba uwar garke ku sake gwadawa.")
     }
-    Text(text, color = if (status == Status.ONLINE) teal else Color(0xff913c14))
+    Text(text, color = if (status in listOf(Status.ONLINE, Status.SENT)) teal else Color(0xff913c14))
 }
 
 @Composable
@@ -167,6 +171,8 @@ private fun Dashboard(model: ParentModel, data: Family) {
     val tabs = listOf(t("Actualités","Updates","Labari"),t("Présences","Attendance","Halarta"),
         t("Bulletins","Reports","Sakamako"),t("Frais","Fees","Kuɗi"),t("Demandes","Requests","Buƙatu"))
     val entries = child?.let { data.entries(it,keys[tab]) }.orEmpty()
+    model.opened?.let { Reader(it,model::closeFile) }
+    Notice(model.status)
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
@@ -174,7 +180,7 @@ private fun Dashboard(model: ParentModel, data: Family) {
                 else TextButton(onClick={model.sync()},enabled=!model.busy){Text(t("Actualiser","Refresh","Sabunta"))}
                 TextButton(onClick=model::logout,enabled=!model.busy){Text(if(model.demo) t("Quitter","Exit","Fita") else t("Déconnexion","Sign out","Fita"))}
             }
-            Notice(model.status)
+            if(!model.demo) NotificationOptIn()
             Text(model.username+" · "+date.format(data.synced)+" · Niamey",style=MaterialTheme.typography.bodySmall)
             Choices(data.schools.map { it.campus },pos) { campus=data.schools[it].school;pupil="" }
             Choices(children.map { it.name },chosen) { pupil=children[it].id }
@@ -199,7 +205,12 @@ private fun Dashboard(model: ParentModel, data: Family) {
                     entries.sumOf { it.getLong("balance") }+" XOF",fontWeight=FontWeight.Bold)
             }
             if(entries.isEmpty()) item { Text(t("Aucune donnée","No records","Babu bayani")) }
-            items(entries) { row -> Detail(keys[tab],row) }
+            if(tab==4 && !model.demo && data.raw.optJSONArray("paper_children")?.let { a ->
+                (0 until a.length()).any { a.getString(it)==child.id }
+            }==true) item { key(child.id) { ComposeMessage(model,"family/papers/"+child.id,true) } }
+            items(entries) { row ->
+                key(child.id,tab,row.field("id")) { Detail(keys[tab],row,model) }
+            }
         }
     }
 }
@@ -209,7 +220,7 @@ private fun day(value:String) = if(value.isBlank()) "" else runCatching {
 }.getOrDefault(value)
 
 @Composable
-private fun Detail(key:String, r:JSONObject) {
+private fun Detail(key:String, r:JSONObject, model:ParentModel) {
     fun f(name:String)=r.field(name)
     val status = mapOf("ready" to t("Disponible","Ready","An shirya"),"refused" to t("Refusée","Declined","An ƙi"),
         "pending" to t("En attente","Pending","Jira"),"processing" to t("En traitement","Processing","Ana aiki"),
@@ -247,6 +258,7 @@ private fun Detail(key:String, r:JSONObject) {
                 "alerts" -> Text(f("day")+"  "+f("lesson")+(if(f("minutes").isNotEmpty()) " · "+f("minutes")+" min" else ""))
                 else -> Text((status[f("status")] ?: f("status"))+" · "+day(f("created"))+"  "+f("note"))
             }
+            Actions(model,key,r)
         }
     }
 }
