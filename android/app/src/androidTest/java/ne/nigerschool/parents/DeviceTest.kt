@@ -1,0 +1,41 @@
+package ne.nigerschool.parents
+
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class DeviceTest {
+    @Test fun protectedCacheAndOfflineLaunch() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val vault = Vault(ctx)
+        vault.clear()
+        try {
+            val raw = JSONObject("""{"schema":1,"account":"demo-parent","synced":"2027-01-01T11:00:00Z",
+                "children":[{"school_id":"a","child_id":"1","school_name":"DEMO-A","first_name":"A","last_name":"Démo"},
+                {"school_id":"b","child_id":"2","school_name":"DEMO-B","first_name":"B","last_name":"Démo"}],
+                "bills":[],"reports":[],"posts":[],"alerts":[],"papers":[]}""")
+            vault.save(JSONObject().put("snapshot",raw))
+            val file = File(ctx.noBackupFilesDir,"family.cache")
+            assertFalse(file.readText().contains("demo-parent"))
+            assertEquals(2,Family(Vault(ctx).read().getJSONObject("snapshot")).schools.size)
+            ActivityScenario.launch(MainActivity::class.java).use { activity ->
+                activity.onActivity {
+                    val vm = androidx.lifecycle.ViewModelProvider(it)[ParentModel::class.java]
+                    assertTrue(vm.locked)
+                    assertNull(vm.family)
+                }
+            }
+            file.writeBytes(file.readBytes().apply { this[lastIndex]=(this[lastIndex].toInt() xor 1).toByte() })
+            assertTrue(runCatching { vault.read() }.isFailure)
+        } finally {
+            vault.clear()
+        }
+        assertFalse(Vault(ctx).exists())
+    }
+}

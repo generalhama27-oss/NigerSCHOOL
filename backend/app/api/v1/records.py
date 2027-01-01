@@ -2,7 +2,7 @@ import hashlib
 import secrets
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import Field
 from sqlalchemy.exc import IntegrityError
 
@@ -281,3 +281,26 @@ def read_alert(aid: UUID,ctx: Ctx = Depends(require_roles("parent"))):
     if not run(ctx,"SELECT read_family_alert(:id)",id=aid).scalar():
         raise HTTPException(404,"not_found")
     return {"ok":True}
+
+
+@router.get("/family/snapshot")
+def snapshot(response: Response, ctx: Ctx = Depends(require_roles("parent"))):
+    """Une seule lecture PostgreSQL pour toutes les affiliations encore autorisées."""
+    response.headers["Cache-Control"] = "private, no-store"
+    return run(ctx, """
+        SELECT jsonb_build_object('schema',1,'account',:uid,'synced',statement_timestamp(),
+          'children', coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY school_name,last_name,first_name)
+            FROM family_roster() c),'[]'),
+          'alerts',coalesce((SELECT jsonb_agg(to_jsonb(a) ORDER BY day DESC) FROM family_alerts() a),'[]'),
+          'reports',coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY school_year DESC,version DESC)
+            FROM family_marks() r),'[]'),
+          'bills',coalesce((SELECT jsonb_agg(to_jsonb(b) ORDER BY due_date) FROM
+            (SELECT school_id,child_id,label,due_date,total_amount,balance,invoice_number
+             FROM family_billing()) b),'[]'),
+          'posts',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY published DESC) FROM
+            (SELECT id,school_id,child_id,kind,title,body,published,due_at,completed_at,
+                    subject,read_at,replies FROM family_feed()) p),'[]'),
+          'papers',coalesce((SELECT jsonb_agg(to_jsonb(d) ORDER BY created DESC) FROM
+            (SELECT establishment_id school_id,student child_id,description,created,status,note
+             FROM family_papers()) d),'[]'))
+    """,uid=ctx.user.id).scalar_one()

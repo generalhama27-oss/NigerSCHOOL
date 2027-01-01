@@ -32,6 +32,11 @@ def test_records(client, demo_accounts):
         return {"data": b64encode(data.getvalue()).decode()}
 
     parent = token("demo-a.parent")
+    snap = "family/snapshot"
+    original = call(parent, snap)
+    assert original["synced"] and original["schema"] == 1
+    assert original["account"] != call(token("demo-b.parent"), snap)["account"]
+    call(token("demo-a.direction"), snap, status=403)
     assert len({r["school_id"] for r in call(parent, "family")}) == 1
     schools = []
     for school in ("demo-a", "demo-b"):
@@ -90,6 +95,9 @@ def test_records(client, demo_accounts):
             code = call(office, access + "invite", {})
             assert len({r["school_id"] for r in call(parent, "family", code)}) == 2
             call(parent, "family", code, 409)
+            linked = call(parent, snap)
+            assert len({r["school_id"] for r in linked["children"]}) == 2
+            assert linked["account"] == original["account"]
             call(
                 head,
                 "teaching/roll",
@@ -102,7 +110,11 @@ def test_records(client, demo_accounts):
             assert any(
                 n["child_id"] == child["id"] for n in call(parent, "family/alerts")
             )
+            assert any(r["child_id"] == child["id"] for r in call(parent,snap)["alerts"])
             call(office, access + "invite", method="DELETE")
+            revoked = call(parent,snap)
+            for section in ("children","alerts","reports","bills","posts","papers"):
+                assert all(r["child_id"] != child["id"] for r in revoked[section])
             assert not any(
                 n["child_id"] == child["id"] for n in call(parent, "family/alerts")
             )
