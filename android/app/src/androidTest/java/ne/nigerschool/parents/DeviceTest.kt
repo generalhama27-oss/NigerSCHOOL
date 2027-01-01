@@ -11,6 +11,32 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class DeviceTest {
+    @Test fun demoDoesNotPersistOrMixAccounts() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val vault = Vault(ctx)
+        vault.clear()
+        ActivityScenario.launch(MainActivity::class.java).use { activity ->
+            activity.onActivity {
+                val vm = androidx.lifecycle.ViewModelProvider(it)[ParentModel::class.java]
+                vm.preview()
+                val family = checkNotNull(vm.family)
+                assertTrue(vm.demo)
+                assertEquals(2, family.schools.size)
+                assertEquals(3, family.children.size)
+                assertEquals(22000L, family.entries(family.children.first(), "bills").single().getLong("balance"))
+                assertEquals(0L, family.entries(family.children.last(), "bills").single().getLong("balance"))
+                assertFalse(vault.exists())
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            activity.onActivity {
+                val vm = androidx.lifecycle.ViewModelProvider(it)[ParentModel::class.java]
+                vm.logout()
+                assertNull(vm.family)
+                assertFalse(vault.exists())
+            }
+        }
+    }
+
     @Test fun protectedCacheAndOfflineLaunch() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val vault = Vault(ctx)
@@ -20,7 +46,8 @@ class DeviceTest {
                 "children":[{"school_id":"a","child_id":"1","school_name":"DEMO-A","first_name":"A","last_name":"Démo"},
                 {"school_id":"b","child_id":"2","school_name":"DEMO-B","first_name":"B","last_name":"Démo"}],
                 "bills":[],"reports":[],"posts":[],"alerts":[],"papers":[]}""")
-            vault.save(JSONObject().put("snapshot",raw))
+            vault.save(JSONObject().put("snapshot",raw).put("user","demo-parent")
+                .put("origin","https://127.0.0.1:1").put("refresh_token","offline-test"))
             val file = File(ctx.noBackupFilesDir,"family.cache")
             assertFalse(file.readText().contains("demo-parent"))
             assertEquals(2,Family(Vault(ctx).read().getJSONObject("snapshot")).schools.size)
@@ -29,6 +56,26 @@ class DeviceTest {
                     val vm = androidx.lifecycle.ViewModelProvider(it)[ParentModel::class.java]
                     assertTrue(vm.locked)
                     assertNull(vm.family)
+                    // Simuler le retour positif du déverrouillage système.
+                    vm.unlock()
+                }
+                val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+                var ready = false
+                while (!ready && android.os.SystemClock.elapsedRealtime() < deadline) {
+                    Thread.sleep(100)
+                    activity.onActivity {
+                        val vm = androidx.lifecycle.ViewModelProvider(it)[ParentModel::class.java]
+                        ready = !vm.busy && vm.family != null
+                    }
+                }
+                assertTrue(ready)
+                activity.onActivity {
+                    val vm = androidx.lifecycle.ViewModelProvider(it)[ParentModel::class.java]
+                    assertEquals(Status.OFFLINE,vm.status)
+                    assertEquals(2,vm.family!!.schools.size)
+                    assertFalse(vm.locked)
+                    vm.background()
+                    assertTrue(vm.locked)
                 }
             }
             file.writeBytes(file.readBytes().apply { this[lastIndex]=(this[lastIndex].toInt() xor 1).toByte() })

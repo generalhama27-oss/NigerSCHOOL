@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
     }
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            runOnUiThread { if (!model.locked && model.family != null) model.sync() }
+            runOnUiThread { if (!model.demo && !model.locked && model.family != null) model.sync() }
         }
     }
     override fun onStart() {
@@ -122,6 +122,9 @@ private fun SignIn(model: ParentModel, secure: Boolean) {
         Text(t("Mes enfants","My children","’Ya’yana"),style = MaterialTheme.typography.headlineMedium)
         Text(t("Première connexion en ligne avec l’adresse fournie par l’école.",
             "First sign in online using the school address.","Da farko ku shiga da adireshin makaranta."))
+        if (model.demoAvailable) OutlinedButton(onClick=model::preview, enabled=!model.busy) {
+            Text(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))
+        }
         if (!secure) Text(t("Activez le verrouillage de l’écran avant de vous connecter.",
             "Enable device screen lock first.","Kunna makullin waya tukuna."))
         OutlinedTextField(host,{host=it},Modifier.fillMaxWidth(),singleLine=true,
@@ -167,14 +170,15 @@ private fun Dashboard(model: ParentModel, data: Family) {
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                TextButton(onClick={model.sync()},enabled=!model.busy){Text(t("Actualiser","Refresh","Sabunta"))}
-                TextButton(onClick=model::logout,enabled=!model.busy){Text(t("Déconnexion","Sign out","Fita"))}
+                if (model.demo) Text(t("Données fictives","Sample data","Misali"),color=teal)
+                else TextButton(onClick={model.sync()},enabled=!model.busy){Text(t("Actualiser","Refresh","Sabunta"))}
+                TextButton(onClick=model::logout,enabled=!model.busy){Text(if(model.demo) t("Quitter","Exit","Fita") else t("Déconnexion","Sign out","Fita"))}
             }
             Notice(model.status)
             Text(model.username+" · "+date.format(data.synced)+" · Niamey",style=MaterialTheme.typography.bodySmall)
             Choices(data.schools.map { it.campus },pos) { campus=data.schools[it].school;pupil="" }
             Choices(children.map { it.name },chosen) { pupil=children[it].id }
-            TextButton(onClick={linking=!linking}) { Text(t("+ Rattacher une école","+ Link a school","+ Haɗa makaranta")) }
+            if (!model.demo) TextButton(onClick={linking=!linking}) { Text(t("+ Rattacher une école","+ Link a school","+ Haɗa makaranta")) }
             if (linking) {
                 OutlinedTextField(code,{code=it},singleLine=true,label={Text(t("Code du secrétariat","School invitation code","Lambar makaranta"))})
                 Button(enabled=!model.busy && code.trim().length>=12,onClick={model.sync(code);code="";linking=false}) {

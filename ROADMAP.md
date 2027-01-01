@@ -163,11 +163,22 @@ Le test `python -m pytest -q tests/test_demo.py` utilise une base jetable distin
 
 [Guide de publication](web/README.md#devoirs-et-échanges) · [Tests des deux écoles](backend/tests/test_messaging.py)
 
+## Phase 8 — Application Android parents en cours
+
+- [x] Connecter un parent, changer le mot de passe initial et rattacher une école par invitation.
+- [x] Séparer les enfants et les établissements et afficher la date de la dernière synchronisation.
+- [x] Consulter hors ligne les communications, alertes de présence, résultats publiés, soldes et états des demandes.
+- [x] Chiffrer les données locales, les protéger au retour dans l’application et les effacer au changement de compte.
+- [x] Remplacer la copie au retour du réseau et retirer les affiliations révoquées.
+- [ ] Ajouter les pièces jointes et bulletins PDF, les réponses, les confirmations et les notifications push.
+- [ ] Vérifier les interruptions réseau sur téléphones physiques et préparer la signature de publication.
+
+[Installation et limites de la version de test](android/README.md)
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |
 |---|---|---|
-| 8 | Android pour les parents et consultation hors ligne | Dater les données en cache et protéger les données au changement de compte. |
 | 9 | Recette complète sur les deux écoles | Vérifier les scénarios v2.1, la charge, la coupure Internet et la restauration sur machine vierge. |
 | 10 | Choix d’une école pilote et adaptation | Valider les bulletins anonymisés, les calculs, les permissions et les obligations de confidentialité. |
 | 11 | Déploiement accompagné | Répéter l’import, rapprocher les effectifs et soldes, former les utilisateurs et signer la recette. |

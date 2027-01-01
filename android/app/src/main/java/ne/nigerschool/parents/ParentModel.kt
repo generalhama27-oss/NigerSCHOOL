@@ -28,11 +28,22 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
         private set
     var username by mutableStateOf("")
         private set
+    val demoAvailable = (app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    var demo by mutableStateOf(false)
+        private set
+    fun preview() {
+        if (!demoAvailable || busy || locked || family != null || vault.exists()) return
+        val json = getApplication<Application>().assets.open("demo.json").bufferedReader().use { it.readText() }
+        demo = true
+        username = "DÉMO"
+        status = Status.IDLE
+        family = Family(JSONObject(json))
+    }
     private var stopped = false
 
     fun background() {
         stopped = true
-        if (family != null) locked = true
+        if (!demo && family != null) locked = true
     }
     fun foreground() { stopped = false }
 
@@ -118,7 +129,7 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun sync(code: String = "") = task {
-        if (!locked && family != null) fetch(code.trim())
+        if (!demo && !locked && family != null) fetch(code.trim())
     }
 
     private suspend fun fetch(code: String) {
@@ -155,7 +166,13 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun logout() = task {
-        val old = session
+        if (demo) {
+            family = null
+            demo = false
+            username = ""
+            return@task
+        }
+        val old = session ?: if (vault.exists()) runCatching { io { vault.read() } }.getOrNull() else null
         wipe()
         status = Status.IDLE
         if (old != null) runCatching {

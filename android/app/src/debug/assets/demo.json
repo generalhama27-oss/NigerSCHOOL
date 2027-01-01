@@ -1,0 +1,23 @@
+{
+  "schema": 1, "account":"demo", "synced":"2027-01-01T08:30:00Z",
+  "children":[
+    {"school_id":"a","school_name":"Complexe NigerSCHOOL Démo","child_id":"1","first_name":"Aïssa","last_name":"Démo","year_label":"2026-2027","class_name":"6e A","matricule":"NSD-2026-0226"},
+    {"school_id":"a","school_name":"Complexe NigerSCHOOL Démo","child_id":"2","first_name":"Ibrahim","last_name":"Démo","year_label":"2026-2027","class_name":"PS A","matricule":"NSD-2026-0001"},
+    {"school_id":"b","school_name":"Collège Horizon Démo","child_id":"3","first_name":"Amina","last_name":"Démo","year_label":"2026-2027","class_name":"6e A","matricule":"HOR/26/0001"}
+  ],
+  "posts":[
+    {"school_id":"a","child_id":"1","kind":"homework","title":"Fractions","subject":"Mathématiques","published":"2027-01-01","due_at":"2027-01-06","body":"Faire les exercices 1 à 4 de la page 12.","replies":[]},
+    {"school_id":"a","child_id":"2","kind":"notice","title":"Atelier de dessin","published":"2027-01-01","body":"Apporter une boîte de crayons de couleur lundi.","replies":[]},
+    {"school_id":"b","child_id":"3","kind":"test","title":"Compréhension de texte","subject":"Français","published":"2026-12-30","due_at":"2027-01-08","body":"Relire le chapitre 3.","replies":[]}
+  ],
+  "bills":[
+    {"school_id":"a","child_id":"1","balance":22000,"total_amount":30000,"label":"Scolarité","invoice_number":"F-DEMO-A","due_date":"2027-01-15"},
+    {"school_id":"b","child_id":"3","balance":0,"total_amount":25000,"label":"Scolarité","invoice_number":"F-DEMO-B","due_date":"2027-01-10"}
+  ],
+  "reports":[
+    {"school_id":"a","child_id":"1","school_year":"2026-2027","period":"Trimestre 1","version":1,"average":14.33,"scale":20,"position_in_class":2},
+    {"school_id":"b","child_id":"3","school_year":"2026-2027","period":"Semestre 1","version":1,"average":69.17,"scale":100,"position_in_class":2}
+  ],
+  "alerts":[{"school_id":"b","child_id":"3","state":"late","day":"2026-12-10","minutes":5}],
+  "papers":[{"school_id":"a","child_id":"1","description":"Certificat de scolarité","status":"processing","created":"2026-12-29"}]
+}
