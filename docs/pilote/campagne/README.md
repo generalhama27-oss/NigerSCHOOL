@@ -17,7 +17,7 @@ Sept directions, du 11 janvier au 4 février 2027. Dates proposées, heure de Ni
 ## Mode d’emploi
 
 1. Vérifier le calendrier scolaire, les fermetures et les disponibilités. Les relances comptent les jours du lundi au vendredi à partir de l’envoi effectif. Si une date change, ajuster la lettre, le message et les deux relances. Ne réserver aucun créneau sans réponse.
-2. À J0, demander au secrétariat qui reçoit les demandes d’audience et par quel canal. Quatre fiches ont une adresse publiée à confirmer (P01, P02, P05, P13). Demander l’adresse pour P03, P04 et P06. Ne jamais déduire un courriel du nom de domaine. Même pour Mami, utiliser WhatsApp uniquement sur accord.
+2. À J0, demander au secrétariat qui reçoit les demandes d’audience et par quel canal. Six établissements publient une adresse dont le domaine possède un serveur de courrier. Pour P01, appeler pour obtenir une adresse valide avant tout envoi. Voir le [contrôle des sept contacts](CONTROLES.md). Même pour Mami, utiliser WhatsApp uniquement sur accord.
 3. Compléter et signer la lettre, puis joindre son PDF et la brochure au courriel. Utiliser un seul canal par école. Aucun renseignement d’élève n’est nécessaire.
 4. Sans réponse uniquement, vérifier la réception à J+3 puis proposer le dernier créneau à J+7. Clore ensuite. En cas de refus, arrêter immédiatement. En cas d’accord, remplacer les relances par une confirmation du lieu ou du lien et de la priorité retenue.
 5. Adapter le [conducteur](../DEMONSTRATION.md) au cas retenu. Répéter le parcours avant la séance sur les comptes habilités et ne promettre aucune synchronisation en direct de la démo Android. Consigner les suites hors GitHub dans le registre privé. Adresser le bilan convenu dans les 24 heures.
