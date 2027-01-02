@@ -225,7 +225,7 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 
 **NigerSCHOOL — L’intelligence au service de l’éducation.**
 
-La prospection reste suspendue. La phase 10.1 est en cours. Les lots suivants sont planifiés. Conserver un produit commun et vérifier chaque évolution avec DEMO-A et DEMO-B.
+La prospection reste suspendue. Le développement de la phase 10.1 est terminé. La recette sur appareils physiques reste ouverte. Les lots suivants sont planifiés. Conserver un produit commun et vérifier chaque évolution avec DEMO-A et DEMO-B.
 
 | Phase | Priorité | Livraison | Critère de recette |
 |---|---|---|---|
@@ -246,8 +246,13 @@ La prospection reste suspendue. La phase 10.1 est en cours. Les lots suivants so
 
 - [x] Revoir la connexion, le menu et le tableau de bord Web avec répartition par cycle.
 - [x] Harmoniser l’accueil Android Parents, la sélection de l’école et de l’enfant et les fiches.
-- [ ] Étendre les composants aux formulaires, tableaux, écrans hors ligne et états d’erreur.
-- [ ] Terminer la recette d’accessibilité et de traduction sur les trois langues et sur appareils physiques.
+- [x] Étendre les composants aux formulaires, tableaux, écrans hors ligne et états d’erreur.
+- [x] Automatiser les parcours français, anglais et haoussa des deux directions et de la famille de démonstration.
+- [ ] Sur appareils physiques, contrôler TalkBack et le lecteur d’écran Web, le texte agrandi, les contrastes et les coupures pendant un envoi. Faire relire les libellés haoussa par un locuteur.
+
+Le portail prévient lorsque le navigateur perd la connexion. Il ne conserve pas de nouvelle copie locale des données scolaires. Android Parents 0.8.6 affiche la dernière copie synchronisée après déverrouillage et distingue les envois en attente. Les documents et textes saisis par les écoles restent dans leur langue d’origine.
+
+Pour reproduire les contrôles, exécuter la procédure Docker avec `NS_REHEARSE=1` et, sur un émulateur sans réseau, `cd android && ./gradlew :app:connectedDebugAndroidTest`. Le scénario Web vérifie le changement de langue, la perte et le retour du réseau, le clavier, le mouvement réduit, les effectifs et les exports. Le scénario Android vérifie notamment le changement d’école et les soldes dans les trois langues.
 
 ## Étapes suivantes
 

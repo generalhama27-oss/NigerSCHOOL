@@ -18,6 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawBehind
@@ -51,14 +54,19 @@ class MainActivity : ComponentActivity() {
     private val credential = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) model.unlock()
     }
+    private var disconnected by mutableStateOf(false)
     private val callback = object : ConnectivityManager.NetworkCallback() {
+        override fun onLost(network: Network) {
+            runOnUiThread { disconnected = this@MainActivity.network.activeNetwork == null }
+        }
         override fun onAvailable(network: Network) {
-            runOnUiThread { if (!model.demo && !model.locked && model.family != null) model.sync() }
+            runOnUiThread { disconnected = false; if (!model.demo && !model.locked && model.family != null) model.sync() }
         }
     }
     override fun onStart() {
         super.onStart()
         model.foreground()
+        disconnected = network.activeNetwork == null
         network.registerDefaultNetworkCallback(callback)
     }
     override fun onStop() {
@@ -88,7 +96,7 @@ class MainActivity : ComponentActivity() {
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val data = model.family
                     when {
-                        model.locked -> Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        model.locked -> Column(Modifier.verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Text(t("Données protégées sur cet appareil","Protected data on this device","An kiyaye bayanai a wayar nan"))
                             Button(enabled = !model.busy, onClick = {
                                 @Suppress("DEPRECATION")
@@ -99,8 +107,8 @@ class MainActivity : ComponentActivity() {
                                 Text(t("Effacer et changer de compte","Erase and switch account","Goge don canza asusu"))
                             }
                         }
-                        data == null -> SignIn(model, guard.isDeviceSecure)
-                        else -> key(data.account) { Dashboard(model,data) }
+                        data == null -> SignIn(model, guard.isDeviceSecure, disconnected)
+                        else -> key(data.account) { Dashboard(model,data,disconnected) }
                     }
                 }
             }
@@ -125,11 +133,22 @@ private fun Notice(status: Status) {
         Status.SLOW -> t("Réessayez plus tard.","Try later.","Sake gwadawa daga baya.")
         Status.ERROR -> t("Échec. Vérifiez le serveur et réessayez.","Check the server and try again.","Duba uwar garke ku sake gwadawa.")
     }
-    Text(text, color = if (status in listOf(Status.ONLINE, Status.SENT)) teal else Color(0xff913c14))
+    Banner(text, status !in listOf(Status.ONLINE, Status.SENT, Status.SAVED))
 }
 
 @Composable
-private fun SignIn(model: ParentModel, secure: Boolean) {
+private fun Banner(text: String, warning: Boolean) {
+    Surface(color = if (warning) Color(0xffffefd9) else mint,
+        contentColor = if (warning) Color(0xff77360c) else teal,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth().animateContentSize().semantics { liveRegion = LiveRegionMode.Polite }) {
+        Text(text, Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun SignIn(model: ParentModel, secure: Boolean, disconnected: Boolean) {
     var host by remember { mutableStateOf("") }
     var user by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -138,6 +157,8 @@ private fun SignIn(model: ParentModel, secure: Boolean) {
     LaunchedEffect(model.status) { if (model.status == Status.CHANGE) change = true }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(t("Mes enfants","My children","’Ya’yana"),color = teal, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
+        if (disconnected) Banner(t("Hors connexion · connectez cet appareil pour ouvrir une session.",
+            "Offline · connect this device to sign in.", "Babu intanet · haɗa wayar don shiga."), true)
         Text(t("Première connexion en ligne avec l’adresse fournie par l’école.",
             "First sign in online using the school address.","Da farko ku shiga da adireshin makaranta."))
         if (model.demoAvailable) FilledTonalButton(onClick=model::preview, enabled=!model.busy) {
@@ -153,7 +174,7 @@ private fun SignIn(model: ParentModel, secure: Boolean) {
             visualTransformation=PasswordVisualTransformation(),label={Text(t("Mot de passe","Password","Kalmar sirri"))})
         if (change) OutlinedTextField(replacement,{replacement=it},Modifier.fillMaxWidth(),singleLine=true,
             visualTransformation=PasswordVisualTransformation(),label={Text(t("Nouveau mot de passe","New password","Sabuwar kalmar sirri"))})
-        Notice(model.status)
+        if (!disconnected || model.status != Status.OFFLINE) Notice(model.status)
         Button(onClick={model.login(host,user,password,replacement)},modifier=Modifier.fillMaxWidth(),
             enabled=secure && !model.busy && host.isNotBlank() && user.isNotBlank() && password.isNotEmpty()) {
             Text(t("Se connecter","Sign in","Shiga"))
@@ -165,7 +186,8 @@ private fun SignIn(model: ParentModel, secure: Boolean) {
 private fun Choices(values: List<String>, index: Int, select: (Int)->Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         values.forEachIndexed { i, title ->
-            FilterChip(selected=i==index,onClick={select(i)},label={Text(title)}, shape=RoundedCornerShape(24.dp),
+            val tint by animateColorAsState(if (i == index) teal else Color(0xff879c97), label = "chip")
+            FilterChip(border=BorderStroke(1.dp,tint),selected=i==index,onClick={select(i)},label={Text(title)}, shape=RoundedCornerShape(24.dp),
                 colors=FilterChipDefaults.filterChipColors(containerColor=Color.White,
                     selectedContainerColor=teal, selectedLabelColor=Color.White))
         }
@@ -173,7 +195,7 @@ private fun Choices(values: List<String>, index: Int, select: (Int)->Unit) {
 }
 
 @Composable
-private fun Dashboard(model: ParentModel, data: Family) {
+private fun Dashboard(model: ParentModel, data: Family, disconnected: Boolean) {
     var leaving by remember { mutableStateOf(false) }
     if(leaving) AlertDialog(onDismissRequest={leaving=false},
         title={Text(t("Effacer les envois en attente ?","Discard pending messages?","A goge saƙonnin da ke jira?"))},
@@ -193,13 +215,17 @@ private fun Dashboard(model: ParentModel, data: Family) {
         t("Bulletins","Reports","Sakamako"),t("Frais","Fees","Kuɗi"),t("Demandes","Requests","Buƙatu"))
     val entries = child?.let { data.entries(it,keys[tab]) }.orEmpty()
     model.opened?.let { Reader(it,model::closeFile) }
-    if(model.pending>0) Text(t("En attente · envoi automatique","Queued · automatic delivery","Jiran aikawa")+" · "+model.pending)
-    if(model.rejected>0) TextButton(onClick=model::dismissRejected,enabled=!model.busy) {
-        Text(t("Envois refusés · compris","Rejected · dismiss","An ƙi · rufe")+" · "+model.rejected)
-    }
-    Notice(model.status)
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
+            if (!model.demo && (disconnected || model.status == Status.OFFLINE)) {
+                Banner(t("Hors connexion · dernière copie disponible", "Offline · last saved copy",
+                    "Babu intanet · bayanan da aka adana")+" · "+date.format(data.synced)+" · Niamey", true)
+            }
+            if(model.pending>0) Banner(t("En attente · envoi automatique","Queued · automatic delivery","Jiran aikawa kai tsaye")+" · "+model.pending, false)
+            if(model.rejected>0) TextButton(onClick=model::dismissRejected,enabled=!model.busy) {
+                Text(t("Envois refusés · compris","Rejected · dismiss","An ƙi · rufe")+" · "+model.rejected)
+            }
+            if (model.status != Status.OFFLINE && !(disconnected && model.status == Status.ONLINE)) Notice(model.status)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                 if (model.demo) Text(t("Données fictives","Sample data","Misali"),color=teal)
                 else TextButton(onClick={model.sync()},enabled=!model.busy){Text(t("Actualiser","Refresh","Sabunta"))}
@@ -221,7 +247,7 @@ private fun Dashboard(model: ParentModel, data: Family) {
         else {
             item {
                 Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(mint, Color(0xffedf9f5))), RoundedCornerShape(20.dp)).padding(16.dp)) {
-                    Text(child.name,color=teal,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                    Text(child.name,Modifier.semantics { heading() },color=teal,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                     Text(child.campus)
                     Text(child.grade, color=teal, style=MaterialTheme.typography.labelLarge)
                 }
@@ -229,7 +255,9 @@ private fun Dashboard(model: ParentModel, data: Family) {
                 if(tab==3) Text(t("Reste à payer","Outstanding","Ragowa")+" · "+
                     entries.sumOf { it.getLong("balance") }+" XOF",fontWeight=FontWeight.Bold)
             }
-            if(entries.isEmpty()) item { Text(t("Aucune donnée","No records","Babu bayani")) }
+            if(entries.isEmpty()) item {
+                Banner(t("Aucune donnée","No records","Babu bayani")+" · "+tabs[tab], false)
+            }
             if(tab==4 && !model.demo && data.raw.optJSONArray("paper_children")?.let { a ->
                 (0 until a.length()).any { a.getString(it)==child.id }
             }==true) item { key(child.id) { ComposeMessage(model,"family/papers/"+child.id,true) } }
@@ -264,22 +292,22 @@ private fun Detail(key:String, r:JSONObject, model:ParentModel) {
                 else -> f("description")
             }
             Box(Modifier.size(32.dp, 4.dp).background(Color(0xffed842f), RoundedCornerShape(2.dp)))
-            Text(title,fontWeight=FontWeight.Bold,color=teal,style=MaterialTheme.typography.titleMedium)
+            Text(title,Modifier.semantics { heading() },fontWeight=FontWeight.Bold,color=teal,style=MaterialTheme.typography.titleMedium)
             when(key) {
                 "posts" -> {
                     Text(listOfNotNull(status[f("kind")], f("subject"),day(f("published"))).filter(String::isNotBlank).joinToString(" · "))
                     Text(f("body"))
-                    if(f("due_at").isNotEmpty()) Text(t("Échéance","Due","Rana")+" · "+day(f("due_at")))
+                    if(f("due_at").isNotEmpty()) Banner(t("Échéance","Due","Rana")+" · "+day(f("due_at")), true)
                     if(f("completed_at").isNotEmpty()) Text("✓ "+day(f("completed_at")))
                     r.rows("replies").forEach { Text(day(it.field("sent"))+" · "+it.field("body")) }
                 }
                 "reports" -> {
-                    if(f("average").isNotEmpty()) Text(f("average")+" / "+f("scale"))
+                    if(f("average").isNotEmpty()) Banner(t("Moyenne","Average","Matsakaici")+" · "+f("average")+" / "+f("scale"), false)
                     if(f("position_in_class").isNotEmpty()) Text(t("Rang","Rank","Matsayi")+" · "+f("position_in_class"))
                     if(f("decision").isNotEmpty()) Text(f("decision"))
                 }
                 "bills" -> {
-                    Text(f("balance")+" / "+f("total_amount")+" XOF")
+                    Banner(t("Solde / total","Balance / total","Ragowa / jimilla")+" · "+f("balance")+" / "+f("total_amount")+" XOF", false)
                     Text(f("invoice_number")+"  "+f("due_date"))
                 }
                 "alerts" -> Text(f("day")+"  "+f("lesson")+(if(f("minutes").isNotEmpty()) " · "+f("minutes")+" min" else ""))

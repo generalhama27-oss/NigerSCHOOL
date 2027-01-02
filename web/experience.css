@@ -1,0 +1,133 @@
+:root {
+  --ink: #203849;
+  --pine: #10514d;
+  --edge: #d5e4e0;
+  --wash: #edf7f4;
+  --lift: 0 8px 24px #103b350a;
+}
+body { background: #f3f7f6; color: var(--ink); }
+.skip {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  padding: 12px 20px;
+  background: white;
+  color: var(--pine);
+  z-index: 20;
+  transform: translateY(-160%);
+}
+.skip:focus { transform: none; }
+#root :focus-visible {
+  outline: 3px solid #125493;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+#root nav :focus-visible { outline-color: #ffbf77; }
+#workspace-title:focus { outline: none; }
+#workspace-title { scroll-margin: 110px; }
+.offline, #root p:is([role=alert],[role=status]) {
+  border-radius: 14px;
+  padding: 14px 18px;
+  color: var(--pine);
+  background: #def3ec;
+  border-left: 4px solid #00685d;
+  overflow-wrap: anywhere;
+}
+.offline { grid-column: 1/-1; margin: 12px; align-self: start; }
+.signin:has(.offline) { grid-template-rows: auto 1fr; }
+.offline strong { display: block; }
+.offline, #root p[role=alert] { background: #fff0dc; border-color: #d56c18; color: #743407; }
+
+#root :is(.content, main.desk, .comms, .desk, .teachform, .grid) > * { min-width: 0; }
+#root :is(.content, main.desk) :is(section, form, article):not(.stats section),
+#root > main.desk, #root > main:not(.signin) form {
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: white;
+  box-shadow: var(--lift);
+}
+#root :is(section, article) :is(section, article) {
+  box-shadow: none;
+  border-radius: 14px;
+  background: #f8fbfa;
+}
+#root :is(.content, main.desk, form) h2 {
+  color: var(--pine);
+  font-size: 1.15rem;
+  letter-spacing: -.022em;
+  overflow-wrap: anywhere;
+}
+#root :is(.content, main.desk, form) h2::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: .94em;
+  margin-right: .55em;
+  border-radius: 4px;
+  background: #ed842f;
+  vertical-align: -.08em;
+}
+#root :is(input:not([type=checkbox],[type=radio],[type=color]),select,textarea) {
+  background-color: #f8fbfa;
+  border: 1px solid #809993;
+  border-radius: 12px;
+  color: var(--ink);
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+#root :is(input,textarea)::placeholder { color: #546963; opacity: 1; }
+#root :is(input,textarea,select):focus { background: white; }
+#root :is(input,select,textarea):user-invalid { border-color: #a53319; }
+#root :is(input[type=checkbox],input[type=radio]) { accent-color: #00685d; min-width: 19px; height: 19px; }
+#root :is(.teachrow,.person,.grants,.entry) {
+  border-color: var(--edge);
+  padding-inline: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#root :is(.teachrow,.person,.grants,.entry):is(:hover,:focus-within) { background: var(--wash); }
+#root :is(.content, main.desk, form) button:not(.entry) {
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+}
+#root .desk fieldset { border-color: var(--edge); }
+#root .desk legend { padding: 3px 10px; border-radius: 8px; background: var(--wash); color: var(--pine); }
+.report-grid { overflow-x: auto; border-radius: 14px; border: 1px solid var(--edge); }
+.report-grid table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.report-grid :is(td,th) { padding: 13px; }
+.report-grid th { background: var(--pine); color: white; }
+.report-grid tr:nth-child(even) { background: #f3f8f7; }
+.report-grid tbody tr:hover { background: #def3ec; }
+@media (max-width: 720px) {
+  #root :is(.filters, .line) { flex-wrap: wrap; }
+  #root .desk .filters > * { flex: 1 1 140px; }
+  #root :is(.content, main.desk) :is(section,form,article):not(.stats section) { padding: 14px; }
+  #root .content .year { white-space: normal; }
+  #root :is(input,textarea,select) { font-size: 1rem; }
+}
+@keyframes arrive { from { opacity: .45; transform: translateY(5px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .content, .signin form, main.desk, .offline, .opened nav, .comms article, .teachform {
+    animation: arrive 180ms ease-out;
+  }
+  button, input, select, textarea { transition: background-color .16s, box-shadow .16s, transform .16s; }
+  button:enabled:active { transform: scale(.98); }
+  .bar i { transition: width .24s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after { transition: none !important; animation: none !important; }
+}
+.layout aside { background: linear-gradient(160deg, #10514d, #083633); }
+.layout aside [aria-current=step] { box-shadow: inset 4px 0 #ffb66d; }
+.layout main form, .layout main article { border-radius: 20px; box-shadow: var(--lift); }
+#root .cash article, #root .grants { padding: 16px; margin-block: 10px; }
+#root .cash article { font-variant-numeric: tabular-nums; }
+#root .comms summary { cursor: pointer; padding: 12px; color: var(--pine); font-weight: 600; }
+#root .comms details[open] summary { background: var(--wash); border-radius: 12px; }
+#root .desk .entry { min-height: 48px; }
+@media print {
+  #root .cash article.printable { box-shadow: none; border: none; padding: 0; }
+}

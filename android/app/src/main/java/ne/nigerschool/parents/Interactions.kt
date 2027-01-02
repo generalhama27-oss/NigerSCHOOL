@@ -33,7 +33,8 @@ fun ComposeMessage(model:ParentModel,path:String,paper:Boolean=false) {
         else t("Répondre","Reply","Amsa")
     val max=if(paper) 600 else 3000
     OutlinedTextField(value,{if(it.length<=max)value=it},Modifier.fillMaxWidth(),
-        enabled=!model.busy,label={Text(label)},maxLines=5)
+        enabled=!model.busy,label={Text(label)},maxLines=5,
+        supportingText={Text("${value.length} / $max")},shape=MaterialTheme.shapes.medium)
     Button(enabled=!model.busy && value.trim().length >= (if(paper) 2 else 1),onClick={confirm=true}) { Text(label) }
     if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text(label)},
         text={Text(value,maxLines=8)},confirmButton={
@@ -54,7 +55,7 @@ fun Actions(model:ParentModel,section:String,row:JSONObject) {
             "posts" -> row.field("filename")
             else -> t("Ouvrir le document","Open document","Buɗe takarda")
         }
-        OutlinedButton(enabled=!model.busy,onClick={model.open(file)}) { Text(label) }
+        FilledTonalButton(modifier=Modifier.fillMaxWidth(),enabled=!model.busy,onClick={model.open(file)}) { Text(label) }
     }
     if(model.demo || row.field("id").isEmpty()) return
     val id=row.field("id")

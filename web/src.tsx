@@ -251,6 +251,7 @@ export function Wizard({
           return (
             <button
               key={name}
+              aria-current={i === step ? "step" : undefined}
               disabled={i >= step || step === 4 || busy}
               className={i === step ? "active" : ""}
               onClick={() => move(i)}

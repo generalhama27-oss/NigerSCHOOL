@@ -98,10 +98,10 @@ export function Oversight({page,request,t}:Props){
           {Array.from(new Set(stats.rows.map(r=>r.cycle))).map(c=><option key={c}>{c}</option>)}
         </select></label>
       <p><b>{rows.reduce((n,r)=>n+r.pupils,0)}</b> {t("inscriptions","enrolments","rajista")} · {rows.length} {t("classes","classes","azuzuwa")}</p>
-      <div style={{overflowX:"auto"}}><table style={{minWidth:780,width:"100%",textAlign:"left"}}>
+      <div className="report-grid" tabIndex={0} role="region" aria-label={t("Statistiques par classe","Class statistics","Ƙididdigar aji")}><table style={{minWidth:780,width:"100%",textAlign:"left"}}>
         <thead><tr>{[t("Classe","Class","Aji"),t("Inscrits","Enrolled","Ɗalibai"),t("Relevés","Records","Rajista"),
           t("Absences","Absences","Rashi"),t("Retards","Late","Jinkiri"),t("Présence","Attendance","Halarta"),
-          t("Bulletins","Reports","Sakamako"),t("Moyenne","Mean","Matsakaici")].map(h=><th key={h}>{h}</th>)}</tr></thead>
+          t("Bulletins","Reports","Sakamako"),t("Moyenne","Mean","Matsakaici")].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
         <tbody>{rows.map(r=><tr key={r.id}><td>{r.cycle} · {r.class_name}</td><td>{r.pupils}</td><td>{r.calls}</td>
           <td>{r.absent}</td><td>{r.late}</td><td>{percent(r.attendance)}</td><td>{r.cards}</td><td>{percent(r.mean_pct)}</td></tr>)}</tbody>
       </table></div>

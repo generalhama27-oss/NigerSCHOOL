@@ -33,6 +33,28 @@ class RehearsalTest {
         ui.waitForIdle()
     }
 
+    @Test fun translatedFamilyTabs() {
+        val original = java.util.Locale.getDefault()
+        try {
+            for (language in listOf("fr", "en", "ha")) {
+                val enter = t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu")
+                visible(enter)
+                ui.runOnIdle { java.util.Locale.setDefault(java.util.Locale.forLanguageTag(language)) }
+                click(enter)
+                val fees = t("Frais","Fees","Kuɗi")
+                click(fees)
+                visible("· 22000 XOF")
+                click("Collège Horizon Démo")
+                click(fees)
+                visible("· 0 XOF")
+                scroll(0)
+                click(t("Quitter","Exit","Fita"))
+            }
+        } finally {
+            java.util.Locale.setDefault(original)
+        }
+    }
+
     @Test fun twoSchoolsThreeChildren() {
         ui.onNodeWithContentDescription("NigerSCHOOL").assertIsDisplayed()
         click(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))

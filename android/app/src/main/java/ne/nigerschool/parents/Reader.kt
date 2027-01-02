@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.*
+import androidx.compose.ui.semantics.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -63,11 +64,11 @@ fun Reader(bytes:ByteArray,close:()->Unit) {
                     value=withContext(Dispatchers.IO){runCatching { pageOf(context,bytes,page) }}
                 }
                 val image=result?.getOrNull()
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick=close){Text(t("Fermer","Close","Rufe"))}
-                    TextButton(onClick={zoom=!zoom}){Text(if(zoom)"−" else "+")}
-                    TextButton(enabled=page>0 && image!=null,onClick={page--}){Text("‹")}
-                    TextButton(enabled=image!=null && page+1<image.second,onClick={page++}){Text("›")}
+                    FilledTonalButton(contentPadding=PaddingValues(8.dp),modifier=Modifier.widthIn(min=48.dp).semantics { contentDescription = if(zoom) t("Réduire","Zoom out","Rage girma") else t("Agrandir","Zoom in","Ƙara girma") },onClick={zoom=!zoom}){Text(if(zoom)"−" else "+")}
+                    FilledTonalButton(contentPadding=PaddingValues(8.dp),modifier=Modifier.widthIn(min=48.dp).semantics { contentDescription = t("Page précédente","Previous page","Shafin baya") },enabled=page>0 && image!=null,onClick={page--}){Text("‹")}
+                    FilledTonalButton(contentPadding=PaddingValues(8.dp),modifier=Modifier.widthIn(min=48.dp).semantics { contentDescription = t("Page suivante","Next page","Shafi na gaba") },enabled=image!=null && page+1<image.second,onClick={page++}){Text("›")}
                 }
                 if(result==null) LinearProgressIndicator()
                 else if(image==null) Text(t("Document illisible","Cannot open file","Ba a iya buɗewa"))

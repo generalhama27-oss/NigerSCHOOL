@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { Wizard, type School } from "./src";
 import "./portal.css";
+import "./experience.css";
 
 type Profile = {
   username: string;
@@ -122,6 +123,28 @@ function Portal() {
   }, [lang]);
   const t = (fr: string, en: string, ha: string) =>
     lang === "en" ? en : lang === "ha" ? ha : fr;
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  useEffect(() => {
+    if (drawer) document.querySelector<HTMLButtonElement>("#navigation button.selected")?.focus();
+    else document.getElementById("workspace-title")?.focus();
+  }, [page, drawer, profile?.id, wizard]);
+  const connection = !online && (
+    <div className="offline" role="status">
+      <strong>{t("Hors connexion", "Offline", "Babu intanet")}</strong>
+      {t("Les données peuvent être anciennes. Reconnectez-vous avant d’envoyer.",
+         "Data may be outdated. Reconnect before submitting.",
+         "Bayanan na iya tsufa. Sake haɗawa kafin aikawa.")}
+    </div>
+  );
   const can = (permission: string) => profile?.permissions.includes(permission);
   const admin = can("manage");
   const nav = [
@@ -476,6 +499,8 @@ function Portal() {
     session.roles.includes("parent")
   )
     return (
+      <>
+      {connection}
       <FamilyView
         request={request}
         t={t}
@@ -486,10 +511,12 @@ function Portal() {
           reset();
         }}
       />
+      </>
     );
   if (!profile || !session)
     return (
       <main className="signin">
+        {connection}
         <div className="campus">
           {brand}
           <div>
@@ -607,6 +634,8 @@ function Portal() {
   }
   if (wizard)
     return (
+      <>
+      {connection}
       <Wizard
         lang={lang}
         initial={wizard}
@@ -616,6 +645,7 @@ function Portal() {
           navigate("home");
         }}
       />
+      </>
     );
   const title = nav.find((x) => x.id === page)?.title;
   const total = profile.cycles?.reduce((n, c) => n + c.students, 0) || 0;
@@ -659,13 +689,21 @@ function Portal() {
   );
   return (
     <div className={"portal " + (drawer ? "opened" : "")}>
-      <nav>
+      <a className="skip" href="#workspace-title">{t("Aller au contenu","Skip to content","Je zuwa bayani")}</a>
+      <nav id="navigation" aria-label={t("Navigation principale","Main navigation","Babban menu")}
+        onKeyDown={e => {
+          if (drawer && e.key === "Escape") {
+            open(false);
+            requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("button.mobile")?.focus());
+          }
+        }}>
         {brand}
         <small>{t("NAVIGATION", "NAVIGATION", "JERIN AIKI")}</small>
         {nav.map(({ id, title, icon: Icon }) => (
           <button
             disabled={busy}
             key={id}
+            aria-current={page === id ? "page" : undefined}
             className={page === id ? "selected" : ""}
             onClick={() => navigate(id)}
           >
@@ -691,6 +729,7 @@ function Portal() {
         <header>
           <button
             className="mobile"
+            aria-expanded={drawer} aria-controls="navigation"
             aria-label={tr("Menu")}
             onClick={() => open(!drawer)}
           >
@@ -728,13 +767,14 @@ function Portal() {
             {profile.username.slice(0, 2).toUpperCase()}
           </button>
         </header>
-        <div className="content">
+        {connection}
+        <div className="content" key={page}>
           <div className="line">
             <div>
               <small>
                 {profile.school.code} · {profile.school.city}
               </small>
-              <h1>{title}</h1>
+              <h1 id="workspace-title" tabIndex={-1}>{title}</h1>
             </div>
             <span className="year">
               <CalendarDays />
