@@ -221,6 +221,34 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 - [ ] Valider les écarts, configurer le pilote en préproduction et tester les adaptations sur les trois profils.
 - [ ] Lever les réserves de site et faire signer la décision de passage en phase 11.
 
+### Programme d’évolution avant déploiement
+
+**NigerSCHOOL — L’intelligence au service de l’éducation.**
+
+La prospection reste suspendue. La phase 10.1 est en cours. Les lots suivants sont planifiés. Conserver un produit commun et vérifier chaque évolution avec DEMO-A et DEMO-B.
+
+| Phase | Priorité | Livraison | Critère de recette |
+|---|---|---|---|
+| 10.1 | Très haute | Refonte graphique premium Web et Android | Parcours lisibles sur petit écran et ordinateur, contraste, navigation clavier et lecteur d’écran, trois langues |
+| 10.2 | Très haute | Personnalisation et marque blanche | Changer logo, couleurs et libellés d’une école sans modifier l’autre |
+| 10.3 | Très haute | Portail et application enseignants | Faire l’appel, noter et publier un devoir dans les seules classes affectées |
+| 10.4 | Très haute | Portail et application élèves | Consulter ses cours et remettre un devoir sans accéder au dossier d’un autre élève |
+| 10.5 | Très haute | Cartes scolaires QR et NFC, contrôle d’accès | Refuser une carte révoquée et tracer les accès autorisés |
+| 10.6 | Très haute | Documents vérifiables par QR | Distinguer original et document révoqué sans publier le dossier scolaire |
+| 10.7 | Très haute | Assistant IA pour direction, pédagogie et familles | Filtrer les données selon les droits et imposer une validation humaine avant diffusion |
+| 10.8 | Haute | Paiements mobiles et SMS | Rapprocher un paiement unique malgré un rappel en double et respecter les préférences SMS |
+| 10.9 | Haute | Bibliothèque et apprentissage numérique | Gérer prêts, retours et accès aux ressources par classe |
+| 10.10 | Moyenne | Transport, cantine et services scolaires | Activer chaque service séparément et vérifier la facturation |
+| 10.11 | Haute | Site Internet automatique par établissement | Publier uniquement les contenus approuvés de chaque école |
+| 10.12 | Très haute | Audit global de sécurité et performance | Vérifier isolation, sauvegardes, restauration et charge, corriger les anomalies critiques avant déploiement |
+
+#### Suivi de la phase 10.1
+
+- [x] Revoir la connexion, le menu et le tableau de bord Web avec répartition par cycle.
+- [x] Harmoniser l’accueil Android Parents, la sélection de l’école et de l’enfant et les fiches.
+- [ ] Étendre les composants aux formulaires, tableaux, écrans hors ligne et états d’erreur.
+- [ ] Terminer la recette d’accessibilité et de traduction sur les trois langues et sur appareils physiques.
+
 ## Étapes suivantes
 
 | Phase | Livraison | Validation attendue |

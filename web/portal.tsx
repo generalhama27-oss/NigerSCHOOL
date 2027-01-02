@@ -501,43 +501,6 @@ function Portal() {
               <span>.</span>
             </h1>
           </div>
-          <svg viewBox="0 0 600 340" aria-hidden="true">
-            <circle fill="#ffbd69" cx="452" cy="114" r="78" />
-            <path fill="#296e5d" d="M0 152Q120 40 305 180T600 116V340H0" />
-            <path fill="#46967c" d="M0 203Q130 290 360 200T600 210V340H0" />
-            <path fill="#f3c48d" d="M88 151H512V282H88Z" />
-            <path fill="#ba593c" d="M65 154L110 97H488L535 154" />
-            <path fill="#fff1d7" d="M220 147L300 65L380 147V282H220Z" />
-            <path
-              stroke="#e87848"
-              strokeWidth="15"
-              fill="none"
-              d="M199 159L300 59L401 159"
-            />
-            <circle fill="#18594c" cx="300" cy="146" r="22" />
-            <path
-              stroke="white"
-              strokeWidth="3"
-              fill="none"
-              d="M300 132V146L311 151"
-            />
-            <path fill="#124d44" d="M265 282V226a35 35 0 0 1 70 0V282" />
-            {[120, 158, 196, 404, 442, 480].map((x) => (
-              <path
-                key={x}
-                stroke="#195548"
-                strokeWidth="22"
-                d={`M${x} 180v51`}
-              />
-            ))}
-            <path fill="#f4c796" d="M250 282H350L473 340H127Z" />
-            {[61, 540].map((x) => (
-              <g key={x}>
-                <path stroke="#173f36" strokeWidth="10" d={`M${x} 200v100`} />
-                <ellipse cx={x} cy={204} rx={38} ry={73} fill="#0c5143" />
-              </g>
-            ))}
-          </svg>
         </div>
         <form
           onSubmit={
@@ -656,6 +619,13 @@ function Portal() {
     );
   const title = nav.find((x) => x.id === page)?.title;
   const total = profile.cycles?.reduce((n, c) => n + c.students, 0) || 0;
+  const palette = ["#00685d", "#ed842f", "#5574ad", "#a45177", "#71ab92"];
+  let angle = 0;
+  const segments = profile.cycles?.map(({ students }, i) => {
+    const start = angle;
+    angle += total ? students * 360 / total : 0;
+    return palette[i % palette.length] + " " + start + "deg " + angle + "deg";
+  });
   const stats = [
     {
       title: t("Élèves inscrits", "Enrolled students", "Ɗalibai"),
@@ -797,22 +767,33 @@ function Portal() {
                         "Ɗalibai bisa mataki",
                       )}
                     </h2>
-                    {profile.cycles.map((c, i) => (
-                      <div className="bar" key={i}>
-                        <div className="line">
-                          <strong>{tr(c.name)}</strong>
-                          <strong>{c.students}</strong>
+                    <div className="distribution">
+                      {total > 0 && (
+                        <div className="ring" aria-hidden="true"
+                          style={{background: "conic-gradient(" + segments?.join(",") + ")"}}>
+                          <b>{total}</b>
                         </div>
-                        <div>
-                          <i
-                            style={{
-                              width:
-                                (total ? (c.students * 100) / total : 0) + "%",
-                            }}
-                          />
-                        </div>
+                      )}
+                      <div>
+                        {profile.cycles.map((c, i) => (
+                          <div className="bar" key={i}>
+                            <div className="line">
+                              <strong>{tr(c.name)}</strong>
+                              <strong>{c.students}</strong>
+                            </div>
+                            <div>
+                              <i
+                                style={{
+                                  background: palette[i % palette.length],
+                                  width:
+                                    (total ? (c.students * 100) / total : 0) + "%",
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
                     {!total && <p>{tr("Aucune inscription active.")}</p>}
                   </section>
                 ) : (

@@ -19,6 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -66,11 +70,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = teal, background = page, surface = Color.White)) {
+            MaterialTheme(colorScheme = lightColorScheme(primary = teal, background = page, surface = Color.White,
+                onSurface = Color(0xff203849), secondaryContainer = mint, onSecondaryContainer = teal
+            ), shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp))) {
                 Column(Modifier.fillMaxSize().background(page).safeDrawingPadding().imePadding()) {
-                    Column(Modifier.fillMaxWidth().background(teal).padding(20.dp)) {
+                    Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(teal, Color(0xff00685d))))
+                        .drawBehind {
+                            val center = Offset(size.width * .94f, size.height)
+                            for (scale in listOf(.55f, .85f, 1.15f)) {
+                                drawCircle(mint.copy(alpha = .16f), size.height * scale, center, style = Stroke(2.dp.toPx()))
+                            }
+                            drawCircle(Color(0xffffb36a), 6.dp.toPx(), center.copy(y = size.height * .45f))
+                        }.padding(horizontal = 22.dp, vertical = 16.dp)) {
                         Image(painterResource(R.drawable.brand_white), "NigerSCHOOL", Modifier.height(34.dp))
-                        Text(t("Espace parents","Family portal","Dandalin iyaye"), color = mint)
+                        Text(t("Espace parents","Family portal","Dandalin iyaye"), color = mint, style = MaterialTheme.typography.labelLarge)
                     }
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val data = model.family
@@ -124,10 +137,10 @@ private fun SignIn(model: ParentModel, secure: Boolean) {
     var change by remember { mutableStateOf(false) }
     LaunchedEffect(model.status) { if (model.status == Status.CHANGE) change = true }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(t("Mes enfants","My children","’Ya’yana"),style = MaterialTheme.typography.headlineMedium)
+        Text(t("Mes enfants","My children","’Ya’yana"),color = teal, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
         Text(t("Première connexion en ligne avec l’adresse fournie par l’école.",
             "First sign in online using the school address.","Da farko ku shiga da adireshin makaranta."))
-        if (model.demoAvailable) OutlinedButton(onClick=model::preview, enabled=!model.busy) {
+        if (model.demoAvailable) FilledTonalButton(onClick=model::preview, enabled=!model.busy) {
             Text(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))
         }
         if (!secure) Text(t("Activez le verrouillage de l’écran avant de vous connecter.",
@@ -152,7 +165,9 @@ private fun SignIn(model: ParentModel, secure: Boolean) {
 private fun Choices(values: List<String>, index: Int, select: (Int)->Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         values.forEachIndexed { i, title ->
-            FilterChip(selected=i==index,onClick={select(i)},label={Text(title)})
+            FilterChip(selected=i==index,onClick={select(i)},label={Text(title)}, shape=RoundedCornerShape(24.dp),
+                colors=FilterChipDefaults.filterChipColors(containerColor=Color.White,
+                    selectedContainerColor=teal, selectedLabelColor=Color.White))
         }
     }
 }
@@ -205,10 +220,10 @@ private fun Dashboard(model: ParentModel, data: Family) {
         if(child==null) item { Text(t("Aucun enfant rattaché","No linked child","Babu yaro")) }
         else {
             item {
-                Column(Modifier.fillMaxWidth().background(mint,RoundedCornerShape(18.dp)).padding(16.dp)) {
-                    Text(child.name,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(mint, Color(0xffedf9f5))), RoundedCornerShape(20.dp)).padding(16.dp)) {
+                    Text(child.name,color=teal,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                     Text(child.campus)
-                    Text(child.grade)
+                    Text(child.grade, color=teal, style=MaterialTheme.typography.labelLarge)
                 }
                 Choices(tabs,tab){tab=it}
                 if(tab==3) Text(t("Reste à payer","Outstanding","Ragowa")+" · "+
@@ -238,7 +253,8 @@ private fun Detail(key:String, r:JSONObject, model:ParentModel) {
         "test" to t("Contrôle","Test","Gwaji"),"homework" to t("Devoir","Homework","Aikin gida"),
         "notice" to t("Annonce","Notice","Sanarwa"),"message" to t("Message","Message","Saƙo"),
         "document" to t("Document","Document","Takarda"))
-    Card(colors=CardDefaults.cardColors(containerColor=Color.White),modifier=Modifier.fillMaxWidth()) {
+    Card(colors=CardDefaults.cardColors(containerColor=Color.White),modifier=Modifier.fillMaxWidth(),
+        border=BorderStroke(1.dp, Color(0xffdbe8e5))) {
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             val title = when(key){
                 "posts" -> f("title")
@@ -247,7 +263,8 @@ private fun Detail(key:String, r:JSONObject, model:ParentModel) {
                 "alerts" -> status[f("state")] ?: f("state")
                 else -> f("description")
             }
-            Text(title,fontWeight=FontWeight.Bold,color=teal)
+            Box(Modifier.size(32.dp, 4.dp).background(Color(0xffed842f), RoundedCornerShape(2.dp)))
+            Text(title,fontWeight=FontWeight.Bold,color=teal,style=MaterialTheme.typography.titleMedium)
             when(key) {
                 "posts" -> {
                     Text(listOfNotNull(status[f("kind")], f("subject"),day(f("published"))).filter(String::isNotBlank).joinToString(" · "))

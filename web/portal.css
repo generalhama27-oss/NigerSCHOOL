@@ -436,3 +436,48 @@ code {
   }
 }
 .campus .brand img { width: clamp(150px, 22vw, 300px); }
+
+/* Identité commune avec l’espace parents */
+.signin .campus {
+  background: linear-gradient(180deg, #062e2be6, transparent 38%, #063831f7),
+    url("/classe.webp") center / cover #10514d;
+}
+.signin .campus h1 { font-size: clamp(40px, 4.6vw, 78px); }
+.campus small { color: #fff; letter-spacing: .14em; }
+.signin .campus > div:nth-child(2) { padding-bottom: 12%; }
+.signin form :is(input, button, select) { border-radius: 13px; }
+.signin form input { padding: 15px; background: #f6faf9; }
+.signin form input:focus { outline: 2px solid #00685d; }
+.portal nav { background: linear-gradient(165deg, #10514d, #083633); }
+.portal nav button.selected { box-shadow: inset 4px 0 #ffb66d; }
+.stats section, .columns section {
+  border-radius: 21px;
+  box-shadow: 0 8px 23px #103b3509;
+}
+.stats section:first-child {
+  background: radial-gradient(circle at 95% 110%, #ffffff12 26%, transparent 26%),
+    linear-gradient(115deg, #10514d, #00685d);
+  color: white;
+}
+.stats section:first-child :is(b, span) { color: white; }
+.stats section:first-child svg { color: white; background: #ffffff22; }
+.columns button:hover { background: #f2f8f6; color: #00685d; }
+.distribution {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 7%;
+}
+.distribution > div:last-child { flex: 1 1 165px; min-width: 0; }
+.ring, .ring b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.ring { width: 124px; margin: 16px auto; }
+.ring b { width: 77%; background: white; color: #10514d; font-size: 24px; }
+@media (max-width: 720px) {
+  .signin .campus { background: linear-gradient(105deg, #10514d 45%, #00776a); }
+  .ring { width: 94px; }
+}
