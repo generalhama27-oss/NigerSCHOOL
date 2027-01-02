@@ -331,6 +331,10 @@ class Register(Form):
 
 @router.post("/roll")
 def record(data: Register, ctx: Reader):
+    return save_roll(data, ctx)
+
+
+def save_roll(data: Register, ctx, new_only=False):
     args = scope(ctx, data.group, data.day, data.slot)
     if run(
         ctx,
@@ -371,10 +375,11 @@ def record(data: Register, ctx: Reader):
           VALUES(:e,:id,:c,:u,:d,:p,:s,:status,:minutes,:reason,CAST(:decision AS text),CASE WHEN CAST(:decision AS text) IN ('accepted','rejected') THEN now() END)
           ON CONFLICT(student_id,attendance_date,period_label) DO UPDATE SET status=excluded.status,minutes_late=excluded.minutes_late,
           recorded_by=:u,justification=excluded.justification,justification_status=excluded.justification_status,justified_at=excluded.justified_at
-          WHERE attendance_records.class_id=:c AND (NOT :limited OR coalesce(attendance_records.justification_status,'pending')='pending')
+          WHERE NOT :new_only AND attendance_records.class_id=:c AND (NOT :limited OR coalesce(attendance_records.justification_status,'pending')='pending')
           RETURNING id""",
             **args,
             **m.model_dump(exclude={"decision"}),
+            new_only=new_only,
             decision=decision,
         ).scalar()
         if not saved:

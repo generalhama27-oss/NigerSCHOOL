@@ -575,6 +575,7 @@ function Portal() {
               <small>{loginSchool?.white_label ? loginSchool.name : "NIGERSCHOOL"}</small>
               <h1>{tr("Connexion")}</h1>
               <p>{tr("Accédez à votre espace de travail.")}</p>
+              <a href="/teacher/index.html" style={{display:"block",color:"#10514d",marginBottom:20}}>{t("Espace enseignants · hors connexion","Teachers · offline workspace","Malamai · aiki ba tare da intanet ba")}</a>
               <label>
                 {tr("Identifiant")}
                 <input autoComplete="username" name="username" required />
@@ -792,6 +793,9 @@ function Portal() {
           {alert}
           {page === "home" && (
             <>
+              {profile.roles.includes("teacher") && <section>
+                <a href="/teacher/index.html">{t("Espace enseignants · hors connexion","Teachers · offline workspace","Malamai · aiki ba tare da intanet ba")}</a>
+              </section>}
               {profile.cycles && (
                 <div className="stats">
                   {stats.map(({ title, count, icon: Icon }) => (

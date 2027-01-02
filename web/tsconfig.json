@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src.tsx"]
+  "include": ["src.tsx","portal.tsx","teacher/main.tsx"]
 }

@@ -135,4 +135,6 @@ with sync_playwright() as playwright:
         nav.get_by_text("Déconnexion",exact=True).click(timeout=4000)
         expect(page.locator('[name=username]')).to_be_visible()
         context.close()
+    from teacher_rehearsal import exercise
+    exercise(browser,url,accounts)
     browser.close()

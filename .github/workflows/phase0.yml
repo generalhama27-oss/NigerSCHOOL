@@ -58,13 +58,23 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - name: Compiler et tester le client parents
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm ci && npm run build
+        working-directory: web
+      - name: Compiler les clients parents et enseignants
         working-directory: android
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :teacher:assembleDebug :teacher:assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
           name: NigerSCHOOL-Parents-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NigerSCHOOL-Enseignants-debug
+          path: android/teacher/build/outputs/apk/debug/teacher-debug.apk
           if-no-files-found: error
       - name: Activer KVM
         run: |
@@ -79,7 +89,7 @@ jobs:
           script: |
             adb shell svc wifi disable
             adb shell svc data disable
-            cd android && ./gradlew :app:connectedDebugAndroidTest
+            cd android && ./gradlew :app:connectedDebugAndroidTest :teacher:connectedDebugAndroidTest
   push-bundle:
     runs-on: ubuntu-latest
     steps:

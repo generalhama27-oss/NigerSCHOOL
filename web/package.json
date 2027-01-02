@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Assistant de configuration NigerSCHOOL",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config teacher.vite.js",
     "dev": "vite"
   },
   "type": "module",

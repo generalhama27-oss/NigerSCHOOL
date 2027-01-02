@@ -79,6 +79,28 @@ def school_accounts(db, school, prefix, credentials):
                         (school, child, pid, relationship, index == 0))
 
 
+def teacher_workspace(db, school):
+    """Préparer la première séance sur les nouvelles bases ns_demo_ uniquement."""
+    lesson = db.execute("""WITH subject AS (
+        INSERT INTO subjects(establishment_id,code,name) VALUES (%s,'T103','Mathématiques') RETURNING id
+    ), link AS (
+        INSERT INTO class_subjects(establishment_id,class_id,subject_id,coefficient,weekly_hours)
+        SELECT c.establishment_id,c.id,s.id,1,2 FROM school_classes c CROSS JOIN subject s
+        WHERE c.establishment_id=%s AND c.name='4e A' RETURNING *
+    )
+    INSERT INTO teaching_assignments(establishment_id,teacher_id,class_id,subject_id,academic_year_id)
+    SELECT l.establishment_id,t.id,l.class_id,l.subject_id,c.academic_year_id FROM link l
+    JOIN teachers t ON t.establishment_id=l.establishment_id AND t.employee_number='ENS-1'
+    JOIN school_classes c ON c.id=l.class_id RETURNING id""",(school,school)).fetchone()[0]
+    db.execute("""INSERT INTO timetable_slots(establishment_id,teacher_id,class_id,subject_id,
+        academic_year_id,day_of_week,start_time,end_time)
+        SELECT establishment_id,teacher_id,class_id,subject_id,academic_year_id,5,'15:00','16:00'
+        FROM teaching_assignments WHERE id=%s""",(lesson,))
+    db.execute("""UPDATE establishment_settings SET settings=jsonb_set(settings,'{configuration,modules}',
+        coalesce(settings #> '{configuration,modules}','[]'::jsonb) || '["assignments"]'::jsonb)
+        WHERE establishment_id=%s""",(school,))
+
+
 def seed_accounts(url):
     dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
     credentials = {}
@@ -97,6 +119,8 @@ def seed_accounts(url):
             raise ValueError("Jeu de comptes partiel")
         for school, code, _ in rows:
             school_accounts(db, school, code.lower(), credentials)
+            if db.info.dbname.startswith("ns_demo_"):
+                teacher_workspace(db, school)
             db.execute("""UPDATE establishment_settings SET settings=settings || '{"demo_accounts":true}'
                           WHERE establishment_id=%s""", (school,))
             db.execute("""INSERT INTO portal_admins(user_id,establishment_id)
