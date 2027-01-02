@@ -1,0 +1,22 @@
+﻿Date prévue;Heure Niamey;ID;Établissement;Action conditionnelle;Canal initial;Option 1;Option 2
+2027-01-11;10 h;P01;CSP La Promesse;Premier contact;Courriel à confirmer;lundi 25 janvier à 10 h;lundi 1er février à 10 h
+2027-01-11;15 h;P13;CSP Mami;Premier contact;Courriel à confirmer;lundi 25 janvier à 15 h;lundi 1er février à 15 h
+2027-01-12;10 h;P02;CSP IMA;Premier contact;Courriel à confirmer;mardi 26 janvier à 10 h;mardi 2 février à 10 h
+2027-01-12;15 h;P03;CSP Madoubi (Le Miroir);Premier contact;Demander le canal au secrétariat;mardi 26 janvier à 15 h;mardi 2 février à 15 h
+2027-01-13;10 h;P04;CSP Les Pionniers;Premier contact;Demander le canal au secrétariat;mercredi 27 janvier à 10 h;mercredi 3 février à 10 h
+2027-01-13;15 h;P05;CSP La Paix;Premier contact;Courriel à confirmer;mercredi 27 janvier à 15 h;mercredi 3 février à 15 h
+2027-01-14;10 h;P06;Makaranta Garou Hira;Premier contact;Demander le canal au secrétariat;jeudi 28 janvier à 10 h;jeudi 4 février à 10 h
+2027-01-14;11 h;P01;CSP La Promesse;Relance 1;Courriel à confirmer;lundi 25 janvier à 10 h;lundi 1er février à 10 h
+2027-01-14;16 h;P13;CSP Mami;Relance 1;Courriel à confirmer;lundi 25 janvier à 15 h;lundi 1er février à 15 h
+2027-01-15;11 h;P02;CSP IMA;Relance 1;Courriel à confirmer;mardi 26 janvier à 10 h;mardi 2 février à 10 h
+2027-01-15;16 h;P03;CSP Madoubi (Le Miroir);Relance 1;Demander le canal au secrétariat;mardi 26 janvier à 15 h;mardi 2 février à 15 h
+2027-01-18;11 h;P04;CSP Les Pionniers;Relance 1;Demander le canal au secrétariat;mercredi 27 janvier à 10 h;mercredi 3 février à 10 h
+2027-01-18;16 h;P05;CSP La Paix;Relance 1;Courriel à confirmer;mercredi 27 janvier à 15 h;mercredi 3 février à 15 h
+2027-01-19;11 h;P06;Makaranta Garou Hira;Relance 1;Demander le canal au secrétariat;jeudi 28 janvier à 10 h;jeudi 4 février à 10 h
+2027-01-20;11 h;P01;CSP La Promesse;Dernière relance;Courriel à confirmer;lundi 25 janvier à 10 h;lundi 1er février à 10 h
+2027-01-20;16 h;P13;CSP Mami;Dernière relance;Courriel à confirmer;lundi 25 janvier à 15 h;lundi 1er février à 15 h
+2027-01-21;11 h;P02;CSP IMA;Dernière relance;Courriel à confirmer;mardi 26 janvier à 10 h;mardi 2 février à 10 h
+2027-01-21;16 h;P03;CSP Madoubi (Le Miroir);Dernière relance;Demander le canal au secrétariat;mardi 26 janvier à 15 h;mardi 2 février à 15 h
+2027-01-22;11 h;P04;CSP Les Pionniers;Dernière relance;Demander le canal au secrétariat;mercredi 27 janvier à 10 h;mercredi 3 février à 10 h
+2027-01-22;16 h;P05;CSP La Paix;Dernière relance;Courriel à confirmer;mercredi 27 janvier à 15 h;mercredi 3 février à 15 h
+2027-01-25;11 h;P06;Makaranta Garou Hira;Dernière relance;Demander le canal au secrétariat;jeudi 28 janvier à 10 h;jeudi 4 février à 10 h
