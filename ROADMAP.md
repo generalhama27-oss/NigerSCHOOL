@@ -265,12 +265,13 @@ Pour reproduire les contrôles, exécuter la procédure Docker avec `NS_REHEARSE
 
 Pour la démonstration, ouvrir DEMO-A (vert et orange, signature NigerSCHOOL), puis DEMO-B (bleu et or, marque blanche). Ces styles sont initialisés uniquement sur de nouvelles bases de démonstration. Les installations existantes conservent leurs choix. Appliquer la migration Alembic 0021 avant de servir la nouvelle API. Aucun envoi externe automatique depuis l’aperçu.
 
-#### Phase 10.3 — [Espace enseignants](docs/pilote/ENSEIGNANTS.md) · en cours
+#### Phase 10.3 — [Espace enseignants](docs/pilote/ENSEIGNANTS.md) · développement livré · recette terrain à réaliser
 
 - [x] Premier lot Web et application Android dédiée avec cours affectés, appels par créneau, saisie des notes et publication de devoirs.
 - [x] Chiffrement local des listes et des saisies validées, reprise des envois avec contrôle des droits et des doublons.
-- [ ] Correction des saisies en attente, historique local et synchronisation Android en arrière-plan.
-- [ ] Traductions anglaise et haoussa, recette sur appareils physiques et réseau de l’école.
+- [x] Tableau de bord, cours du jour à Niamey, notifications et traduction en français, anglais et haoussa.
+- [x] Correction des saisies en attente, historique local et synchronisation Android en arrière-plan.
+- [ ] Recette terrain sur appareils physiques et réseau de l’école, relecture du haoussa par les enseignants.
 
 ## Étapes suivantes
 

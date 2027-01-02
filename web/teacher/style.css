@@ -45,3 +45,10 @@ summary{cursor:pointer;font-size:.9rem;font-weight:600;color:#10514d;padding:8px
   h1{margin:6px 0}
   main{margin-top:12px}
 }
+header select.lang{width:auto;color:#10514d;margin:0;padding:7px;min-height:44px}
+.agenda{border-left:5px solid var(--accent,#ed842f)}
+.agenda input[type=date]{width:auto;margin:0}
+.agenda h2{font-size:1.16rem;margin:0}
+.agenda details,.history{margin-top:10px;border-top:1px solid #dae7e3}
+details,.line>*{overflow-wrap:anywhere;min-width:0}
+#entry{scroll-margin-top:75px}

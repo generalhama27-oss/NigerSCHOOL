@@ -28,7 +28,7 @@ def snapshot(ctx: Teacher, response: Response):
     for a in assignments:
         periods = run(ctx, results.PERIOD + " ORDER BY p.sequence_no",
                       y=a.academic_year_id, k=a.cycle_id).mappings().all()
-        slots = run(ctx, """SELECT b.id, b.day_of_week AS day, b.start_time AS start
+        slots = run(ctx, """SELECT b.id, b.day_of_week AS day, b.start_time AS start,b.end_time AS finish
             FROM timetable_slots b JOIN teaching_assignments a
             USING(teacher_id,class_id,subject_id,academic_year_id)
             WHERE a.id=:lid AND NOT b.archived ORDER BY day,start""",lid=a.id).mappings().all()
@@ -36,8 +36,28 @@ def snapshot(ctx: Teacher, response: Response):
             FROM students s JOIN enrollments n ON n.student_id=s.id
             WHERE n.class_id=:c AND n.status='active' ORDER BY s.last_name,s.first_name,s.matricule""",
             c=a.class_id).mappings().all()
+        history = run(ctx, """
+            SELECT * FROM (
+                SELECT 'roll' AS kind,r.attendance_date AS day,b.id AS slot,
+                       to_char(b.start_time,'HH24:MI') AS title,count(*) AS total,
+                       count(*) FILTER (WHERE r.status='absent') AS absent,
+                       count(*) FILTER (WHERE r.status='late') AS late,NULL AS stage,NULL AS feedback
+                FROM attendance_records r JOIN timetable_slots b ON b.id=r.slot_id
+                JOIN teaching_assignments t ON (t.teacher_id,t.class_id,t.subject_id,t.academic_year_id)
+                    =(b.teacher_id,b.class_id,b.subject_id,b.academic_year_id)
+                WHERE t.id=:lid AND r.recorded_by=:uid GROUP BY r.attendance_date,b.id
+                UNION ALL
+                SELECT 'grades',b.assessed_on,NULL,coalesce(e.title,k.label),NULL,NULL,NULL,b.stage::text,b.feedback
+                FROM result_sheets b LEFT JOIN evaluations e ON e.id=b.evaluation
+                LEFT JOIN competencies k ON k.id=b.skill WHERE b.lesson=:lid AND b.author=:uid
+                UNION ALL
+                SELECT 'homework',(due_at AT TIME ZONE 'Africa/Niamey')::date,NULL,title,NULL,NULL,NULL,NULL,NULL
+                FROM assignments WHERE teaching_assignment_id=:lid AND NOT is_test AND :enabled
+                    AND published_at<=now() AND due_at IS NOT NULL
+            ) events ORDER BY day DESC,kind,title LIMIT 60""",
+            lid=a.id,uid=ctx.user.id,enabled="assignments" in prefs.get("modules",[])).mappings().all()
         lessons.append(dict(id=a.id, group=a.class_name, subject=a.subject, scale=a.scale,
-                            mode=a.mode, periods=periods, slots=slots, pupils=pupils))
+                            history=history, mode=a.mode, periods=periods, slots=slots, pupils=pupils))
     return dict(account=ctx.user.id, school=school.name, code=school.code,
                 name=ctx.user.username, lessons=lessons, brand=identity(prefs),
                 homework="assignments" in prefs.get("modules",[]))

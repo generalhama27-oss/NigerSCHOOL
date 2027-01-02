@@ -1,7 +1,8 @@
 import type {Identity} from "../identity";
 export type Lesson = {
   id:string; group:string; subject:string; scale:string|null; mode:string;
-  slots:{id:string;day:number;start:string}[];
+  history?:{kind:string;day:string;slot?:string;title:string;total:number;absent:number;late:number;stage?:string;feedback?:string}[];
+  slots:{id:string;day:number;start:string;finish?:string}[];
   pupils:{id:string;matricule:string;name:string}[];
   periods:{id:string;name:string;start_date:string;end_date:string;is_locked:boolean}[];
 };

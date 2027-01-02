@@ -51,3 +51,9 @@ def test_offline_teacher(client, demo_accounts, monkeypatch, campus, other):
     api("teacher/outbox",dict(action,id=str(uuid4()),payload=roll),status=409)
     assert len(api("results/"+lesson)["sheets"])==1
     assert any(m["minutes"]==10 for m in api(f"teaching/roll?group={group}&day=2026-10-02&slot={slot}"))
+    updated = next(c for c in api("teacher/snapshot")["lessons"] if c["id"]==lesson)
+    assert updated["slots"][0]["finish"].startswith("16:00")
+    history = {row["kind"]:row for row in updated["history"]}
+    assert history["roll"]["late"] == 1
+    assert history["grades"]["stage"] == "draft"
+    assert history["homework"]["day"] == homework["due"]

@@ -56,4 +56,40 @@ public class OfflineTest {
             }
         }
     }
+
+    @Test public void encryptedBackgroundRetry() throws Exception {
+        android.content.Context ctx=androidx.test.core.app.ApplicationProvider.getApplicationContext();
+        for(String campus:new String[]{"demo-a","demo-b"}){
+            String url="https://"+campus+".test";
+            TeacherQueue q=new TeacherQueue(ctx,url);
+            try{
+                assertTrue(q.enable(campus,"expired","test-refresh","ha"));
+                assertFalse(q.update("other","[]","fr"));
+                assertTrue(q.update(campus,"[{\"id\":\"test-entry\"}]","ha"));
+                assertNotNull(ctx.getSystemService(android.app.job.JobScheduler.class).getPendingJob(103));
+                assertFalse(q.store.getAll().toString().contains("test-entry"));
+                assertFalse(q.store.getAll().toString().contains("test-refresh"));
+                TeacherQueue reopened=new TeacherQueue(ctx,url);
+                try{
+                    TeacherSync.drain(reopened,(path,token,data)->{throw new java.io.IOException();});
+                    fail("retry");
+                }catch(java.io.IOException expected){}
+                assertEquals(1,reopened.read().getJSONArray("items").length());
+                int result=TeacherSync.drain(reopened,(path,token,data)->{
+                    assertTrue(path.startsWith(url+"/api/v1/"));
+                    if(path.endsWith("/refresh")){
+                        assertEquals("test-refresh",data.getString("refresh_token"));
+                        return new org.json.JSONObject().put("access_token","new").put("refresh_token","rotated");
+                    }
+                    assertEquals("test-entry",data.getString("id"));
+                    if("expired".equals(token))return new org.json.JSONObject().put("error",401);
+                    assertEquals("new",token);
+                    return new org.json.JSONObject().put("status","duplicate");
+                });
+                assertEquals(0,result);
+                assertEquals(0,q.read().getJSONArray("items").length());
+                assertEquals("rotated",q.read().getString("refresh"));
+            }finally{q.clear();}
+        }
+    }
 }

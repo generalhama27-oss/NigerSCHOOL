@@ -20,6 +20,10 @@ public final class TeacherActivity extends Activity {
         if (last.isEmpty()) setup(); else open(last);
     }
 
+    String tr(String fr,String en,String ha){
+        String lang=java.util.Locale.getDefault().getLanguage();
+        return lang.equals("ha")?ha:lang.equals("en")?en:fr;
+    }
     void setup() {
         current=null;
         LinearLayout view=new LinearLayout(this);
@@ -28,19 +32,19 @@ public final class TeacherActivity extends Activity {
         int pad=(int)(22*getResources().getDisplayMetrics().density);
         view.setPadding(pad,pad,pad,pad);
         TextView title=new TextView(this);
-        title.setText("NigerSCHOOL\nEnseignants");
+        title.setText("NigerSCHOOL\n"+tr("Enseignants","Teachers","Malamai"));
         title.setTextSize(32);
         title.setTextColor(Color.rgb(16,81,77));
         view.addView(title);
         TextView help=new TextView(this);
-        help.setText("Saisissez l’adresse HTTPS fournie par votre école.");
+        help.setText(tr("Saisissez l’adresse HTTPS fournie par votre école.","Enter the HTTPS address from your school.","Shigar da adireshin HTTPS na makaranta."));
         view.addView(help);
         EditText host=new EditText(this);
         host.setHint("https://…");
         host.setSingleLine(true);
         view.addView(host);
         Button start=new Button(this);
-        start.setText("Ouvrir mon espace");
+        start.setText(tr("Ouvrir mon espace","Open workspace","Buɗe shafina"));
         start.setOnClickListener(v -> {
             try {
                 URI uri=URI.create(host.getText().toString().trim());
@@ -51,7 +55,7 @@ public final class TeacherActivity extends Activity {
                 if(uri.getPort()==443) origin=origin.substring(0,origin.length()-4);
                 getPreferences(0).edit().putString("origin",origin).apply();
                 open(origin);
-            } catch(IllegalArgumentException e) { host.setError("Adresse HTTPS sans chemin requise"); }
+            } catch(IllegalArgumentException e) { host.setError(tr("Adresse HTTPS sans chemin requise","Enter an HTTPS origin without a path","Shigar da HTTPS ba tare da ƙarin hanya ba")); }
         });
         view.addView(start);
         setContentView(view);
@@ -60,6 +64,7 @@ public final class TeacherActivity extends Activity {
     void open(String origin) {
         current=origin;
         web=new WebView(this);
+        web.addJavascriptInterface(new TeacherQueue(this,origin),"TeacherJobs");
         WebSettings s=web.getSettings();
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
@@ -81,7 +86,7 @@ public final class TeacherActivity extends Activity {
                         try {
                             return new WebResourceResponse(type,"UTF-8",200,"OK",
                                 Collections.singletonMap("Content-Security-Policy",
-                                "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'"),
+                                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'"),
                                 getAssets().open(path.substring(1)));
                         } catch(java.io.IOException ignored) {}
                     }
@@ -116,9 +121,9 @@ public final class TeacherActivity extends Activity {
     }
     @Override public void onBackPressed() {
         if(web==null){ super.onBackPressed(); return; }
-        new android.app.AlertDialog.Builder(this).setMessage("Quitter cet espace ? Les champs non enregistrés seront perdus.")
-            .setPositiveButton("Changer de serveur",(dialog,which)->{
-                closeWeb();getPreferences(0).edit().remove("origin").apply();setup();
-            }).setNegativeButton("Annuler",null).show();
+        new android.app.AlertDialog.Builder(this).setMessage(tr("Quitter cet espace ? Les champs non enregistrés seront perdus.","Leave this workspace? Unsaved changes will be lost.","A fita? Za a rasa abin da ba a ajiye ba."))
+            .setPositiveButton(tr("Changer de serveur","Change server","Sauya uwar garke"),(dialog,which)->{
+                new TeacherQueue(this,current).clear();closeWeb();getPreferences(0).edit().remove("origin").apply();setup();
+            }).setNegativeButton(tr("Annuler","Cancel","Soke"),null).show();
     }
 }
