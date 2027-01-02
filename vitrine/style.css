@@ -489,3 +489,30 @@ footer svg,
     font-size: min(4.9vw, 66px);
   }
 }
+details {
+  margin-top: 18px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #9eb9b2;
+  border-radius: 8px;
+}
+form,
+.split > div {
+  min-width: 0;
+}
+footer a,
+details p {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+footer a {
+  color: #00685d;
+  text-decoration: underline;
+}

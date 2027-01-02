@@ -205,7 +205,7 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 - [x] Créer le [logo et les supports de prospection](docs/pilote/identite/) en formats modifiables et imprimables.
 - [x] Intégrer le logo validé au portail et à l’assistant Web, à Android 0.8.4, aux PDF scolaires et à la présentation de direction.
 - [x] Créer la [vitrine](vitrine/) avec les captures des deux écoles, les tarifs, la démonstration et le téléchargement Android.
-- [ ] Confirmer les coordonnées commerciales, les tarifs et le domaine avant publication de la vitrine.
+- [ ] Confirmer les tarifs et le domaine avant publication de la vitrine.
 - [ ] Valider les coûts, la fiscalité, les clauses du contrat et les dates avec les responsables habilités.
 - [ ] Présenter les deux écoles fictives et consigner le premier essai retenu avec la direction.
 - [ ] Choisir l’école, confirmer les responsables et collecter les règles et modèles anonymisés hors dépôt.

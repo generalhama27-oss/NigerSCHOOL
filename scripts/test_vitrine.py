@@ -48,16 +48,18 @@ def check(browser, width, url):
         assert event.value.path().read_bytes() == (assets / filename).read_bytes()
     page.select_option("#cycle",label="Collège")
     page.select_option("#topic",label="La caisse")
-    intercepted = []
-    def capture(route):
-        intercepted.append(route.request.url)
-        route.fulfill(status=200,body="Test local")
-    page.route("https://github.com/**",capture)
-    page.click('button[type="submit"]')
-    page.wait_for_url("https://github.com/**")
-    target = urlsplit(intercepted[0])
-    assert target.path == "/generalhama27-oss/NigerSCHOOL/issues/new"
-    body = parse_qs(target.query)["body"][0]
+    page.fill("#schoolName", "École A & B")
+    page.fill("#slot", "Lundi à 9 h")
+    target = urlsplit(page.get_attribute("#draft", "href"))
+    assert target.scheme == "mailto" and target.path == "tahiroumahamadoudaouda@gmail.com"
+    assert page.get_attribute("#email", "href") == "mailto:" + target.path
+    assert page.get_attribute('a[href^="tel:"]', "href") == "tel:+212774260805"
+    message = parse_qs(target.query)
+    assert "démonstration" in message["subject"][0]
+    body = message["body"][0]
+    assert "École A & B" in body and "Lundi à 9 h" in body
+    page.click("summary")
+    assert page.input_value("textarea").splitlines() == body.splitlines()
     assert "Collège" in body and "La caisse" in body
     assert not errors, errors
     page.close()

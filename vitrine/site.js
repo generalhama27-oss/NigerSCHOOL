@@ -42,20 +42,30 @@ window.addEventListener("pageshow", () => {
   showCapture();
   estimate();
 });
-document.querySelector("form").onsubmit = (event) => {
-  event.preventDefault();
-  const url = new URL(
-    "https://github.com/generalhama27-oss/NigerSCHOOL/issues/new",
-  );
-  url.searchParams.set("title", "Demande de démonstration NigerSCHOOL");
-  url.searchParams.set(
-    "body",
-    [
-      "Bonjour, je souhaite organiser une démonstration de 45 minutes.",
-      byId("cycle").value,
-      byId("topic").value,
-      "Merci de me répondre sur GitHub.",
-    ].join("\n\n"),
-  );
-  location.assign(url.href);
-};
+function prepareDraft() {
+  const school = byId("schoolName").value.trim();
+  const slot = byId("slot").value.trim();
+  const message = [
+    "Bonjour,",
+    "Je souhaite organiser une démonstration de NigerSCHOOL de 45 minutes.",
+    school && "Établissement : " + school,
+    "Cycle : " + byId("cycle").value,
+    "Sujet : " + byId("topic").value,
+    slot && "Disponibilités : " + slot,
+    "Merci de me proposer un créneau par retour d’e-mail.",
+  ]
+    .filter(Boolean)
+    .join("\r\n");
+  document.querySelector("textarea").value = message;
+  byId("draft").href =
+    byId("email").href +
+    "?subject=" +
+    encodeURIComponent("Demande de démonstration NigerSCHOOL") +
+    "&body=" +
+    encodeURIComponent(message);
+}
+const demoForm = document.querySelector("form");
+demoForm.addEventListener("input", prepareDraft);
+demoForm.addEventListener("submit", (e) => e.preventDefault());
+window.addEventListener("pageshow", prepareDraft);
+prepareDraft();
