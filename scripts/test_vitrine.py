@@ -16,10 +16,11 @@ assert hashlib.sha256((assets / apk).read_bytes()).hexdigest() == checksum
 
 
 def check(browser, width, url):
-    page = browser.new_page(viewport={"width":width, "height":850})
+    page = browser.new_page(viewport={"width":width, "height":850}, is_mobile=width <= 768, has_touch=width <= 768)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(url)
+    response = page.goto(url)
+    assert response.ok, response.status
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
     assert page.evaluate("""Array.from(document.querySelectorAll('a[href^="#"]'))
@@ -72,7 +73,7 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,direct
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM"))
             for viewport in (320,390,768,1024,1440):
-                check(browser,viewport,f"http://127.0.0.1:{server.server_port}/")
+                check(browser,viewport,os.getenv("PUBLIC_URL") or f"http://127.0.0.1:{server.server_port}/")
             browser.close()
     finally:
         server.shutdown()
