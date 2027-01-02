@@ -67,3 +67,4 @@ Consulter le [plan d’adaptation](docs/pilote/PLAN-ADAPTATION.md) et le questio
 
 Pour la réunion de direction, utiliser la [présentation de NigerSCHOOL](docs/pilote/Presentation-NigerSCHOOL.pdf) et le [scénario de démonstration avec DEMO-A et DEMO-B](docs/pilote/DEMONSTRATION.md).
 Consultez le [compte rendu de la répétition technique](docs/pilote/REPETITION.md) pour retrouver les chiffres vérifiés et les limites de la démonstration hors connexion.
+Le dossier de partenariat proposé en [Word](docs/pilote/partenariat/Dossier-NigerSCHOOL.docx) et [PDF](docs/pilote/partenariat/Dossier-NigerSCHOOL.pdf) regroupe la proposition, les tarifs indicatifs, la convention pilote et le calendrier. Valider les prix et faire relire la convention avant signature. Conserver les copies remplies hors dépôt.
