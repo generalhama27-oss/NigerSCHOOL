@@ -56,6 +56,9 @@ curl "${curlargs[@]}" --haproxy-protocol "$wan/api/v1/health" | grep -q '"ok"'
 "${dc[@]}" run --rm --no-deps -T migrate python -m app.demo_accounts > "$tmp/accounts"
 "${dc[@]}" exec -T api python -c 'assert not any(row.split()[1]=="00000000" for row in open("/proc/net/route").readlines()[1:])'
 if [[ ${NS_REHEARSE:-0} == 1 ]]; then
+  # Chromium also checks the worker script against the ephemeral TLS certificate.
+  export NS_REHEARSAL_SPKI=$(openssl x509 -in "$tmp/certs/fullchain.pem" -pubkey -noout |
+    openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl base64 -A)
   python scripts/rehearse.py "$lan" "$tmp/accounts"
 fi
 for school in demo-a demo-b; do

@@ -1,3 +1,4 @@
+import {theme} from "../identity";
 import {useEffect,useState,type FormEvent} from "react";
 import {createRoot} from "react-dom/client";
 import {BookOpen,ClipboardCheck,GraduationCap,Lock,RefreshCw} from "lucide-react";
@@ -94,7 +95,11 @@ function App(){
       try{
         await api("teacher/outbox",{id,lesson,payload},s.auth);
       }catch(e){
-        if(!(e instanceof Refusal)||e.status===401||e.status>=500||e.status===429) throw e;
+        if(e instanceof Refusal && e.status===401) {
+          set({...s,state,auth:undefined});
+          throw e;
+        }
+        if(!(e instanceof Refusal)||e.status>=500||e.status===429) throw e;
         await commit({...state,queue:state.queue.map(q=>q.id===id?{...q,error:e.message}:q)});
         continue;
       }
@@ -125,6 +130,7 @@ function App(){
       const vault=await unlock(id,secret).catch(()=>{throw Error("Secret local incorrect ou stockage inaccessible.")});
       let state=vault.state, auth:Login|undefined;
       if(!local){
+        if(!password)throw Error("Saisissez le mot de passe du portail.");
         auth=await api("auth/login",{username:id,password,otp:d.get("otp")||null}) as Login;
         if(!auth.roles.includes("teacher")||auth.must_change_password) throw Error("Compte enseignant requis. Finalisez la première connexion sur le portail.");
         const data:Snapshot=await api("teacher/snapshot",undefined,auth);
@@ -156,9 +162,12 @@ function App(){
     if(session?.auth)void api("auth/logout",{refresh_token:session.auth.refresh_token}).catch(()=>{});
     set(undefined);info("");
   }
-  return <><header><GraduationCap size={32}/><div><b>NigerSCHOOL</b><small>Enseignants</small></div>
+  const brand=state?.data.brand;
+  return <div style={brand && theme(brand)}><header>
+    {brand?.logo?<img src={brand.logo} alt=""/>:<GraduationCap size={32}/>}
+    <div><b>{brand?.white_label?state?.data.code:"NigerSCHOOL"}</b><small>Enseignants</small></div>
     <span>{online?"En ligne":"Hors connexion"}</span>
-    {session && <button disabled={busy} onClick={lock}><Lock size={16}/>Verrouiller</button>}</header>
+    {session && <button disabled={busy} aria-label="Verrouiller" onClick={lock}><Lock size={16}/>Verrouiller</button>}</header>
     <main><div role="status">{busy?"Traitement…":message}</div>
     {!session||!state?<form className="login" onSubmit={login}>
       <h1>Mon espace enseignant</h1><p>Connectez-vous une première fois pour préparer vos classes.</p>
@@ -176,12 +185,15 @@ function App(){
       <fieldset disabled={busy}><section><div className="line"><b>{state.queue.length} en attente</b>
         {session.auth?<button type="button" disabled={!online} onClick={()=>run(()=>sync(session))}><RefreshCw size={16}/>Synchroniser</button>:
         <button onClick={lock}>Se reconnecter</button>}</div>
+        {state.queue.length>0 && <details open={!session.auth || state.queue.some(q=>q.error)}>
+        <summary>Voir les saisies</summary>
         {state.queue.map(q=><div key={q.id} className="line">{q.label} {q.error}
           <button className="secondary" onClick={()=>run(async()=>{
             if(!confirm("Supprimer cette saisie locale ?"))return;
             const next={...state,queue:state.queue.filter(x=>x.id!==q.id)};
             await session.save(next);set({...session,state:next});
           })}>Retirer</button></div>)}
+        </details>}
       </section>
       {l?<section><label>Classe et matière<select value={l.id} onChange={e=>choose(e.target.value)}>
         {state.data.lessons.map(c=><option key={c.id} value={c.id}>{c.group} · {c.subject}</option>)}</select></label>
@@ -192,6 +204,6 @@ function App(){
         if(confirm("Effacer les classes de cet appareil ?")){await session.save(null);lock()}
       })}>Effacer la copie locale</button>
       </fieldset></>}
-    </main></>;
+    </main></div>;
 }
 createRoot(document.getElementById("root")!).render(<App/>);

@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f0f6f4;color:#203849;font:16px/1.5 system-ui,sans-serif}
 header,.line,nav,button,.pupil{display:flex;align-items:center;gap:10px}
-header{background:#10514d;color:white;padding:18px max(4%,(100% - 780px)/2);border-bottom:4px solid #ed842f;flex-wrap:wrap}
+header{background:var(--school,#10514d);color:var(--on-school,white);padding:18px max(4%,(100% - 780px)/2);border-bottom:4px solid var(--accent,#ed842f);flex-wrap:wrap}
 header span{margin-left:auto;font-size:.85rem}
 header small,header b{display:block;line-height:1.2}
 main{width:min(96%,780px);margin:22px auto 80px}
@@ -33,3 +33,15 @@ nav button{flex:1;padding:10px 4px}
 .pupil input[type=checkbox]{height:20px;width:20px;accent-color:#00685d;vertical-align:middle}
 [role=status]:not(:empty){position:sticky;top:0;padding:12px;background:#fff0da;color:#68380d;border-radius:10px;z-index:2}
 @media(max-width:520px){nav button{flex-direction:column;gap:3px;font-size:14px}header button{font-size:12px;padding:8px}.line button{font-size:14px}.pupil input[type=number]{width:85px}.pupil label:first-child{flex-basis:110px}}
+
+header img{width:42px;height:42px;background:white;border-radius:10px}
+nav button[aria-pressed=true],.commit{background:var(--school,#10514d);color:var(--on-school,white)}
+summary{cursor:pointer;font-size:.9rem;font-weight:600;color:#10514d;padding:8px 0}
+@media(max-width:540px){
+  header{gap:7px;padding:12px 4%}
+  header span{font-size:.76rem}
+  header button{font-size:0;gap:0;min-width:44px}
+  header button svg{width:20px;height:20px}
+  h1{margin:6px 0}
+  main{margin-top:12px}
+}

@@ -13,7 +13,9 @@ if origin.hostname != "127.0.0.1" or origin.scheme != "https":
     raise SystemExit("Instance locale de démonstration requise")
 accounts = dict(line.split() for line in Path(credentials).read_text().splitlines() if line.strip())
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    pin = os.getenv("NS_REHEARSAL_SPKI")
+    browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"),
+        args=["--ignore-certificate-errors-spki-list="+pin] if pin else [])
     contexts = []
     for code, count, classes, teachers, college in [
         ("demo-a", 500, 20, 35, 200), ("demo-b", 80, 4, 8, 80)

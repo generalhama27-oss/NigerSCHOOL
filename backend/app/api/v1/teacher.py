@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import Field
 
 from . import communications, results, teaching
+from app.branding import identity
 from .configuration import settings
 from .school import Form, get, run
 from .results import Teacher
@@ -38,7 +39,7 @@ def snapshot(ctx: Teacher, response: Response):
         lessons.append(dict(id=a.id, group=a.class_name, subject=a.subject, scale=a.scale,
                             mode=a.mode, periods=periods, slots=slots, pupils=pupils))
     return dict(account=ctx.user.id, school=school.name, code=school.code,
-                name=ctx.user.username, lessons=lessons, color=prefs.get("color","#10514d"),
+                name=ctx.user.username, lessons=lessons, brand=identity(prefs),
                 homework="assignments" in prefs.get("modules",[]))
 
 

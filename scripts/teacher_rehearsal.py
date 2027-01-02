@@ -43,7 +43,6 @@ def exercise(browser,url,accounts):
             expect(page.locator("fieldset")).to_be_enabled()
 
         login()
-        page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
         page.wait_for_function("!!navigator.serviceWorker.controller")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         context.set_offline(True)

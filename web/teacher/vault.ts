@@ -1,10 +1,11 @@
+import type {Identity} from "../identity";
 export type Lesson = {
   id:string; group:string; subject:string; scale:string|null; mode:string;
   slots:{id:string;day:number;start:string}[];
   pupils:{id:string;matricule:string;name:string}[];
   periods:{id:string;name:string;start_date:string;end_date:string;is_locked:boolean}[];
 };
-export type Snapshot = {account:string;school:string;code:string;name:string;lessons:Lesson[];homework:boolean};
+export type Snapshot = {account:string;brand?:Identity;school:string;code:string;name:string;lessons:Lesson[];homework:boolean};
 export type Action = {id:string;lesson:string;payload:Record<string,unknown>;label:string;error?:string};
 export type State = {data:Snapshot;queue:Action[];synced:number};
 
