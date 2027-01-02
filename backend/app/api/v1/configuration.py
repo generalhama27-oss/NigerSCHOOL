@@ -1,10 +1,10 @@
 """Configuration atomique, toujours dans la session de l'établissement connecté."""
-import base64
+from app.branding import identity, png
 import json
 from datetime import date, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Response, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -29,15 +29,39 @@ class Cycle(Form):
     periods: Literal[2, 3]
 
 
-class Configuration(Form):
+class VisualIdentity(Form):
+    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    accent: str = Field(default="#ed842f", pattern=r"^#[0-9a-fA-F]{6}$")
+    white_label: bool = Field(default=False, strict=True)
+    motto: str = Field(default="", max_length=60, pattern=r"^[^\p{C}]*$")
+    logo: str = Field(max_length=180000)
+
+    @model_validator(mode="after")
+    def validate_image(self):
+        if self.logo:
+            png(self.logo)
+        return self
+
+
+class Preview(VisualIdentity):
+    name: str = Field(min_length=1, max_length=180)
+    hundred: bool = False
+
+
+@router.post("/preview.pdf")
+def preview(data: Preview, ctx: Direction):
+    from .bulletin import specimen
+    return Response(specimen(data.name, identity(data.model_dump()), data.hundred),
+                    media_type="application/pdf", headers={"Cache-Control": "private, no-store"})
+
+
+class Configuration(VisualIdentity):
     revision: int = Field(ge=0)
     name: str = Field(min_length=1, max_length=180)
     city: str = Field(min_length=1, max_length=100)
     address: str = Field(max_length=500)
     phone: str = Field(max_length=40)
     email: str = Field(max_length=180, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")
-    color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
-    logo: str = Field(max_length=180000)
     language: Literal["fr", "en", "ha"]
     pattern: str = Field(max_length=40, pattern=r"^[A-Za-z0-9_-]+[-/](\{YYYY\}|\{YY\})[-/]\{N{4,9}\}$")
     start: date
@@ -56,11 +80,6 @@ class Configuration(Form):
                 raise ValueError("Niveaux en double.")
             if cycle.code == "MAT" and cycle.scale is not None:
                 raise ValueError("La maternelle utilise les compétences.")
-        if self.logo:
-            prefix = "data:image/png;base64,"
-            raw = base64.b64decode(self.logo.removeprefix(prefix), validate=True)
-            if not self.logo.startswith(prefix) or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                raise ValueError("Logo PNG invalide.")
         return self
 
 
@@ -91,7 +110,7 @@ def read(ctx: Direction):
                            scale=None if c.assessment_mode == "competency" else int(scale or 20)))
     return dict(**school, cycles=cycles, start=year.start_date if year else None,
                 end=year.end_date if year else None, revision=prefs.get("revision", 0),
-                color=prefs.get("color", "#126653"), logo=prefs.get("logo", ""),
+                **identity(prefs),
                 language=prefs.get("language", "fr"), modules=prefs.get("modules", []))
 
 
@@ -165,7 +184,7 @@ def save(data: Configuration, ctx: Direction):
         save_structure(ctx, data, read(ctx))
         run(ctx, """UPDATE establishments SET name=:name,city=:city,address=:address,phone=:phone,
             email=:email,updated_at=now() WHERE id=:e""", **data.model_dump(include={"name","city","address","phone","email"}))
-        prefs = data.model_dump(include={"color","logo","language","modules"})
+        prefs = data.model_dump(include={"color","accent","white_label","motto","logo","language","modules"})
         prefs["revision"] = data.revision + 1
         run(ctx, """UPDATE establishment_settings SET matricule_pattern=:pattern,
             settings=jsonb_set(settings,'{configuration}',CAST(:prefs AS jsonb))

@@ -92,7 +92,7 @@ def revoke(pid: UUID, ctx: Write):
 
 @router.get("/family")
 def family(ctx: Ctx = Depends(require_roles("parent"))):
-    return run(ctx, "SELECT * FROM family_roster()").mappings().all()
+    return run(ctx, "SELECT f.*,family_identity(f.school_id) AS brand FROM family_roster() f").mappings().all()
 
 
 @router.post("/family")

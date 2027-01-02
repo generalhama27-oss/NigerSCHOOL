@@ -1,6 +1,6 @@
 # NigerSCHOOL Parents · phase 8
 
-Version 0.8.6 de développement, application Android native en Kotlin et Jetpack Compose. Android 8 (API 26) ou version plus récente, avec verrouillage sécurisé de l’écran. L’interface suit la langue du téléphone en français, anglais ou haoussa. Les textes saisis par l’établissement gardent leur langue.
+Version 0.8.7 de développement, application Android native en Kotlin et Jetpack Compose. Android 8 (API 26) ou version plus récente, avec verrouillage sécurisé de l’écran. L’interface suit la langue du téléphone en français, anglais ou haoussa. Les textes saisis par l’établissement gardent leur langue.
 
 ## Démonstration sans serveur
 

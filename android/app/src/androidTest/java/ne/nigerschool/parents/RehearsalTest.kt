@@ -55,6 +55,12 @@ class RehearsalTest {
         }
     }
 
+    private fun openReport() {
+        ui.onNodeWithText(t("Bulletin PDF","Report PDF","Sakamako PDF")).performScrollTo().performClick()
+        visible("1 / 1")
+        click(t("Fermer","Close","Rufe"))
+    }
+
     @Test fun twoSchoolsThreeChildren() {
         ui.onNodeWithContentDescription("NigerSCHOOL").assertIsDisplayed()
         click(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))
@@ -65,6 +71,11 @@ class RehearsalTest {
         click("›")
         visible("2 / 2")
         click(t("Fermer","Close","Rufe"))
+        scroll(0)
+        click(t("Bulletins","Reports","Sakamako"))
+        scroll(2)
+        visible("14.33 / 20")
+        openReport()
         scroll(0)
         val fees=t("Frais","Fees","Kuɗi")
         val feed=t("Actualités","Updates","Labari")
@@ -90,6 +101,7 @@ class RehearsalTest {
         click(t("Bulletins","Reports","Sakamako"))
         scroll(2)
         visible("69.17 / 100")
+        openReport()
         scroll(0)
         click(t("Quitter","Exit","Fita"))
         visible(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))

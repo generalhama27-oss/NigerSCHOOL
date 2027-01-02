@@ -1,11 +1,11 @@
 from io import BytesIO
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
-from app.branding import draw_brand
+from app.branding import draw_brand, foreground
 from . import bulletin  # polices Vera enregistrées au chargement
 
 
-def render(bill, payment):
+def render(bill, payment, brand):
     out = BytesIO()
     page = Canvas(out, pagesize=A4)
     title = "Reçu de paiement" if payment else "Facture"
@@ -15,16 +15,16 @@ def render(bill, payment):
         font = "Vera-Bold" if bold else "Vera"
         text = " ".join(str(value).split())
         page.setFillColor(color)
-        page.setFont(font, min(size, size*500/max(1,page.stringWidth(text,font,size))))
+        page.setFont(font, min(size, size*440/max(1,page.stringWidth(text,font,size))))
         page.drawString(46,y,text)
 
     def money(amount):
         return f"{int(amount):,} XOF".replace(",", " ")
 
-    page.setFillColor("#10514D")
+    page.setFillColor(brand["color"])
     page.rect(0,700,596,143,fill=1,stroke=0)
-    line(790,bill.school_name,16,True,"white")
-    line(740,title,26,True,"white")
+    line(790,bill.school_name,16,True,foreground(brand["color"]))
+    line(740,title,26,True,foreground(brand["color"]))
     line(658,"Facture   /   "+bill.invoice_number,11,True)
     line(635,f"Émission   {bill.issued_at}     •     Année scolaire   {bill.year}")
     line(580,f"{bill.first_name} {bill.last_name}",18,True)
@@ -41,6 +41,6 @@ def render(bill, payment):
     line(282,("Montant reçu     "+money(payment["amount"]) if payment else
               "Solde à l’édition     "+money(bill.balance)),19,True)
     line(63,"Document confidentiel",10)
-    draw_brand(page, 440, 56)
+    draw_brand(page, 440, 56, brand, 700)
     page.save()
     return out.getvalue()

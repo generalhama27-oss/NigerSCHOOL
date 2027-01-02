@@ -227,7 +227,12 @@ class ParentModel(app: Application) : AndroidViewModel(app) {
         val current=family ?: return@task
         if(locked || doc !in current.documents()) return@task
         if(demo) {
-            opened=io { getApplication<Application>().assets.open("sample.pdf").use { it.readBytes() } }
+            val sample = when (doc.path) {
+                "family/reports/demo-a.pdf" -> "demo-a.pdf"
+                "family/reports/demo-b.pdf" -> "demo-b.pdf"
+                else -> "sample.pdf"
+            }
+            opened=io { getApplication<Application>().assets.open(sample).use { it.readBytes() } }
             return@task
         }
         val cached=io { vault.cached(current.account,doc) }

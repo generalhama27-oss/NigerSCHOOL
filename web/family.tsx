@@ -1,3 +1,4 @@
+import {theme, Masthead, type Identity} from "./identity";
 import { Papers } from "./papers";
 import { Communications } from "./communications";
 import { Balance, type FamilyBill } from "./billing";
@@ -15,6 +16,7 @@ type Notice = {
   read_at: string | null;
 };
 type Child = {
+  brand: Partial<Identity>;
   school_id: string;
   school_name: string;
   child_id: string;
@@ -72,6 +74,7 @@ export function FamilyView({
   useEffect(() => {
     void refresh();
   }, []);
+  const current = children.find(c => c.school_id === school);
   const labels: Record<string, string> = {
     present: t("Présence confirmée", "Present", "Ya zo"),
     late: t("Retard", "Late", "Ya makara"),
@@ -84,8 +87,9 @@ export function FamilyView({
   return (
     <main
       className="desk"
-      style={{ maxWidth: 760, margin: "4vh auto", padding: 20 }}
+      style={{ ...theme(current?.brand || {}), maxWidth: 760, margin: "4vh auto", padding: 20 }}
     >
+      {current && <Masthead data={current.brand} name={current.school_name}/>}
       <button onClick={logout}>{t("Déconnexion", "Sign out", "Fita")}</button>
       <h1>{t("Mes enfants", "My children", "’Ya’yana")}</h1>
       <button onClick={() => void refresh()}>

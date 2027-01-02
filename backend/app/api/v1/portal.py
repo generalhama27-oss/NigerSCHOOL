@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
 
+from app.branding import identity
 from app.api.v1.configuration import run, settings
 from app.core.security import hash_password, temporary_password
 from app.deps import Ctx, ctx_ready
@@ -72,7 +73,7 @@ def dashboard(ctx: Ctx = Depends(ctx_ready)):
         WHERE establishment_id=:e AND is_current) AS year FROM establishments WHERE id=:e""").mappings().one()
     result = dict(school=school, username=ctx.user.username, id=ctx.user.id, roles=sorted(ctx.roles),
                   permissions=sorted(allowed), language=ctx.user.preferred_language,
-                  logo=prefs.get("logo", ""), modules=prefs.get("modules", []))
+                  **identity(prefs), modules=prefs.get("modules", []))
     if "statistics" in allowed:
         result["cycles"] = run(ctx, """SELECT y.name, count(DISTINCT c.id) AS classes,
             count(e.student_id) AS students FROM cycles y

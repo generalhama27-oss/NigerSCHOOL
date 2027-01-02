@@ -1,4 +1,9 @@
 const messages: Record<string, [string, string]> = {
+  "Couleur d’accent": ["Accent colour","Launi na biyu"],
+  "Devise sur le portail et les PDF": ["Motto on portal and PDFs","Taken makaranta a shafin da PDF"],
+  "Marque blanche · masquer la signature NigerSCHOOL": ["White label · hide NigerSCHOOL branding","Ɓoye alamar NigerSCHOOL"],
+  "Aperçu du bulletin": ["Report card preview","Samfurin takardar sakamako"],
+  "Télécharger le bulletin fictif (PDF)": ["Download sample report (PDF)", "Sauke samfurin sakamako (PDF)"],
   Direction: ["School management", "Shugabanci"],
   Enseignant: ["Teacher", "Malami"],
   Comptable: ["Accountant", "Akawu"],

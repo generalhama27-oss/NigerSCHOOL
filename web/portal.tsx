@@ -1,3 +1,4 @@
+import {theme, Masthead, type Identity} from "./identity";
 import { Oversight } from "./oversight";
 import { Papers } from "./papers";
 import { Communications } from "./communications";
@@ -38,7 +39,7 @@ import { Wizard, type School } from "./src";
 import "./portal.css";
 import "./experience.css";
 
-type Profile = {
+type Profile = Identity & {
   username: string;
   id: string;
   roles: string[];
@@ -47,7 +48,6 @@ type Profile = {
   cycles?: { name: string; students: number; classes: number }[];
   teachers?: number;
   language: string;
-  logo: string;
 };
 type Account = Pick<Profile, "id" | "username" | "roles"> & {
   is_active: boolean;
@@ -119,8 +119,10 @@ function Portal() {
   const tr = translate(lang);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = "NigerSCHOOL · " + tr("Portail");
-  }, [lang]);
+    document.title = (profile?.white_label ? profile.school.name : "NigerSCHOOL") + " · " + tr("Portail");
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (icon) icon.href = profile?.white_label ? profile.logo || "data:," : "/Symbole.svg";
+  }, [lang, profile]);
   const t = (fr: string, en: string, ha: string) =>
     lang === "en" ? en : lang === "ha" ? ha : fr;
   const [online, setOnline] = useState(navigator.onLine);
@@ -649,7 +651,7 @@ function Portal() {
     );
   const title = nav.find((x) => x.id === page)?.title;
   const total = profile.cycles?.reduce((n, c) => n + c.students, 0) || 0;
-  const palette = ["#00685d", "#ed842f", "#5574ad", "#a45177", "#71ab92"];
+  const palette = [profile.color, profile.accent, "#5574ad", "#a45177", "#71ab92"];
   let angle = 0;
   const segments = profile.cycles?.map(({ students }, i) => {
     const start = angle;
@@ -688,7 +690,7 @@ function Portal() {
     </section>
   );
   return (
-    <div className={"portal " + (drawer ? "opened" : "")}>
+    <div style={theme(profile)} className={"portal " + (drawer ? "opened" : "")}>
       <a className="skip" href="#workspace-title">{t("Aller au contenu","Skip to content","Je zuwa bayani")}</a>
       <nav id="navigation" aria-label={t("Navigation principale","Main navigation","Babban menu")}
         onKeyDown={e => {
@@ -697,7 +699,7 @@ function Portal() {
             requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("button.mobile")?.focus());
           }
         }}>
-        {brand}
+        {profile.white_label ? <Masthead data={profile} name={profile.school.name}/> : brand}
         <small>{t("NAVIGATION", "NAVIGATION", "JERIN AIKI")}</small>
         {nav.map(({ id, title, icon: Icon }) => (
           <button
@@ -740,7 +742,9 @@ function Portal() {
           ) : (
             <Building />
           )}
-          <strong>{profile.school.name}</strong>
+          <strong>{profile.school.name}
+            {profile.motto && <span className="motto">{profile.motto}</span>}
+          </strong>
           <select
             aria-label={tr("Langue")}
             disabled={busy}

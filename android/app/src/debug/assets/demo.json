@@ -15,8 +15,8 @@
     {"school_id":"b","child_id":"3","balance":0,"total_amount":25000,"label":"Scolarité","invoice_number":"F-DEMO-B","due_date":"2027-01-10"}
   ],
   "reports":[
-    {"school_id":"a","child_id":"1","school_year":"2026-2027","period":"Trimestre 1","version":1,"average":14.33,"scale":20,"position_in_class":2},
-    {"school_id":"b","child_id":"3","school_year":"2026-2027","period":"Semestre 1","version":1,"average":69.17,"scale":100,"position_in_class":2}
+    {"id":"demo-a","school_id":"a","child_id":"1","school_year":"2026-2027","period":"Trimestre 1","version":1,"average":14.33,"scale":20,"position_in_class":2},
+    {"id":"demo-b","school_id":"b","child_id":"3","school_year":"2026-2027","period":"Semestre 1","version":1,"average":69.17,"scale":100,"position_in_class":2}
   ],
   "alerts":[{"school_id":"b","child_id":"3","state":"late","day":"2026-12-10","minutes":5}],
   "papers":[{"school_id":"a","child_id":"1","description":"Certificat de scolarité","status":"processing","created":"2026-12-29"}]

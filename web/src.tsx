@@ -1,3 +1,4 @@
+import {theme, Masthead, type Identity} from "./identity";
 import { translate } from "./i18n";
 import { useState, type FormEvent } from "react";
 
@@ -22,7 +23,7 @@ type Cycle = {
   periods: number;
   scale: number | null;
 };
-export type School = {
+export type School = Identity & {
   code: string;
   revision: number;
   name: string;
@@ -30,10 +31,8 @@ export type School = {
   phone: string;
   address: string;
   email: string;
-  color: string;
   language: string;
   pattern: string;
-  logo: string;
   start: string;
   end: string;
   cycles: Cycle[];
@@ -105,6 +104,7 @@ async function api(path: string, token = "", data?: unknown) {
     body: JSON.stringify(data),
   });
   if (response.status === 204) return;
+  if (response.ok && path === "configuration/preview.pdf") return response.blob();
   const result = await response.json();
   if (!response.ok) {
     const detail = result.detail;
@@ -187,6 +187,26 @@ export function Wizard({
       wait(false);
     }
   }
+  async function preview() {
+    wait(true);
+    warn("");
+    try {
+      const {name, logo, color, accent, white_label, motto, cycles} = school;
+      const file = await api("configuration/preview.pdf",token,{
+        name, logo, color, accent, white_label, motto,
+        hundred: cycles.find(c => c.scale != null)?.scale === 100,
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = "Bulletin-" + school.code + "-SPECIMEN.pdf";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href),60000);
+    } catch (e) {
+      warn(e instanceof TypeError ? "Réseau indisponible." : (e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
   async function logo(file?: File) {
     if (!file) return;
     try {
@@ -242,9 +262,9 @@ export function Wizard({
     </label>
   );
   return (
-    <div className="layout">
+    <div className="layout" style={theme(school)}>
       <aside>
-        {brand}
+        {school.white_label ? <Masthead data={school} name={school.name}/> : brand}
         <small>{tr("CONFIGURATION")}</small>
         {steps.map((name, i) => {
           const Icon = i < step ? Check : icons[i];
@@ -340,6 +360,28 @@ export function Wizard({
                     />
                   </label>
                 </section>
+                <div className="identity-options">
+                  <label>{tr("Couleur d’accent")}
+                    <input type="color" value={school.accent} onChange={e => update({accent:e.target.value})}/>
+                  </label>
+                  <label>{tr("Devise sur le portail et les PDF")}
+                    <input maxLength={60} value={school.motto} onChange={e => update({motto:e.target.value})}/>
+                  </label>
+                </div>
+                <label className="white-label">
+                  <input type="checkbox" checked={school.white_label}
+                    onChange={e => update({white_label:e.target.checked})}/>
+                  {tr("Marque blanche · masquer la signature NigerSCHOOL")}
+                </label>
+                <div className="preview">
+                  <Masthead data={school} name={school.name}/>
+                  <strong>{tr("Aperçu du bulletin")}</strong>
+                  <div className="preview-lines" aria-hidden="true"/>
+                  {!school.white_label && <b>NigerSCHOOL</b>}
+                  <button type="button" disabled={busy || !school.name.trim()} onClick={preview}>
+                    {tr("Télécharger le bulletin fictif (PDF)")}
+                  </button>
+                </div>
                 {field("name", "Nom de l’établissement")}
                 <div className="grid">
                   {field("city", "Ville")}

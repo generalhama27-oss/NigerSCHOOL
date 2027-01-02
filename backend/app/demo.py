@@ -1,5 +1,8 @@
 """Jeux de démonstration réservés aux bases locales dédiées."""
 import os
+import base64
+from io import BytesIO
+from PIL import Image, ImageDraw, ImageFont
 from datetime import date, timedelta
 
 import psycopg
@@ -15,13 +18,29 @@ CYCLES = [
 ]
 
 
+def demo_identity(code):
+    if code == "DEMO-A":
+        color, accent, initials, motto = "#10514d", "#ed842f", "CS", "Apprendre et grandir ensemble"
+    else:
+        color, accent, initials, motto = "#263d77", "#e5ac41", "CH", "Ouvrir de nouveaux horizons"
+    image = Image.new("RGB", (160, 160), "white")
+    pen = ImageDraw.Draw(image)
+    pen.rounded_rectangle((8, 8, 151, 151), radius=38, fill=color)
+    pen.line((42, 117, 118, 117), fill=accent, width=8)
+    pen.text((80, 72), initials, font=ImageFont.load_default(size=58), fill="white", anchor="mm")
+    data = BytesIO()
+    image.save(data, format="PNG")
+    return dict(color=color, accent=accent, motto=motto, white_label=code=="DEMO-B",
+                logo="data:image/png;base64," + base64.b64encode(data.getvalue()).decode())
+
+
 def populate(db, code, name, cycles, periods, scale, sections, size, teachers, pattern):
     def new(query, *args):
         return db.execute(query + " RETURNING id", args).fetchone()[0]
 
     school = new("INSERT INTO establishments(code,name) VALUES (%s,%s)", code, name)
     db.execute("""UPDATE establishment_settings SET matricule_pattern=%s, settings=%s
-                  WHERE establishment_id=%s""", (pattern, Jsonb({"demo": True}), school))
+                  WHERE establishment_id=%s""", (pattern, Jsonb({"demo": True, "configuration": demo_identity(code)}), school))
     start, end = date(2026, 10, 1), date(2027, 6, 30)
     year = new("""INSERT INTO academic_years(establishment_id,label,start_date,end_date,is_current)
                   VALUES (%s,'2026-2027',%s,%s,true)""", school, start, end)

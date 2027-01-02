@@ -9,6 +9,8 @@ from pydantic import Field
 from .finance import Cashier, Director, XOF, enabled
 from .school import Ctx, Form, audit, get, require_roles, run
 from .money_pdf import render
+from .configuration import settings
+from app.branding import identity
 
 router = APIRouter(tags=["finance"])
 staff = APIRouter(prefix="/finance", dependencies=[Depends(enabled)])
@@ -123,23 +125,24 @@ def family(ctx: Parent):
     return run(ctx,"SELECT * FROM family_billing()").mappings().all()
 
 
-def document(row, receipt):
+def document(row, receipt, brand):
     payment = None
     if receipt:
         payment = next((r for r in row.receipts if r["id"]==str(receipt)),None)
         if not payment:
             raise HTTPException(404,"not_found")
-    return Response(render(row,payment),media_type="application/pdf",headers={"Cache-Control":"private, no-store"})
+    return Response(render(row,payment,identity(brand)),media_type="application/pdf",headers={"Cache-Control":"private, no-store"})
 
 
 @staff.get("/documents/{invoice}.pdf")
 def pdf(invoice: UUID,ctx: Cashier,receipt: UUID | None=None):
-    return document(get(ctx,"SELECT * FROM billing_documents WHERE id=:i AND school_id=:e",i=invoice),receipt)
+    return document(get(ctx,"SELECT * FROM billing_documents WHERE id=:i AND school_id=:e",i=invoice),receipt,settings(ctx))
 
 
 @router.get("/family/billing/{invoice}.pdf")
 def parent_pdf(invoice: UUID,ctx: Parent,receipt: UUID | None=None):
-    return document(get(ctx,"SELECT * FROM family_billing() WHERE id=:i",i=invoice),receipt)
+    row = get(ctx,"SELECT * FROM family_billing() WHERE id=:i",i=invoice)
+    return document(row,receipt,run(ctx,"SELECT family_identity(:school)",school=row.school_id).scalar_one())
 
 
 router.include_router(staff)

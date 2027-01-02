@@ -32,18 +32,50 @@ def test_two_schools(client, demo_accounts):
     assert first.pop("code") == "DEMO-A" and other["code"] == "DEMO-B"
     assert first["cycles"][0]["scale"] is None
     assert other["cycles"][0]["scale"] == 100
+    assert other["white_label"] and not first["white_label"]
+    assert first["logo"] != other["logo"]
+    first.update(motto="Excellence A", accent="#eeddaa", white_label=True)
     first.update(language="ha", modules=["finance"], color="#003366")
     first["cycles"][1].update(periods=2, scale=50)
     assert client.put(URL, headers=headers("demo-a.parent"), json=first).status_code == 403
-    for invalid in [dict(pattern="bad"), dict(modules=["unknown"]), dict(establishment_id="B")]:
+    for invalid in [dict(logo="data:image/png;base64,iVBORw0KGgo="), dict(accent="red"),
+                    dict(motto="A"*61), dict(white_label="false"), dict(pattern="bad"), dict(modules=["unknown"]), dict(establishment_id="B")]:
         assert client.put(URL, headers=a, json=first | invalid).status_code == 422
     response = client.put(URL, headers=a, json=first)
     assert response.status_code == 200, response.text
     assert client.get(URL, headers=a).json() == dict(first, code="DEMO-A", revision=1)
     assert client.get(URL, headers=b).json() == other
+    for user, expected in ((a,first),(b,other)):
+        portal = client.get("/api/v1/portal",headers=user).json()
+        for key in ["logo","color","accent","motto","white_label"]:
+            assert portal[key] == expected[key]
     assert client.get(URL + "/modules/finance", headers=a).status_code == 200
     assert client.get(URL + "/modules/finance", headers=b).status_code == 403
     other.pop("code")
     other.update(language="en", modules=["messages"])
     assert client.put(URL, headers=b, json=other).status_code == 200
     assert client.get(URL, headers=b).json()["language"] == "en"
+
+
+def test_specimen(client, demo_accounts):
+    from io import BytesIO
+    from pypdf import PdfReader
+    for school in ("demo-a","demo-b"):
+        user = school + ".direction"
+        h = bearer(login(client,user,demo_accounts[user]))
+        saved = client.get(URL,headers=h).json()
+        body = {k:saved[k] for k in ("name","color","accent","white_label","logo")}
+        body.update(motto="Essai "+school, hundred=school=="demo-b")
+        path = URL + "/preview.pdf"
+        result = client.post(path,headers=h,json=body)
+        assert result.status_code == 200
+        page = PdfReader(BytesIO(result.content)).pages[0]
+        text = page.extract_text()
+        assert "SPÉCIMEN" in text and body["motto"] in text and body["name"] in text
+        assert ("69.17 / 100" if body["hundred"] else "14.33 / 20") in text
+        assert len(page.images) == (1 if body["white_label"] else 2)
+        assert client.get(URL,headers=h).json() == saved
+        parent = school + ".parent"
+        hp = bearer(login(client,parent,demo_accounts[parent]))
+        assert client.post(path,headers=hp,json=body).status_code == 403
+        assert all(c["brand"]["logo"] == saved["logo"] for c in client.get("/api/v1/family",headers=hp).json())

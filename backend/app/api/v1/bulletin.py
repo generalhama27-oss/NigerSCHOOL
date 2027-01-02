@@ -8,7 +8,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
-from app.branding import draw_brand
+from app.branding import draw_brand, foreground, identity
+from .configuration import settings
 from .school import get, run, audit
 
 fonts = Path(reportlab.__file__).parent / "fonts"
@@ -77,7 +78,7 @@ DECISIONS = {
 }
 
 
-def render(meta, lines, total, version, rank, count, decision):
+def render(meta, lines, total, version, rank, count, decision, brand, sample=False):
     numeric = meta.scale is not None
     buf = BytesIO()
     doc = Canvas(buf, pagesize=A4)
@@ -85,13 +86,13 @@ def render(meta, lines, total, version, rank, count, decision):
 
     def fit(y, value, font, size):
         width = doc.stringWidth(value, font, size)
-        doc.setFont(font, min(size, size * 520 / max(width, 1)))
+        doc.setFont(font, min(size, size * (445 if y >= 746 else 520) / max(width, 1)))
         doc.drawString(36, y, value)
 
     def header():
-        doc.setFillColorRGB(0.063, 0.318, 0.302)
+        doc.setFillColor(brand["color"])
         doc.rect(0, 746, 596, 96, stroke=0, fill=1)
-        doc.setFillColorRGB(1, 1, 1)
+        doc.setFillColor(foreground(brand["color"]))
         fit(803, meta.school, "Vera-Bold", 15)
         fit(
             775,
@@ -113,7 +114,7 @@ def render(meta, lines, total, version, rank, count, decision):
             29,
             f"Document confidentiel     /     Version {version}",
         )
-        draw_brand(doc, 366, 22)
+        draw_brand(doc, 366, 22, brand, 746)
         doc.drawRightString(558, 29, f"Page {doc.getPageNumber()}")
         doc.setFillColorRGB(0.9, 0.96, 0.94)
         doc.rect(36, 634, 522, 34, stroke=0, fill=1)
@@ -199,7 +200,7 @@ def render(meta, lines, total, version, rank, count, decision):
         doc.drawString(36, y, "Conseil de classe     /     " + DECISIONS[decision])
     doc.setFont("Vera", 9)
     doc.drawString(
-        36, y - 22, "Résultats publiés par la direction   •   " + str(meta.published)
+        36, y - 22, "SPÉCIMEN   •   Sans valeur officielle" if sample else "Résultats publiés par la direction   •   " + str(meta.published)
     )
     doc.save()
     return buf.getvalue()
@@ -311,7 +312,7 @@ def store_card(
         scheme=meta.scheme,
         total=total,
         v=version,
-        pdf=render(meta, lines, total, version, rank, count, decision),
+        pdf=render(meta, lines, total, version, rank, count, decision, identity(settings(ctx))),
         rank=rank,
         count=count,
         decision=decision,
@@ -333,3 +334,27 @@ def store_card(
     audit(ctx, "report_published", card, {"version": version})
 
     return card
+
+
+def specimen(name, brand, hundred=False):
+    """Même mise en page que les bulletins publiés, sans accès aux dossiers."""
+    from types import SimpleNamespace
+
+    meta = SimpleNamespace(
+        scale=Decimal(100 if hundred else 20), school=name, year="2026-2027",
+        period="Semestre 1" if hundred else "Trimestre 1", group_name="6e A",
+        cycle="Collège", pupil="Amina Démo" if hundred else "Aïssa Démo",
+        matricule="SPÉCIMEN   •   DONNÉES FICTIVES", published="")
+    notes = [
+        ("Français", "Lecture expressive. Continuer à soigner les accords."),
+        ("Mathématiques", "Les fractions sont bien maîtrisées."),
+        ("Sciences", "Observations précises et travail régulier."),
+        ("Histoire et géographie", "Bonne analyse des cartes et des documents."),
+        ("Anglais", "Des progrès à l’oral. Poursuivre la lecture à voix haute."),
+        ("Éducation physique", "Participation active et esprit d’équipe."),
+    ]
+    marks = [72, 75, 66, 68, 60, 74] if hundred else [15, 16, 13, 14, 12, 16]
+    lines = [dict(label=label, note=note, coefficient=1, average=mark, level=None)
+             for (label, note), mark in zip(notes, marks)]
+    return render(meta, lines, round(sum(marks)/6, 2), 1, 2, 20 if hundred else 25,
+                  None, brand, sample=True)

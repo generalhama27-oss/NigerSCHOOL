@@ -94,7 +94,10 @@ def test_cash(client, demo_accounts, school, other):
         for url,headers in [(family,parent),(base+"/documents",cashier)]:
             doc = client.get(url+"/"+key+".pdf"+suffix,headers=headers)
             assert doc.status_code==200,doc.text[:100]
-            assert amount in PdfReader(BytesIO(doc.content)).pages[0].extract_text()
+            page = PdfReader(BytesIO(doc.content)).pages[0]
+            brand = client.get("/api/v1/portal", headers=head).json()
+            assert amount in page.extract_text() and brand["motto"] in page.extract_text()
+            assert len(page.images) == (1 if brand["white_label"] else 2)
     post("/receipts/"+rid+"/reverse",body,200,head)
     assert client.get(family+"/"+key+".pdf?receipt="+rid,headers=parent).status_code==404
     from datetime import datetime
