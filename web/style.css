@@ -30,7 +30,7 @@ button,
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: #126653;
+  background: #00685d;
   color: white;
   border-radius: 9px;
   padding: 13px 20px;
@@ -59,7 +59,7 @@ select:focus {
   min-height: 100vh;
 }
 aside {
-  background: #103f35;
+  background: #10514d;
   color: white;
   display: flex;
   flex-direction: column;
@@ -76,8 +76,10 @@ aside {
   gap: 10px;
   letter-spacing: -0.6px;
 }
-.brand svg {
-  color: #efa853;
+.brand img {
+  width: 180px;
+  max-width: 100%;
+  height: auto;
 }
 aside .brand {
   padding-left: 15px;
@@ -132,7 +134,7 @@ header {
 header strong {
   font-size: 13px;
   background: #eaf5ed;
-  color: #126653;
+  color: #00685d;
   padding: 6px 12px;
   border-radius: 6px;
 }
@@ -235,7 +237,7 @@ input[type="color"] {
 .option input {
   width: 20px;
   height: 20px;
-  accent-color: #126653;
+  accent-color: #00685d;
   margin: 0;
 }
 footer {
@@ -252,7 +254,7 @@ footer button:last-child {
   place-items: center;
   padding: 18px;
   background:
-    radial-gradient(ellipse at bottom left, #387762, transparent 70%), #103f35;
+    radial-gradient(ellipse at bottom left, #387762, transparent 70%), #10514d;
 }
 .login form {
   width: min(440px, 100%);

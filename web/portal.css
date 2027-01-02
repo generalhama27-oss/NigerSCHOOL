@@ -6,7 +6,7 @@
 }
 .campus {
   color: white;
-  background: #103f35;
+  background: #10514d;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -90,7 +90,7 @@ summary {
   position: sticky;
   top: 0;
   height: 100dvh;
-  background: #103f35;
+  background: #10514d;
   color: white;
 }
 .portal nav .brand {
@@ -290,7 +290,7 @@ summary {
   overflow-wrap: anywhere;
 }
 .person .active {
-  color: #126653;
+  color: #00685d;
 }
 .grants strong {
   flex: 1;
@@ -302,7 +302,7 @@ summary {
 }
 .grants input[type="checkbox"] {
   margin: 0;
-  accent-color: #126653;
+  accent-color: #00685d;
   width: 18px;
   height: 18px;
 }
@@ -344,7 +344,7 @@ code {
   .mobile {
     display: flex;
     background: none;
-    color: #103f35;
+    color: #10514d;
     padding: 6px;
   }
   .portal header {
@@ -435,3 +435,4 @@ code {
     width: 100%;
   }
 }
+.campus .brand img { width: clamp(150px, 22vw, 300px); }

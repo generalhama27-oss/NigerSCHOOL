@@ -93,7 +93,7 @@ const errors: Record<string, string> = {
 };
 const brand = (
   <div className="brand">
-    <BookOpen /> NigerSCHOOL
+    <img src="/Logo-blanc.svg" alt="NigerSCHOOL" />
   </div>
 );
 function Portal() {

@@ -34,6 +34,7 @@ class RehearsalTest {
     }
 
     @Test fun twoSchoolsThreeChildren() {
+        ui.onNodeWithContentDescription("NigerSCHOOL").assertIsDisplayed()
         click(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))
         scroll(2)
         visible("Fractions")

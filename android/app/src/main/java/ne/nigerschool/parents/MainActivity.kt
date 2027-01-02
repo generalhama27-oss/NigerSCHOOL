@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +29,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val teal = Color(0xff0a514d)
+private val teal = Color(0xff10514d)
 private val mint = Color(0xffddf3e9)
 private val page = Color(0xfff2f6f5)
 private val zone = ZoneId.of("Africa/Niamey")
@@ -67,8 +69,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = lightColorScheme(primary = teal, background = page, surface = Color.White)) {
                 Column(Modifier.fillMaxSize().background(page).safeDrawingPadding().imePadding()) {
                     Column(Modifier.fillMaxWidth().background(teal).padding(20.dp)) {
-                        Text("NigerSCHOOL", color = Color.White, style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold)
+                        Image(painterResource(R.drawable.brand_white), "NigerSCHOOL", Modifier.height(34.dp))
                         Text(t("Espace parents","Family portal","Dandalin iyaye"), color = mint)
                     }
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())

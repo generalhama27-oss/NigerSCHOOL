@@ -1,0 +1,7 @@
+<resources>
+    <style name="ParentsBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#10514D</item>
+        <item name="android:windowBackground">@drawable/startup</item>
+    </style>
+    <style name="Parents" parent="ParentsBase" />
+</resources>

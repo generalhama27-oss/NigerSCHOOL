@@ -13,6 +13,7 @@ from pydantic import Field, ValidationError
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
+from app.branding import draw_brand
 
 from .school import Enrollment, Family, Form, Write, audit, detail, enroll, get, run
 
@@ -117,14 +118,15 @@ def pdf(ctx, title, lines, picture=None):
         if y < 65:
             if y:
                 doc.showPage()
-            doc.setFillColorRGB(0.04, 0.22, 0.28)
+            doc.setFillColorRGB(0.063, 0.318, 0.302)
             doc.rect(0, 750, 596, 92, fill=1, stroke=0)
             doc.setFillColorRGB(1, 1, 1)
             doc.setFont("Helvetica-Bold", 15)
             doc.drawString(36, 795, school[:58])
             doc.setFont("Helvetica", 10)
-            doc.drawString(36, 772, "NigerSCHOOL   /   Scolarité")
-            doc.setFillColorRGB(0.04, 0.22, 0.28)
+            doc.drawString(36, 772, "Scolarité")
+            doc.setFillColorRGB(0.063, 0.318, 0.302)
+            draw_brand(doc, 36, 23)
             doc.drawRightString(558, 30, f"Confidentiel    /    {doc.getPageNumber()}")
             if picture and doc.getPageNumber() == 1:
                 doc.drawImage(

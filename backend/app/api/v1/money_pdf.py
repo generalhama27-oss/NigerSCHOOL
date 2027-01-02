@@ -1,6 +1,7 @@
 from io import BytesIO
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
+from app.branding import draw_brand
 from . import bulletin  # polices Vera enregistrées au chargement
 
 
@@ -20,7 +21,7 @@ def render(bill, payment):
     def money(amount):
         return f"{int(amount):,} XOF".replace(",", " ")
 
-    page.setFillColor("#103E43")
+    page.setFillColor("#10514D")
     page.rect(0,700,596,143,fill=1,stroke=0)
     line(790,bill.school_name,16,True,"white")
     line(740,title,26,True,"white")
@@ -39,6 +40,7 @@ def render(bill, payment):
     page.rect(32,255,530,69,stroke=0,fill=1)
     line(282,("Montant reçu     "+money(payment["amount"]) if payment else
               "Solde à l’édition     "+money(bill.balance)),19,True)
-    line(63,"NigerSCHOOL    /    Document confidentiel",10)
+    line(63,"Document confidentiel",10)
+    draw_brand(page, 440, 56)
     page.save()
     return out.getvalue()

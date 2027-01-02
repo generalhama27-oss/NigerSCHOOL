@@ -1,6 +1,6 @@
 # NigerSCHOOL Parents · phase 8
 
-Version 0.8.3 de développement, application Android native en Kotlin et Jetpack Compose. Android 8 (API 26) ou version plus récente, avec verrouillage sécurisé de l’écran. L’interface suit la langue du téléphone en français, anglais ou haoussa. Les textes saisis par l’établissement gardent leur langue.
+Version 0.8.4 de développement, application Android native en Kotlin et Jetpack Compose. Android 8 (API 26) ou version plus récente, avec verrouillage sécurisé de l’écran. L’interface suit la langue du téléphone en français, anglais ou haoussa. Les textes saisis par l’établissement gardent leur langue.
 
 ## Démonstration sans serveur
 
@@ -19,7 +19,7 @@ Dans l’APK de développement, toucher **Essayer les deux écoles**. La démo e
 
 `GET /api/v1/family/snapshot` utilise un jeton parent et une seule lecture PostgreSQL. Les fonctions familiales filtrent les données par lien légal. Les clés de sélection sont l’établissement et l’enfant. Une réponse complète remplace la copie précédente et retire les affiliations révoquées. Toute réponse incomplète ou attribuée à un autre compte est refusée.
 
-Android programme une synchronisation toutes les 30 minutes avec réseau et après redémarrage. Le système peut la différer selon la batterie et la connectivité. Une erreur réseau laisse la dernière copie consultable. Une révocation ne peut être détectée qu’en ligne. Après refus définitif de la session par le serveur, l’application supprime le cache. La version 0.8.3 utilise les champs supplémentaires de l’API de la même version. Mettre le serveur à jour avant de tester les nouvelles fonctions. La migration reste 0018.
+Android programme une synchronisation toutes les 30 minutes avec réseau et après redémarrage. Le système peut la différer selon la batterie et la connectivité. Une erreur réseau laisse la dernière copie consultable. Une révocation ne peut être détectée qu’en ligne. Après refus définitif de la session par le serveur, l’application supprime le cache. La version 0.8.4 utilise les champs supplémentaires de l’API de la même version. Mettre le serveur à jour avant de tester les nouvelles fonctions. La migration reste 0018.
 
 ## Documents et échanges
 
@@ -40,7 +40,7 @@ Utiliser JDK 17, SDK Android 35 et Build Tools 34.0.0. Définir ANDROID_HOME ou 
 
 La deuxième commande nécessite un appareil ou émulateur de test isolé. Le test efface le cache de cette installation. Le fichier obtenu est `app/build/outputs/apk/debug/app-debug.apk`. La signature de développement peut différer entre deux compilations. Une désinstallation supprime le cache. La distribution publique nécessite une clé de publication stable et la recette sur les appareils ciblés.
 
-## Push et publication 0.8.3
+## Push et publication 0.8.4
 
 La compilation ordinaire fonctionne sans Google et sans push distant. Pour activer Firebase Cloud Messaging, créer une application Firebase Android pour `ne.nigerschool.parents`, activer FCM HTTP v1 et exporter les quatre valeurs client suivantes à partir de la configuration Firebase.
 

@@ -8,6 +8,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
+from app.branding import draw_brand
 from .school import get, run, audit
 
 fonts = Path(reportlab.__file__).parent / "fonts"
@@ -88,7 +89,7 @@ def render(meta, lines, total, version, rank, count, decision):
         doc.drawString(36, y, value)
 
     def header():
-        doc.setFillColorRGB(0.04, 0.21, 0.24)
+        doc.setFillColorRGB(0.063, 0.318, 0.302)
         doc.rect(0, 746, 596, 96, stroke=0, fill=1)
         doc.setFillColorRGB(1, 1, 1)
         fit(803, meta.school, "Vera-Bold", 15)
@@ -110,8 +111,9 @@ def render(meta, lines, total, version, rank, count, decision):
         doc.drawString(
             36,
             29,
-            f"NigerSCHOOL     /     Document confidentiel     /     Version {version}",
+            f"Document confidentiel     /     Version {version}",
         )
+        draw_brand(doc, 366, 22)
         doc.drawRightString(558, 29, f"Page {doc.getPageNumber()}")
         doc.setFillColorRGB(0.9, 0.96, 0.94)
         doc.rect(36, 634, 522, 34, stroke=0, fill=1)

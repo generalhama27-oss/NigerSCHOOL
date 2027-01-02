@@ -25,10 +25,16 @@ with sync_playwright() as playwright:
         page.set_default_timeout(12000)
         name = code+".direction"
         page.goto(url)
+        logo = page.get_by_role("img", name="NigerSCHOOL", exact=True)
+        expect(logo).to_have_js_property("complete", True)
+        assert logo.evaluate("img => img.naturalWidth > 0")
         page.locator('[name=username]').fill(name)
         page.locator('[name=password]').fill(accounts[name])
         page.get_by_role("button", name="Se connecter").click()
         expect(page.locator(".stats b")).to_have_text(list(map(str, [count, classes, teachers])))
+        expect(logo).to_be_visible()
+        expect(logo).to_have_js_property("complete", True)
+        assert logo.evaluate("img => img.naturalWidth > 0")
         expect(page.locator(".bar").filter(has_text="Collège").locator("strong").last).to_have_text(str(college))
         print(code, count, classes, teachers, "navigation",page.locator("nav").evaluate(
             "n=>[n.clientHeight,n.scrollHeight,getComputedStyle(n).overflowY]"))

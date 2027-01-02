@@ -1,0 +1,6 @@
+<resources>
+    <style name="Parents" parent="ParentsBase">
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher</item>
+    </style>
+</resources>

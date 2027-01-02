@@ -2,7 +2,6 @@ import { translate } from "./i18n";
 import { useState, type FormEvent } from "react";
 
 import {
-  BookOpen,
   Landmark,
   CalendarDays,
   SlidersHorizontal,
@@ -214,7 +213,7 @@ export function Wizard({
   }
   const brand = (
     <div className="brand">
-      <BookOpen size={30} /> NigerSCHOOL
+      <img src="/Logo-blanc.svg" alt="NigerSCHOOL" />
     </div>
   );
   const alert = error && <p role="alert">{tr(error)}</p>;
