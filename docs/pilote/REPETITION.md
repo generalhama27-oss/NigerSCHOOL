@@ -39,3 +39,9 @@ Le jeu Android est autonome. La lecture d’exemples hors connexion ne démontre
 ## Résultat des tests automatisés
 
 Les quatre contrôles du [passage GitHub Actions sur fb96d79](https://github.com/generalhama27-oss/NigerSCHOOL/actions/runs/53192191845) ont réussi. Sur l’émulateur Android, Wi-Fi et données mobiles coupés, le test a parcouru les trois profils enfants des deux écoles, ouvert les deux pages de l’exercice, contrôlé les soldes, le retard et le bulletin d’Amina (69,17 sur 100), puis quitté la démonstration. Le bulletin d’Amina est distinct de l’exemple de calcul projeté pendant la séquence 4.
+
+## Vérification de la nouvelle identité visuelle
+
+Les [quatre contrôles GitHub Actions sur bfcdd16](https://github.com/generalhama27-oss/NigerSCHOOL/actions/runs/53275740233) ont réussi. Chromium a chargé le logo avant et après connexion dans les deux écoles. Les effectifs et les exports annuels restent inchangés. Le test Android 0.8.4 vérifie la présence du logo puis le parcours familial hors connexion sur émulateur. L’icône et l’écran de lancement restent à contrôler sur les appareils du pilote.
+
+Pour chaque école, un essai local des générateurs sur données fictives a vérifié la coexistence du nom de l’école et du logo, sans chevauchement avec le texte, sur une fiche, un bulletin, une facture et un reçu. Le nom de l’école a été simulé pour la fiche. Les huit diapositives et la brochure reprennent les supports actualisés.
