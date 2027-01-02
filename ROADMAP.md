@@ -206,6 +206,8 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 - [x] Intégrer le logo validé au portail et à l’assistant Web, à Android 0.8.4, aux PDF scolaires et à la présentation de direction.
 - [x] Créer la [vitrine](vitrine/) avec les captures des deux écoles, les tarifs, la démonstration et le téléchargement Android.
 - [x] Publier la [vitrine sur GitHub Pages](https://generalhama27-oss.github.io/NigerSCHOOL/).
+- [x] Documenter les [prix et vérifications des domaines](docs/pilote/DOMAINES.md) et préparer la [campagne de prospection](docs/pilote/PROSPECTION.md).
+- [ ] Obtenir une confirmation écrite pour le .ne et qualifier les écoles dans un registre privé.
 - [ ] Confirmer les tarifs indicatifs et décider du domaine personnalisé.
 - [ ] Valider les coûts, la fiscalité, les clauses du contrat et les dates avec les responsables habilités.
 - [ ] Présenter les deux écoles fictives et consigner le premier essai retenu avec la direction.

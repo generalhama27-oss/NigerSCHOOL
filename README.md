@@ -63,6 +63,7 @@ Pour une installation avec archivage continu, utiliser le [guide d’administrat
 
 ## Phase 10 — École pilote
 
+Consulter le [plan de prospection](docs/pilote/PROSPECTION.md), le [registre vierge](docs/pilote/SUIVI-PROSPECTION.csv) et le [comparatif des domaines](docs/pilote/DOMAINES.md).
 La [vitrine publique](https://generalhama27-oss.github.io/NigerSCHOOL/) ([guide](vitrine/)) fonctionne indépendamment du portail scolaire. Son guide précise les conditions de diffusion de la démo Android et le canal de contact.
 Consulter le [plan d’adaptation](docs/pilote/PLAN-ADAPTATION.md) et le questionnaire vierge en [Word](docs/pilote/Questionnaire-NigerSCHOOL.docx) ou [PDF](docs/pilote/Questionnaire-NigerSCHOOL.pdf). Conserver toutes les réponses et pièces de l’école hors du dépôt.
 
