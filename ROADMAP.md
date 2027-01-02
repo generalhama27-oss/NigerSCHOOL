@@ -207,6 +207,8 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 - [x] Créer la [vitrine](vitrine/) avec les captures des deux écoles, les tarifs, la démonstration et le téléchargement Android.
 - [x] Publier la [vitrine sur GitHub Pages](https://generalhama27-oss.github.io/NigerSCHOOL/).
 - [x] Documenter les [prix et vérifications des domaines](docs/pilote/DOMAINES.md) et préparer la [campagne de prospection](docs/pilote/PROSPECTION.md).
+- [x] Identifier [20 écoles privées et leurs sources publiques](docs/pilote/ECOLES-CIBLES.md), avec les cycles documentés et les priorités de contact.
+- [ ] Confirmer les coordonnées et les classes ouvertes auprès des secrétariats avant les rendez-vous.
 - [ ] Obtenir une confirmation écrite pour le .ne et qualifier les écoles dans un registre privé.
 - [ ] Confirmer les tarifs indicatifs et décider du domaine personnalisé.
 - [ ] Valider les coûts, la fiscalité, les clauses du contrat et les dates avec les responsables habilités.

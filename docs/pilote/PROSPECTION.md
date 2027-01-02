@@ -1,5 +1,7 @@
 # Trouver une école pilote au Niger
 
+Voir les [20 établissements à qualifier, classés par ville et priorité](ECOLES-CIBLES.md).
+
 Objectif proposé sur quatre semaines avant le pilote de six semaines. Constituer une liste de 20 établissements, obtenir 10 échanges avec un décideur, tenir 5 démonstrations, comparer 2 candidatures et retenir 1 école avec 1 solution de repli. Ces chiffres sont des cibles de travail. Aucune école n’est engagée.
 
 ## Première campagne
