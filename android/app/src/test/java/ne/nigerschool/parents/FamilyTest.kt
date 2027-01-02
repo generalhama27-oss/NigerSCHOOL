@@ -5,6 +5,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FamilyTest {
+    @Test fun schoolLinkOnlyAcceptsExactOrigin() {
+        val key = "12345678-1234-1234-1234-123456789abc"
+        assertEquals("https://school.test" to key, schoolLink("https://school.test/?school=$key"))
+        assertNull(schoolLink("http://school.test/?school=$key"))
+        assertNull(schoolLink("https://foo@school.test/?school=$key"))
+        assertNull(schoolLink("https://school.test/?school=$key&extra=1"))
+    }
+
     private fun sample() = JSONObject("""{
         "schema":1,"account":"parent","synced":"2027-01-01T11:00:00+00:00",
         "children":[

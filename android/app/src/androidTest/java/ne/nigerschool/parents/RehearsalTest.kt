@@ -64,6 +64,7 @@ class RehearsalTest {
     @Test fun twoSchoolsThreeChildren() {
         ui.onNodeWithContentDescription("NigerSCHOOL").assertIsDisplayed()
         click(t("Essayer les deux écoles","Try both schools","Gwada makarantu biyu"))
+        visible("Apprendre et grandir ensemble")
         scroll(2)
         visible("Fractions")
         click("Exercice.pdf")
@@ -88,6 +89,7 @@ class RehearsalTest {
         scroll(0)
         ui.onNodeWithText("Fractions").assertDoesNotExist()
         click("Collège Horizon Démo")
+        visible("Ouvrir de nouveaux horizons")
         scroll(2)
         visible("Compréhension de texte")
         scroll(0)

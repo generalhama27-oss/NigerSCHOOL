@@ -254,14 +254,16 @@ Le portail prévient lorsque le navigateur perd la connexion. Il ne conserve pas
 
 Pour reproduire les contrôles, exécuter la procédure Docker avec `NS_REHEARSE=1` et, sur un émulateur sans réseau, `cd android && ./gradlew :app:connectedDebugAndroidTest`. Le scénario Web vérifie le changement de langue, la perte et le retour du réseau, le clavier, le mouvement réduit, les effectifs et les exports. Le scénario Android vérifie notamment le changement d’école et les soldes dans les trois langues.
 
-#### Phase 10.2 — Identité de chaque établissement · en cours
+#### Phase 10.2 — Identité de chaque établissement · développement terminé
 
 - [x] Configurer logo, couleur principale, accent, devise et signature dans **Configuration → Établissement**. La direction peut télécharger un spécimen sans enregistrer ses essais.
 - [x] Appliquer l’identité au portail après connexion, à l’espace Web des familles et aux nouveaux PDF scolaires et financiers. Les bulletins archivés restent inchangés. Les factures et reçus utilisent la présentation en vigueur lors du téléchargement.
 - [x] Préparer deux exemples Android hors ligne dans la version de démonstration. Choisir Aïssa puis Amina et ouvrir **Bulletins → Bulletin PDF**.
-- [ ] Étendre le thème à l’interface Android et à la connexion avant identification de l’école. Tester la réception sur téléphone physique avec un établissement volontaire.
+- [x] Extraire et ajuster les couleurs du logo, ouvrir la connexion Web et Android depuis le lien de l’école, appliquer le thème actif aux familles, même hors connexion après synchronisation.
+- [x] Proposer la [démo en trois minutes](docs/pilote/DEMO_3_MIN.md) avec QR temporaire et révocable, réservé au spécimen.
+- [ ] Recette terrain avant déploiement sur un téléphone physique et le réseau du site.
 
-Pour la démonstration, ouvrir DEMO-A (vert et orange, signature NigerSCHOOL), puis DEMO-B (bleu et or, marque blanche). Ces styles sont initialisés uniquement sur de nouvelles bases de démonstration. Les installations existantes conservent leurs choix. Appliquer la migration Alembic 0020 avant de servir la nouvelle API. Aucun envoi externe automatique depuis l’aperçu.
+Pour la démonstration, ouvrir DEMO-A (vert et orange, signature NigerSCHOOL), puis DEMO-B (bleu et or, marque blanche). Ces styles sont initialisés uniquement sur de nouvelles bases de démonstration. Les installations existantes conservent leurs choix. Appliquer la migration Alembic 0021 avant de servir la nouvelle API. Aucun envoi externe automatique depuis l’aperçu.
 
 ## Étapes suivantes
 

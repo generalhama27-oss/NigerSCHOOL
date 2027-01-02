@@ -71,6 +71,43 @@ with sync_playwright() as playwright:
         with page.expect_download() as report:
             page.get_by_role("button", name="Télécharger le bulletin fictif (PDF)").click()
         assert report.value.path().read_bytes().startswith(b"%PDF")
+        # Connexion publique et lecture depuis un deuxième navigateur sans session.
+        from PIL import Image
+        from io import BytesIO
+        from pypdf import PdfReader
+        import zxingcpp
+        mobile = browser.new_page(viewport={"width":390,"height":800},ignore_https_errors=True,
+                                  locale="fr-FR",extra_http_headers={"X-Access":"local"})
+        mobile.goto(page.locator(".demo-guide a").evaluate("a=>a.href"))
+        expect(mobile.locator(".masthead strong")).to_have_text(
+            "Complexe Scolaire NigerSCHOOL Démo" if code=="demo-a" else "Collège Horizon Démo")
+        assert mobile.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        logo_bytes = BytesIO()
+        from PIL import ImageDraw
+        swatch = Image.new("RGB",(160,160),"#234567")
+        ImageDraw.Draw(swatch).rectangle((100,0,159,159),fill="#efab33")
+        swatch.save(logo_bytes,format="PNG")
+        page.locator(".logo input[type=file]").set_input_files(
+            {"name":"test.png","mimeType":"image/png","buffer":logo_bytes.getvalue()})
+        expect(page.locator(".logo input[type=color]")).to_have_value("#234567")
+        expect(page.locator(".identity-options input[type=color]")).to_have_value("#efab33")
+        page.locator(".share-qr").click()
+        qr = page.locator(".share-panel svg").screenshot()
+        link = zxingcpp.read_barcode(Image.open(BytesIO(qr))).text
+        assert link == page.locator(".share-panel a").get_attribute("href")
+        with mobile.expect_response("**/configuration/specimen") as pdf:
+            mobile.goto(link)
+        expect(mobile.locator(".phone-report a")).to_be_visible()
+        assert pdf.value.status == 200
+        content = mobile.locator(".phone-report a").evaluate(
+            "async a => Array.from(new Uint8Array(await (await fetch(a.href)).arrayBuffer()))")
+        assert "Aperçu "+code in PdfReader(BytesIO(bytes(content))).pages[0].extract_text()
+        page.locator(".share-panel button").click()
+        expect(page.locator(".share-panel")).to_have_count(0)
+        mobile.goto("about:blank")
+        mobile.goto(link)
+        expect(mobile.locator("[role=alert]")).to_have_text("Lien expiré")
+        mobile.close()
         page.locator(".layout header button").click()
         expect(page.locator("header .motto")).not_to_have_text("Aperçu " + code)
         page.locator("nav").get_by_text("Statistiques", exact=True).click()

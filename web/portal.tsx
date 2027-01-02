@@ -1,3 +1,4 @@
+import {MobileReport, useLoginSchool} from "./demo";
 import {theme, Masthead, type Identity} from "./identity";
 import { Oversight } from "./oversight";
 import { Papers } from "./papers";
@@ -44,7 +45,7 @@ type Profile = Identity & {
   id: string;
   roles: string[];
   permissions: string[];
-  school: { name: string; code: string; city: string; year: string };
+  school: { login_key:string; name: string; code: string; city: string; year: string };
   cycles?: { name: string; students: number; classes: number }[];
   teachers?: number;
   language: string;
@@ -115,14 +116,16 @@ function Portal() {
     [mfa, enroll] = useState(""),
     [codes, recovery] = useState<string[]>([]);
   const [guest, setGuest] = useState(localStorage.getItem("language") || "fr");
+  const loginSchool = useLoginSchool();
   const lang = profile?.language || guest;
   const tr = translate(lang);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = (profile?.white_label ? profile.school.name : "NigerSCHOOL") + " · " + tr("Portail");
+    const active = profile ? {...profile, name:profile.school.name} : loginSchool;
+    document.title = (active?.white_label ? active.name : "NigerSCHOOL") + " · " + tr("Portail");
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon) icon.href = profile?.white_label ? profile.logo || "data:," : "/Symbole.svg";
-  }, [lang, profile]);
+    if (icon) icon.href = active?.white_label ? active.logo || "data:," : "/Symbole.svg";
+  }, [lang, profile, loginSchool]);
   const t = (fr: string, en: string, ha: string) =>
     lang === "en" ? en : lang === "ha" ? ha : fr;
   const [online, setOnline] = useState(navigator.onLine);
@@ -517,10 +520,10 @@ function Portal() {
     );
   if (!profile || !session)
     return (
-      <main className="signin">
+      <main className={loginSchool ? "signin branded" : "signin"} style={loginSchool && theme(loginSchool)}>
         {connection}
         <div className="campus">
-          {brand}
+          {loginSchool ? <Masthead data={loginSchool} name={loginSchool.name}/> : brand}
           <div>
             <small>{tr("ESPACE DU PERSONNEL")}</small>
             <h1>
@@ -569,7 +572,7 @@ function Portal() {
             </>
           ) : (
             <>
-              <small>NIGERSCHOOL</small>
+              <small>{loginSchool?.white_label ? loginSchool.name : "NIGERSCHOOL"}</small>
               <h1>{tr("Connexion")}</h1>
               <p>{tr("Accédez à votre espace de travail.")}</p>
               <label>
@@ -640,6 +643,7 @@ function Portal() {
       {connection}
       <Wizard
         lang={lang}
+        loginKey={profile.school.login_key}
         initial={wizard}
         token={session.access_token}
         back={() => {
@@ -1156,4 +1160,5 @@ function Portal() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<Portal />);
+const specimen = location.hash.match(/^#specimen=([a-zA-Z0-9_-]{43})$/);
+createRoot(document.getElementById("root")!).render(specimen ? <MobileReport token={specimen[1]}/> : <Portal />);

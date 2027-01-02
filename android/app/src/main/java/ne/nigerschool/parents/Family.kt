@@ -13,6 +13,14 @@ fun server(input: String): String {
     return uri.toASCIIString().trimEnd('/')
 }
 
+// Only accept a school sign-in link on the exact HTTPS origin entered by the user.
+fun schoolLink(input: String): Pair<String,String>? {
+    val match = Regex("https://[^/?#]+/\\?school=([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})")
+        .matchEntire(input.trim()) ?: return null
+    val origin = runCatching { server(input.trim().substringBefore('?')) }.getOrNull() ?: return null
+    return origin to match.groupValues[1]
+}
+
 fun JSONObject.rows(key: String): List<JSONObject> {
     val array = getJSONArray(key)
     return List(array.length()) { array.getJSONObject(it) }

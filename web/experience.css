@@ -171,3 +171,32 @@ main.desk .masthead { border-radius: 16px; margin-bottom: 16px; }
 .preview b { text-align: right; font-size: .8rem; }
 .preview-lines { height: 38px; background: repeating-linear-gradient(#e3eceb 0 4px,transparent 4px 12px); }
 @media(max-width: 600px) { .identity-options { display: block; } }
+
+.demo-guide, .phone-report {
+  margin: 18px auto;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: white;
+}
+.demo-guide { border-top: 5px solid var(--accent); }
+.demo-guide a, .share-panel a, .phone-report a {
+  color: #10514d;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+#root .preview > button { max-width: calc(100% - 32px); white-space: normal; }
+#root .share-panel { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.share-panel > div { flex: 1 1 180px; }
+.share-panel svg { max-width: 100%; height: auto; }
+.share-panel strong { font-variant-numeric: tabular-nums; font-size: 1.6rem; }
+.phone-report { max-width: 820px; }
+.phone-report iframe { margin-top: 22px; width: 100%; height: 76dvh; border: 0; }
+.signin.branded .masthead { background: var(--school); padding: 28px 8%; }
+.signin.branded .campus { background-color: var(--school); }
+.signin.branded .campus h1 span { color: var(--accent); }
+.signin.branded form > button { background: var(--school); color: var(--on-school); }
+@media(max-width:720px) {
+  .signin.branded .campus { background: var(--school); }
+  .signin.branded .masthead { width: 100%; padding: 16px 6%; }
+}

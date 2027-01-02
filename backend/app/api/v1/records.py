@@ -289,6 +289,8 @@ def snapshot(response: Response, ctx: Ctx = Depends(require_roles("parent"))):
     response.headers["Cache-Control"] = "private, no-store"
     return run(ctx, """
         SELECT jsonb_build_object('schema',1,'account',:uid,'synced',statement_timestamp(),
+          'brands',coalesce((SELECT jsonb_object_agg(school_id,family_identity(school_id))
+            FROM (SELECT DISTINCT school_id FROM family_roster()) schools),'{}'),
           'children', coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY school_name,last_name,first_name)
             FROM family_roster() c),'[]'),
           'alerts',coalesce((SELECT jsonb_agg(to_jsonb(a) ORDER BY day DESC) FROM family_alerts() a),'[]'),

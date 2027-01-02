@@ -27,7 +27,7 @@ Sur un poste de développement isolé, utiliser le flux GitHub Actions du dépô
 
 ```sh
 (cd web && npm ci && npm run build)
-python -m pip install playwright==1.58.0
+python -m pip install playwright==1.58.0 zxing-cpp==3.2.3 Pillow==13.0.0 pypdf==6.21.4
 python -m playwright install --with-deps chromium
 NS_REHEARSE=1 bash scripts/check-compose.sh
 ```

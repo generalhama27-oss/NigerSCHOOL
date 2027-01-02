@@ -1,4 +1,8 @@
 """Configuration atomique, toujours dans la session de l'établissement connecté."""
+import hashlib
+import secrets
+from uuid import UUID
+from app.db.session import tenant_session
 from app.branding import identity, png
 import json
 from datetime import date, timedelta
@@ -195,3 +199,50 @@ def save(data: Configuration, ctx: Direction):
         return read(ctx)
     except IntegrityError:
         raise HTTPException(409, "Conflit avec une année, un niveau ou une période déjà utilisée.") from None
+
+
+class Ticket(Form):
+    token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+
+    def digest(self):
+        return hashlib.sha256(self.token.encode()).hexdigest()
+
+
+@router.get("/login/{key}")
+def login_identity(key: UUID, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    with tenant_session(None) as session:
+        data = session.scalar(text("SELECT login_identity(:key)"), {"key": key})
+    if not data:
+        raise HTTPException(404, "not_found")
+    return dict(name=data["name"], **identity(data))
+
+
+@router.post("/share")
+def share(data: Preview, ctx: Direction, response: Response):
+    from .bulletin import specimen
+    ticket = Ticket(token=secrets.token_urlsafe(32))
+    pdf = specimen(data.name, identity(data.model_dump()), data.hundred)
+    run(ctx, """INSERT INTO demo_previews(establishment_id,digest,pdf)
+        VALUES(:e,:digest,:pdf) ON CONFLICT(establishment_id) DO UPDATE SET
+        digest=excluded.digest,pdf=excluded.pdf,expires=excluded.expires""",
+        digest=ticket.digest(), pdf=pdf)
+    response.headers["Cache-Control"] = "no-store"
+    return {"token": ticket.token, "seconds": 180}
+
+
+@router.post("/revoke", status_code=204)
+def revoke(ticket: Ticket, ctx: Direction):
+    run(ctx, "DELETE FROM demo_previews WHERE establishment_id=:e AND digest=:digest",
+        digest=ticket.digest())
+
+
+@router.post("/specimen")
+def open_specimen(ticket: Ticket):
+    with tenant_session(None) as session:
+        pdf = session.scalar(text("SELECT read_specimen(:k)"), {"k": ticket.digest()})
+    if not pdf:
+        raise HTTPException(410, "expired")
+    return Response(bytes(pdf), media_type="application/pdf", headers={
+        "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer",
+        "Content-Disposition": 'inline; filename="SPECIMEN.pdf"'})

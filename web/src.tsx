@@ -1,3 +1,4 @@
+import {palette,SharePanel,type Share} from "./demo";
 import {theme, Masthead, type Identity} from "./identity";
 import { translate } from "./i18n";
 import { useState, type FormEvent } from "react";
@@ -129,17 +130,21 @@ async function api(path: string, token = "", data?: unknown) {
   return result;
 }
 export function Wizard({
+  loginKey,
   lang,
   initial,
   token,
   back,
 }: {
   lang: string;
+  loginKey: string;
   initial: School;
   token: string;
   back: () => void;
 }) {
   const tr = translate(lang);
+  const [share, publish] = useState<Share>();
+  const [extracted, found] = useState(false);
   const [school, set] = useState<School>(initial),
     [original, base] = useState<School>(initial);
 
@@ -187,15 +192,19 @@ export function Wizard({
       wait(false);
     }
   }
-  async function preview() {
+  async function preview(qr=false) {
     wait(true);
     warn("");
     try {
       const {name, logo, color, accent, white_label, motto, cycles} = school;
-      const file = await api("configuration/preview.pdf",token,{
+      const file = await api(qr ? "configuration/share" : "configuration/preview.pdf",token,{
         name, logo, color, accent, white_label, motto,
         hundred: cycles.find(c => c.scale != null)?.scale === 100,
       });
+      if (qr) {
+        publish({token:file.token,until:Date.now()+file.seconds*1000});
+        return;
+      }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(file);
       a.download = "Bulletin-" + school.code + "-SPECIMEN.pdf";
@@ -206,6 +215,13 @@ export function Wizard({
     } finally {
       wait(false);
     }
+  }
+  async function revoke() {
+    if (!share) return;
+    try {
+      await api("configuration/revoke",token,{token:share.token});
+      publish(undefined);
+    } catch { warn("Réseau indisponible."); }
   }
   async function logo(file?: File) {
     if (!file) return;
@@ -225,7 +241,9 @@ export function Wizard({
           img.height * k,
         );
       img.close();
-      update({ logo: canvas.toDataURL() });
+      const colors = palette(canvas.getContext("2d")!.getImageData(0,0,160,160).data);
+      found(Boolean(colors.color));
+      update({ logo: canvas.toDataURL(), ...colors });
       warn("");
     } catch {
       warn("Choisissez une image PNG ou JPEG de moins de 5 Mo.");
@@ -325,6 +343,13 @@ export function Wizard({
             <h1>{tr(titles[step])}</h1>
             {step === 0 && (
               <>
+                <div className="demo-guide">
+                  <strong>{tr("Démo en 3 minutes")}</strong>
+                  <p>{tr("1 · Importez le logo. 2 · Ajustez les couleurs. 3 · Scannez le bulletin fictif.")}</p>
+                  <a target="_blank" rel="noreferrer" href={"/?school="+loginKey}>
+                    {tr("Connexion de l’école · identité enregistrée")}
+                  </a>
+                </div>
                 <section className="logo">
                   <div style={{ background: school.color }}>
                     {school.logo ? (
@@ -360,6 +385,7 @@ export function Wizard({
                     />
                   </label>
                 </section>
+                {extracted && school.logo && <p role="status">{tr("Couleurs proposées à partir du logo")}</p>}
                 <div className="identity-options">
                   <label>{tr("Couleur d’accent")}
                     <input type="color" value={school.accent} onChange={e => update({accent:e.target.value})}/>
@@ -378,9 +404,13 @@ export function Wizard({
                   <strong>{tr("Aperçu du bulletin")}</strong>
                   <div className="preview-lines" aria-hidden="true"/>
                   {!school.white_label && <b>NigerSCHOOL</b>}
-                  <button type="button" disabled={busy || !school.name.trim()} onClick={preview}>
+                  <button type="button" disabled={busy || !school.name.trim()} onClick={()=>preview()}>
                     {tr("Télécharger le bulletin fictif (PDF)")}
                   </button>
+                  <button type="button" className="share-qr" disabled={busy || !school.name.trim()} onClick={()=>preview(true)}>
+                    {tr("Générer le QR code · 3 min")}
+                  </button>
+                  {share && <SharePanel key={share.token} share={share} tr={tr} revoke={revoke}/>}
                 </div>
                 {field("name", "Nom de l’établissement")}
                 <div className="grid">

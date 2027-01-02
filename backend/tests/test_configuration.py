@@ -79,3 +79,43 @@ def test_specimen(client, demo_accounts):
         hp = bearer(login(client,parent,demo_accounts[parent]))
         assert client.post(path,headers=hp,json=body).status_code == 403
         assert all(c["brand"]["logo"] == saved["logo"] for c in client.get("/api/v1/family",headers=hp).json())
+
+
+def test_three_minutes(client, demo_accounts, owner):
+    from sqlalchemy import text
+    from pypdf import PdfReader
+    from io import BytesIO
+    shares = []
+    def read(ticket):
+        return client.post(URL+"/specimen",json=ticket)
+    for school in ("demo-a","demo-b"):
+        user = school+".direction"
+        h = bearer(login(client,user,demo_accounts[user]))
+        profile = client.get("/api/v1/portal",headers=h).json()
+        public = client.get(URL+"/login/"+profile["school"]["login_key"]).json()
+        assert set(public) == {"name","logo","motto","color","accent","white_label"}
+        assert public["logo"] == profile["logo"]
+        parent = school+".parent"
+        hp = bearer(login(client,parent,demo_accounts[parent]))
+        brand = client.get("/api/v1/family/snapshot",headers=hp).json()["brands"]
+        assert list(brand.values())[0]["color"] == public["color"]
+        assert client.post(URL+"/share",headers=hp,json=public).status_code == 403
+        public["motto"] = "Essai "+school
+        for i in range(2):
+            result = client.post(URL+"/share",headers=h,json=public).json()
+            assert result["seconds"] == 180
+            if i:
+                assert read(ticket).status_code == 410
+            ticket = {"token": result["token"]}
+        pdf = read(ticket)
+        assert "no-store" in pdf.headers["cache-control"]
+        assert public["motto"] in PdfReader(BytesIO(pdf.content)).pages[0].extract_text()
+        shares.append((h,ticket))
+    (a,first),(b,second) = shares
+    client.post(URL+"/revoke",headers=b,json=first)
+    assert read(first).status_code == 200
+    client.post(URL+"/revoke",headers=a,json=first)
+    assert read(first).status_code == 410 and read(second).status_code == 200
+    with owner.begin() as db:
+        db.execute(text("UPDATE demo_previews SET expires=now()-interval '1 second'"))
+    assert read(second).status_code == 410

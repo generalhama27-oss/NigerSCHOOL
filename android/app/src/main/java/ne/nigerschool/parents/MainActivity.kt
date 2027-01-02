@@ -27,10 +27,16 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -78,23 +84,37 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = teal, background = page, surface = Color.White,
-                onSurface = Color(0xff203849), secondaryContainer = mint, onSecondaryContainer = teal
+            val data = model.family
+            var campus by remember(data?.account) { mutableStateOf("") }
+            val selected = if (model.locked) null else data?.schools?.let { schools ->
+                schools.firstOrNull { it.school == campus } ?: schools.firstOrNull()
+            }
+            var guestBrand by remember(data?.account, model.locked) { mutableStateOf<JSONObject?>(null) }
+            val brand = if (data == null && !model.locked) guestBrand else
+                selected?.let { data?.raw?.optJSONObject("brands")?.optJSONObject(it.school) }
+            val title = selected?.campus ?: brand?.optString("name")
+            val primary = schoolColor(brand, "color", teal)
+            val accent = schoolColor(brand, "accent", Color(0xffffb36a))
+            val ink = if (primary.luminance() > .179f) Color.Black else Color.White
+            val action = if (ink == Color.Black) Color(0xff203849) else primary
+            MaterialTheme(colorScheme = lightColorScheme(primary = action, onPrimary = Color.White, background = page, surface = Color.White,
+                onSurface = Color(0xff203849), secondaryContainer = primary.copy(alpha=.10f), onSecondaryContainer = action
             ), shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp))) {
                 Column(Modifier.fillMaxSize().background(page).safeDrawingPadding().imePadding()) {
-                    Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(teal, Color(0xff00685d))))
+                    Column(Modifier.fillMaxWidth().background(primary)
                         .drawBehind {
                             val center = Offset(size.width * .94f, size.height)
                             for (scale in listOf(.55f, .85f, 1.15f)) {
                                 drawCircle(mint.copy(alpha = .16f), size.height * scale, center, style = Stroke(2.dp.toPx()))
                             }
-                            drawCircle(Color(0xffffb36a), 6.dp.toPx(), center.copy(y = size.height * .45f))
+                            drawCircle(accent, 6.dp.toPx(), center.copy(y = size.height * .45f))
                         }.padding(horizontal = 22.dp, vertical = 16.dp)) {
-                        Image(painterResource(R.drawable.brand_white), "NigerSCHOOL", Modifier.height(34.dp))
-                        Text(t("Espace parents","Family portal","Dandalin iyaye"), color = mint, style = MaterialTheme.typography.labelLarge)
+                        if (title == null) {
+                            Image(painterResource(R.drawable.brand_white), "NigerSCHOOL", Modifier.height(34.dp))
+                            Text(t("Espace parents","Family portal","Dandalin iyaye"), color = mint, style = MaterialTheme.typography.labelLarge)
+                        } else SchoolHeader(title, brand, ink)
                     }
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    val data = model.family
                     when {
                         model.locked -> Column(Modifier.verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Text(t("Données protégées sur cet appareil","Protected data on this device","An kiyaye bayanai a wayar nan"))
@@ -107,8 +127,8 @@ class MainActivity : ComponentActivity() {
                                 Text(t("Effacer et changer de compte","Erase and switch account","Goge don canza asusu"))
                             }
                         }
-                        data == null -> SignIn(model, guard.isDeviceSecure, disconnected)
-                        else -> key(data.account) { Dashboard(model,data,disconnected) }
+                        data == null -> SignIn(model, guard.isDeviceSecure, disconnected) { guestBrand = it }
+                        else -> key(data.account) { Dashboard(model,data,disconnected,campus) { campus=it } }
                     }
                 }
             }
@@ -148,8 +168,18 @@ private fun Banner(text: String, warning: Boolean) {
 }
 
 @Composable
-private fun SignIn(model: ParentModel, secure: Boolean, disconnected: Boolean) {
+private fun SignIn(model: ParentModel, secure: Boolean, disconnected: Boolean, showBrand:(JSONObject?)->Unit) {
     var host by remember { mutableStateOf("") }
+    val link = remember(host) { schoolLink(host) }
+    LaunchedEffect(link,disconnected) {
+        showBrand(null)
+        if (link != null && !disconnected) {
+            val identity = withContext(Dispatchers.IO) {
+                runCatching { Api(link.first).call("configuration/login/"+link.second) }.getOrNull()
+            }
+            showBrand(identity)
+        }
+    }
     var user by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var replacement by remember { mutableStateOf("") }
@@ -167,7 +197,7 @@ private fun SignIn(model: ParentModel, secure: Boolean, disconnected: Boolean) {
         if (!secure) Text(t("Activez le verrouillage de l’écran avant de vous connecter.",
             "Enable device screen lock first.","Kunna makullin waya tukuna."))
         OutlinedTextField(host,{host=it},Modifier.fillMaxWidth(),singleLine=true,
-            label={ Text(t("Serveur HTTPS","HTTPS server","Uwar garke HTTPS")) },placeholder={Text("https://…")})
+            label={ Text(t("Serveur ou lien HTTPS de l’école","School HTTPS server or link","Uwar garke ko mahaɗin HTTPS")) },placeholder={Text("https://…")})
         OutlinedTextField(user,{user=it},Modifier.fillMaxWidth(),singleLine=true,
             label={Text(t("Identifiant","Username","Sunan asusu"))})
         OutlinedTextField(password,{password=it},Modifier.fillMaxWidth(),singleLine=true,
@@ -175,7 +205,7 @@ private fun SignIn(model: ParentModel, secure: Boolean, disconnected: Boolean) {
         if (change) OutlinedTextField(replacement,{replacement=it},Modifier.fillMaxWidth(),singleLine=true,
             visualTransformation=PasswordVisualTransformation(),label={Text(t("Nouveau mot de passe","New password","Sabuwar kalmar sirri"))})
         if (!disconnected || model.status != Status.OFFLINE) Notice(model.status)
-        Button(onClick={model.login(host,user,password,replacement)},modifier=Modifier.fillMaxWidth(),
+        Button(onClick={model.login(link?.first ?: host,user,password,replacement)},modifier=Modifier.fillMaxWidth(),
             enabled=secure && !model.busy && host.isNotBlank() && user.isNotBlank() && password.isNotEmpty()) {
             Text(t("Se connecter","Sign in","Shiga"))
         }
@@ -184,24 +214,24 @@ private fun SignIn(model: ParentModel, secure: Boolean, disconnected: Boolean) {
 
 @Composable
 private fun Choices(values: List<String>, index: Int, select: (Int)->Unit) {
+    val active = MaterialTheme.colorScheme.primary
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         values.forEachIndexed { i, title ->
-            val tint by animateColorAsState(if (i == index) teal else Color(0xff879c97), label = "chip")
+            val tint by animateColorAsState(if (i == index) active else Color(0xff879c97), label = "chip")
             FilterChip(border=BorderStroke(1.dp,tint),selected=i==index,onClick={select(i)},label={Text(title)}, shape=RoundedCornerShape(24.dp),
                 colors=FilterChipDefaults.filterChipColors(containerColor=Color.White,
-                    selectedContainerColor=teal, selectedLabelColor=Color.White))
+                    selectedContainerColor=active, selectedLabelColor=Color.White))
         }
     }
 }
 
 @Composable
-private fun Dashboard(model: ParentModel, data: Family, disconnected: Boolean) {
+private fun Dashboard(model: ParentModel, data: Family, disconnected: Boolean, campus:String, chooseSchool:(String)->Unit) {
     var leaving by remember { mutableStateOf(false) }
     if(leaving) AlertDialog(onDismissRequest={leaving=false},
         title={Text(t("Effacer les envois en attente ?","Discard pending messages?","A goge saƙonnin da ke jira?"))},
         confirmButton={TextButton(onClick={leaving=false; model.logout()}) { Text(t("Effacer","Discard","Goge")) }},
         dismissButton={TextButton(onClick={leaving=false}) { Text(t("Annuler","Cancel","Soke")) }})
-    var campus by remember { mutableStateOf("") }
     var pupil by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
     var linking by remember { mutableStateOf(false) }
@@ -227,13 +257,13 @@ private fun Dashboard(model: ParentModel, data: Family, disconnected: Boolean) {
             }
             if (model.status != Status.OFFLINE && !(disconnected && model.status == Status.ONLINE)) Notice(model.status)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                if (model.demo) Text(t("Données fictives","Sample data","Misali"),color=teal)
+                if (model.demo) Text(t("Données fictives","Sample data","Misali"),color=MaterialTheme.colorScheme.primary)
                 else TextButton(onClick={model.sync()},enabled=!model.busy){Text(t("Actualiser","Refresh","Sabunta"))}
                 TextButton(onClick={if(model.pending>0) leaving=true else model.logout()},enabled=!model.busy){Text(if(model.demo) t("Quitter","Exit","Fita") else t("Déconnexion","Sign out","Fita"))}
             }
             if(!model.demo) NotificationOptIn()
             Text(model.username+" · "+date.format(data.synced)+" · Niamey",style=MaterialTheme.typography.bodySmall)
-            Choices(data.schools.map { it.campus },pos) { campus=data.schools[it].school;pupil="" }
+            Choices(data.schools.map { it.campus },pos) { chooseSchool(data.schools[it].school);pupil="" }
             Choices(children.map { it.name },chosen) { pupil=children[it].id }
             if (!model.demo) TextButton(onClick={linking=!linking}) { Text(t("+ Rattacher une école","+ Link a school","+ Haɗa makaranta")) }
             if (linking) {
@@ -246,10 +276,10 @@ private fun Dashboard(model: ParentModel, data: Family, disconnected: Boolean) {
         if(child==null) item { Text(t("Aucun enfant rattaché","No linked child","Babu yaro")) }
         else {
             item {
-                Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(mint, Color(0xffedf9f5))), RoundedCornerShape(20.dp)).padding(16.dp)) {
-                    Text(child.name,Modifier.semantics { heading() },color=teal,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.secondaryContainer, Color.White)), RoundedCornerShape(20.dp)).padding(16.dp)) {
+                    Text(child.name,Modifier.semantics { heading() },color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                     Text(child.campus)
-                    Text(child.grade, color=teal, style=MaterialTheme.typography.labelLarge)
+                    Text(child.grade, color=MaterialTheme.colorScheme.primary, style=MaterialTheme.typography.labelLarge)
                 }
                 Choices(tabs,tab){tab=it}
                 if(tab==3) Text(t("Reste à payer","Outstanding","Ragowa")+" · "+
@@ -292,7 +322,7 @@ private fun Detail(key:String, r:JSONObject, model:ParentModel) {
                 else -> f("description")
             }
             Box(Modifier.size(32.dp, 4.dp).background(Color(0xffed842f), RoundedCornerShape(2.dp)))
-            Text(title,Modifier.semantics { heading() },fontWeight=FontWeight.Bold,color=teal,style=MaterialTheme.typography.titleMedium)
+            Text(title,Modifier.semantics { heading() },fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.titleMedium)
             when(key) {
                 "posts" -> {
                     Text(listOfNotNull(status[f("kind")], f("subject"),day(f("published"))).filter(String::isNotBlank).joinToString(" · "))
@@ -314,6 +344,35 @@ private fun Detail(key:String, r:JSONObject, model:ParentModel) {
                 else -> Text((status[f("status")] ?: f("status"))+" · "+day(f("created"))+"  "+f("note"))
             }
             Actions(model,key,r)
+        }
+    }
+}
+
+private fun schoolColor(brand: JSONObject?, key: String, fallback: Color): Color {
+    val hex = brand?.optString(key) ?: return fallback
+    if (!hex.matches(Regex("#[0-9a-fA-F]{6}"))) return fallback
+    return Color(android.graphics.Color.parseColor(hex))
+}
+
+@Composable
+private fun SchoolHeader(name: String, brand: JSONObject?, ink: Color) {
+    val logo = brand?.optString("logo").orEmpty()
+    val bitmap = remember(logo) {
+        runCatching {
+            require(logo.startsWith("data:image/png;base64,") && logo.length <= 180000)
+            val bytes = android.util.Base64.decode(logo.substringAfter(','), android.util.Base64.DEFAULT)
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+            require(bounds.outWidth in 1..512 && bounds.outHeight in 1..512)
+            android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size)?.asImageBitmap()
+        }.getOrNull()
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (bitmap != null) Image(bitmap, null, Modifier.size(48.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(4.dp))
+        Column(Modifier.weight(1f)) {
+            Text(name, color=ink, fontWeight=FontWeight.Bold, maxLines=2, overflow=TextOverflow.Ellipsis)
+            val motto = brand?.optString("motto").orEmpty()
+            if (motto.isNotBlank()) Text(motto, color=ink, style=MaterialTheme.typography.labelMedium, maxLines=1, overflow=TextOverflow.Ellipsis)
         }
     }
 }

@@ -69,7 +69,7 @@ def dashboard(ctx: Ctx = Depends(ctx_ready)):
         allowed.add("papers")
     if ctx.roles & {"direction", "accountant"} and "finance" in prefs.get("modules", []):
         allowed.add("finance")
-    school = run(ctx, """SELECT name,code,city,(SELECT label FROM academic_years
+    school = run(ctx, """SELECT name,code,city,(SELECT login_key FROM establishment_settings WHERE establishment_id=:e) login_key,(SELECT label FROM academic_years
         WHERE establishment_id=:e AND is_current) AS year FROM establishments WHERE id=:e""").mappings().one()
     result = dict(school=school, username=ctx.user.username, id=ctx.user.id, roles=sorted(ctx.roles),
                   permissions=sorted(allowed), language=ctx.user.preferred_language,
