@@ -202,6 +202,7 @@ Livraison technique en environnement fictif. La réception sur site reste condit
 - [x] Préparer la [présentation à la direction](docs/pilote/Presentation-NigerSCHOOL.pdf) et le [scénario de 30 minutes](docs/pilote/DEMONSTRATION.md).
 - [x] Répéter le scénario avec les deux écoles fictives et préparer les captures de secours. Voir le [compte rendu](docs/pilote/REPETITION.md).
 - [x] Préparer le [dossier commercial et institutionnel](docs/pilote/partenariat/Dossier-NigerSCHOOL.pdf) et sa [version modifiable](docs/pilote/partenariat/Dossier-NigerSCHOOL.docx).
+- [x] Créer le [logo et les supports de prospection](docs/pilote/identite/) en formats modifiables et imprimables.
 - [ ] Valider les coûts, la fiscalité, les clauses du contrat et les dates avec les responsables habilités.
 - [ ] Présenter les deux écoles fictives et consigner le premier essai retenu avec la direction.
 - [ ] Choisir l’école, confirmer les responsables et collecter les règles et modèles anonymisés hors dépôt.
