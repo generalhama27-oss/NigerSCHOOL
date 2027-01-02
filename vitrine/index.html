@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NigerSCHOOL — Gestion scolaire au Niger</title>
+    <meta
+      name="description"
+      content="Découvrez le portail scolaire et l’application Parents de NigerSCHOOL. Explorez deux écoles fictives, estimez votre budget et préparez une démonstration."
+    />
+    <link rel="icon" href="assets/Symbole.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body id="accueil">
+    <header>
+      <div class="wrap bar">
+        <a href="#accueil"
+          ><img class="logo" src="assets/Logo.svg" alt="NigerSCHOOL"
+        /></a>
+        <button id="menu" aria-expanded="false" aria-controls="nav">
+          Menu ☰
+        </button>
+        <nav id="nav">
+          <a href="#fonctions">Fonctionnalités</a><a href="#apercu">Aperçu</a
+          ><a href="#tarifs">Tarifs</a><a href="#android">Application</a
+          ><a href="#contact">Contact</a>
+        </nav>
+        <a class="btn" href="#demo"
+          >Demander une démo
+          <span
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 19 19 5M6 5h13v13" /></svg></span
+        ></a>
+      </div>
+    </header>
+    <main>
+      <section class="wrap hero">
+        <div>
+          <small><i class="flag"></i> Gestion scolaire au Niger</small>
+          <h1>
+            Votre école,<br />au bout des
+            <em
+              >doigts.<svg viewBox="0 0 200 15" aria-hidden="true">
+                <path d="M3 12 Q85 -3 197 7 Q112 5 22 14" fill="#ed842f" /></svg
+            ></em>
+          </h1>
+          <p>
+            De l’inscription aux bulletins, NigerSCHOOL réunit la direction, les
+            enseignants et les familles autour du suivi de chaque élève.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#demo">Demander une démo <span>→</span></a
+            ><a class="secondary" href="#apercu"
+              ><svg viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M12 17v4m-5 0h10" /></svg
+              >Voir le portail</a
+            >
+          </div>
+        </div>
+        <div class="photo">
+          <img
+            src="assets/classe.webp"
+            width="1402"
+            height="1122"
+            alt="Illustration d’une enseignante et de deux élèves autour d’une tablette"
+          />
+          <svg class="rays" viewBox="0 0 80 80" aria-hidden="true">
+            <path d="M14 35 6 9m30 33L52 7m0 52 24-13" />
+          </svg>
+          <div class="badge">
+            <img src="assets/Symbole.svg" alt="" />
+            <div>
+              <strong>Du préscolaire au lycée</strong><br />Un suivi à chaque
+              étape
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="fonctions" class="mint">
+        <div class="wrap block">
+          <small>Fonctionnalités</small>
+          <h2>Une journée avec NigerSCHOOL</h2>
+          <div class="three">
+            <article>
+              <svg viewBox="0 0 24 24">
+                <circle cx="9" cy="7" r="4" />
+                <path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4q7 3 0 7m2 3q5 1 4 7" />
+              </svg>
+              <h3>Vie scolaire</h3>
+              <p>
+                Inscrivez les élèves, affectez les enseignants et repérez les
+                absences dès l’appel.
+              </p>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 6Q6 2 2 4v15q5-2 10 2 5-4 10-2V4q-6-2-10 2v15" />
+              </svg>
+              <h3>Notes et bulletins</h3>
+              <p>
+                Évaluez les compétences en maternelle ou calculez les moyennes
+                par matière avant de publier les bulletins PDF.
+              </p>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24">
+                <path d="M5 2h14v20l-4-3-3 3-3-3-4 3zM9 7h6m-6 4h6m-6 4h3" />
+              </svg>
+              <h3>Frais et paiements</h3>
+              <p>
+                Établissez les échéanciers, enregistrez les versements et
+                remettez un reçu avec le montant payé.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block split" id="apercu">
+        <div>
+          <small>Captures du portail</small>
+          <h2>Deux écoles à explorer</h2>
+          <p>
+            Comparez le tableau de bord et les statistiques du collège dans deux
+            établissements fictifs.
+          </p>
+          <label
+            >Établissement<select id="school">
+              <option value="a">DEMO-A · 500 élèves</option>
+              <option value="b">DEMO-B · 80 élèves</option>
+            </select></label
+          >
+          <label
+            >Écran<select id="screen">
+              <option value="accueil">Tableau de bord</option>
+              <option value="college">Statistiques du collège</option>
+            </select></label
+          >
+          <a class="link" href="assets/Brochure.pdf" download
+            >Télécharger la brochure PDF ↓</a
+          >
+        </div>
+        <a
+          id="zoom"
+          href="assets/demo-a-accueil.png"
+          target="_blank"
+          rel="noopener"
+          ><img
+            id="capture"
+            src="assets/demo-a-accueil.png"
+            alt="Tableau de bord DEMO-A" /><span
+            >Agrandir la capture
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 19 19 5M6 5h13v13" /></svg></span
+        ></a>
+      </section>
+      <section class="dark" id="android">
+        <div class="wrap block split">
+          <div>
+            <small>NigerSCHOOL Parents</small>
+            <h2>Une famille, plusieurs écoles</h2>
+            <p>
+              Retrouvez les devoirs, les présences, les soldes et les bulletins
+              de vos enfants. Les informations déjà synchronisées restent
+              consultables hors connexion.
+            </p>
+          </div>
+          <div>
+            <h3>Essayer sur Android 8 ou plus récent</h3>
+            <p>
+              Sur un appareil de test, installez la version de développement
+              puis choisissez « Essayer les deux écoles ». La démo utilise trois
+              enfants fictifs en lecture seule. N’utilisez aucun compte réel.
+            </p>
+            <a
+              class="btn"
+              download
+              href="assets/NigerSCHOOL-Parents-0.8.4-debug.apk"
+              >Télécharger l’APK de démo ↓</a
+            >
+            <p class="note">
+              Version 0.8.4 · 8,9 Mo ·
+              <a href="assets/SHA256SUMS" download>Empreinte SHA-256</a>
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="tarifs">
+        <small>Tarifs indicatifs en FCFA</small>
+        <h2>Quel budget pour votre école ?</h2>
+        <div class="three">
+          <article>
+            <h3>Essai de six semaines</h3>
+            <b>150 000 FCFA</b>
+            <p>
+              Une classe, cinq ateliers, des essais accompagnés et un bilan.
+            </p>
+          </article>
+          <article>
+            <h3>Mise en service</h3>
+            <b>100 000 FCFA</b>
+            <p>
+              Après accord, reprise d’un fichier conforme, deux formations et
+              accompagnement au démarrage.
+            </p>
+          </article>
+          <article>
+            <h3>Suivi annuel</h3>
+            <b>Dès 180 000 FCFA</b>
+            <p>
+              Jusqu’à 100 élèves. De 101 à 500 élèves, comptez 300 000 FCFA par
+              an. Au-delà, sur devis.
+            </p>
+          </article>
+        </div>
+        <div class="estimate">
+          <label
+            >Effectif total<input
+              id="count"
+              type="number"
+              min="1"
+              max="999999"
+              step="1"
+              value="80"
+              required
+          /></label>
+          <div>
+            Pilote + mise en service + un an de suivi<output
+              for="count"
+              id="total"
+              >430 000 FCFA</output
+            >
+          </div>
+        </div>
+        <p class="note">
+          Montants proposés par établissement, à confirmer par devis, hors taxes
+          éventuelles, matériel, hébergement, Internet, SMS, déplacements et
+          prestations spécifiques. La mise en service et le suivi sont
+          facultatifs.
+        </p>
+      </section>
+      <section class="mint" id="demo">
+        <div class="wrap block split">
+          <div>
+            <small>Rencontrer l’équipe</small>
+            <h2>Demander une démonstration</h2>
+            <p>
+              Prévoyez 30 minutes pour découvrir les deux écoles fictives et 15
+              minutes pour discuter de vos priorités.
+            </p>
+          </div>
+          <form>
+            <label
+              >Quel cycle vous intéresse ?<select id="cycle">
+                <option>Plusieurs cycles</option>
+                <option>Maternelle</option>
+                <option>Primaire</option>
+                <option>Collège</option>
+                <option>Lycée</option>
+              </select></label
+            >
+            <label
+              >Que souhaitez-vous découvrir ?<select id="topic">
+                <option>Le parcours complet</option>
+                <option>Les bulletins</option>
+                <option>La caisse</option>
+                <option>Le suivi familial</option>
+              </select></label
+            >
+            <p class="note" id="notice">
+              Un compte GitHub est nécessaire. La demande est publique après
+              confirmation sur GitHub. Ne saisissez ni coordonnées ni données
+              d’élèves. L’équipe pourra répondre dans la discussion.
+            </p>
+            <button class="btn" type="submit">
+              Continuer sur GitHub
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 19 19 5M6 5h13v13" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap" id="contact">
+      <img class="logo" src="assets/Logo.svg" alt="NigerSCHOOL" /><strong
+        >Contact</strong
+      ><a href="https://github.com/generalhama27-oss/NigerSCHOOL/issues"
+        >Équipe NigerSCHOOL sur GitHub
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 19 19 5M6 5h13v13" /></svg></a
+      ><a href="#accueil">Retour en haut ↑</a>
+    </footer>
+  </body>
+</html>
